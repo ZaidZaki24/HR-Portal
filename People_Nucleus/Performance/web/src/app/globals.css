@@ -1,0 +1,1807 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Light, dark or the system's choice, set on <html data-theme> by the root
+ * layout from the person's cookie (A-79). Each colour below is written once
+ * with light-dark(), which follows `color-scheme`; the `dark:` variant covers
+ * the few utilities that need a different class.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-theme="system"], [data-theme="system"] *) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-rating-u: var(--rating-u);
+  --color-rating-ni: var(--rating-ni);
+  --color-rating-me: var(--rating-me);
+  --color-rating-ee: var(--rating-ee);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-surface-2: var(--surface-2);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-line: var(--brand-line);
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-purple-tint: var(--brand-purple-tint);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-info: var(--info);
+  --color-info-tint: var(--info-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  /* One radius system: controls 8px, panels 14px, chips and badges full. */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.75);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Motion (Emil Kowalski's curves): enter, move, drawer. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --shadow-panel: var(--shadow-1);
+  --shadow-raised: var(--shadow-2);
+  --shadow-float: var(--shadow-3);
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-rise: rise 320ms var(--ease-out) both;
+  --animate-fade: fade 240ms var(--ease-out) both;
+}
+
+:root {
+  color-scheme: light;
+  /*
+   * JazzWorld identity (prototype, 12 Oct 2026, and jazzworld.com.pk):
+   * charcoal and cool greys, brand red as the one accent, the logo's
+   * red-to-plum gradient for brand moments only. Fills use --brand (white
+   * text on it is 5.5:1); red text uses --brand-strong, which stays readable
+   * in both themes.
+   */
+  --brand: #d71920;
+  --brand-strong: light-dark(#b0121a, #ff8a8e);
+  --brand-tint: light-dark(#fdeded, #3a1518);
+  --brand-line: light-dark(#f6c6c8, #5e2226);
+  --brand-purple: light-dark(#590260, #e6a6f0);
+  --brand-purple-tint: light-dark(#f5e9f7, #2e1433);
+  --brand-gradient: linear-gradient(
+    158deg,
+    #d61919 0%,
+    #b61327 28%,
+    #8e0f3a 60%,
+    #510052 100%
+  );
+  --brand-disc: linear-gradient(
+    180deg,
+    #d61919 0%,
+    #b61327 25%,
+    #940d35 50%,
+    #720644 75%,
+    #510052 100%
+  );
+
+  --background: light-dark(#eef1f5, #0b0d12); /* the canvas, under the aurora */
+  --foreground: light-dark(#181c22, #f1f3f5);
+  --card: light-dark(#ffffff, #171b21);
+  --card-foreground: var(--foreground);
+  --surface-2: light-dark(#f8f9fb, #1c2128);
+  --popover: light-dark(#ffffff, #1c2128);
+  --popover-foreground: var(--foreground);
+  --primary: #d71920;
+  --primary-hover: #b0121a; /* hover darkens: white text stays above 4.5:1 */
+  --primary-foreground: #ffffff;
+  --secondary: light-dark(#e9edf2, #222831);
+  --secondary-foreground: var(--foreground);
+  --muted: light-dark(#eef1f5, #1c2128);
+  /* 6.9:1 on white, and still 4.5:1 where the aurora's red is strongest. */
+  --muted-foreground: light-dark(#525b65, #9aa4ae);
+  --accent: light-dark(#eef1f5, #222831);
+  --accent-foreground: var(--foreground);
+  --destructive: light-dark(#a8134f, #f0669c);
+  --border: light-dark(#e2e6eb, #2a313a);
+  --border-strong: light-dark(#cdd3da, #3a434e);
+  /* A field's edge is its only outline: 3:1 against the card (WCAG 1.4.11). */
+  --input: light-dark(#8a939c, #5f6873);
+  --ring: light-dark(#d71920, #ff6d72);
+  --ink: light-dark(#181c22, #f1f3f5);
+  --ink-2: light-dark(#4a4f56, #b4bcc5);
+  --ink-3: light-dark(#5c6670, #9aa4ae);
+
+  /* States, each a text colour and a tint (state is always written too). */
+  --success: light-dark(#1e7a4c, #4cc38a);
+  --success-tint: light-dark(#e5f4eb, #12281e);
+  --warning: light-dark(#8f5600, #e8b04a);
+  --warning-tint: light-dark(#fcf1dc, #2c2210);
+  --info: light-dark(#0f4196, #6fa8f2);
+  --info-tint: light-dark(#e7eef9, #142338);
+  --danger: light-dark(#a8134f, #f0669c);
+  --danger-tint: light-dark(#f9e8ef, #3a1626);
+
+  /* Charts: brand red, logo plum, site blue, greys. */
+  --chart-1: #d71920;
+  --chart-2: #7e0e8e;
+  --chart-3: #45a6e7;
+  --chart-4: light-dark(#4a4f56, #b4bcc5);
+  --chart-5: light-dark(#abafb5, #5c6670);
+  /* Ratings on the calibration curve (plan R3-2B): a diverging pair around
+     ME's neutral grey, lowest the darkest red. Checked in both themes with
+     the dataviz validator; each share also carries its code and figures. */
+  --rating-u: light-dark(#a3161c, #ab3239);
+  --rating-ni: light-dark(#e34948, #e86262);
+  --rating-me: light-dark(#9aa0a8, #5f6975);
+  --rating-ee: light-dark(#2a78d6, #3d8ae6);
+  --radius: 0.5rem;
+
+  /* The charcoal sidebar and brand stages stay dark in both themes. */
+  --sidebar: light-dark(#181c22, #0f1216);
+  --sidebar-foreground: #e4e8ec;
+  --sidebar-muted: #98a2ae;
+  --sidebar-primary: #d71920;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(255 255 255 / 0.06);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #ff6d72;
+
+  /* Shadows tinted to the charcoal, never pure black (light-dark() takes
+     colours only, so each shadow reads its own colour). */
+  --shadow-c1: light-dark(rgb(24 28 34 / 0.06), rgb(0 0 0 / 0.35));
+  --shadow-c2: light-dark(rgb(24 28 34 / 0.26), rgb(0 0 0 / 0.6));
+  --shadow-c3: light-dark(rgb(24 28 34 / 0.34), rgb(0 0 0 / 0.65));
+  --shadow-1: 0 1px 2px var(--shadow-c1);
+  --shadow-2:
+    0 10px 26px -14px var(--shadow-c2), 0 2px 8px -4px var(--shadow-c1);
+  --shadow-3: 0 22px 54px -18px var(--shadow-c3);
+  /* The one brand-coloured shadow: under red buttons, the hero disc, cards
+     that carry the logo's light. */
+  --shadow-brand: 0 14px 34px -16px
+    color-mix(in oklab, var(--brand) 60%, transparent);
+
+  /*
+   * Aurora glass (A-82, A-83): a slow aurora in the logo's red and plum
+   * behind every page, and panels of frosted glass over it. Text sits on
+   * the glass, never straight on the aurora; the glass stays opaque enough
+   * for AA contrast in both themes.
+   */
+  --glass: light-dark(rgb(255 255 255 / 0.74), rgb(22 26 33 / 0.66));
+  --glass-strong: light-dark(rgb(255 255 255 / 0.88), rgb(22 26 33 / 0.84));
+  --glass-border: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.08));
+  --glass-edge: light-dark(rgb(24 28 34 / 0.08), rgb(255 255 255 / 0.04));
+  --glass-highlight: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.07));
+  --aurora-1: light-dark(rgb(215 25 32 / 0.13), rgb(215 25 32 / 0.3));
+  --aurora-2: light-dark(rgb(126 14 142 / 0.1), rgb(126 14 142 / 0.34));
+  --aurora-3: light-dark(rgb(69 166 231 / 0.1), rgb(81 0 82 / 0.5));
+  /* Each destination leans the aurora its own way (A-102); My performance
+     keeps the logo's red and plum above. */
+  --aurora-team-1: light-dark(rgb(126 14 142 / 0.13), rgb(126 14 142 / 0.4));
+  --aurora-team-2: light-dark(rgb(215 25 32 / 0.08), rgb(215 25 32 / 0.22));
+  --aurora-scorecards-1: light-dark(
+    rgb(232 150 30 / 0.14),
+    rgb(232 150 30 / 0.26)
+  );
+  --aurora-scorecards-2: light-dark(
+    rgb(215 25 32 / 0.08),
+    rgb(215 25 32 / 0.24)
+  );
+  --aurora-organisation-1: light-dark(
+    rgb(40 90 210 / 0.12),
+    rgb(40 90 210 / 0.32)
+  );
+  --aurora-organisation-3: light-dark(
+    rgb(69 166 231 / 0.12),
+    rgb(20 40 120 / 0.5)
+  );
+  --ring-track: light-dark(#e3e7ec, #2a313b);
+  /* The ring's arc: bright red into the logo's plum. */
+  --arc-from: #ff4b52;
+  --arc-to: #a0157f;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="system"] {
+  color-scheme: light dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+    /* Manrope's word space is narrow: at table and label sizes words ran
+       together ("Planyear"). A touch more keeps them apart. */
+    word-spacing: 0.025em;
+    /* A scroll that reaches the end stays in the app (no rubber-band of the
+       whole page past the bars); pull-to-refresh still works. */
+    overscroll-behavior-y: contain;
+  }
+  /* Titles break into even lines; text avoids a lone last word. */
+  :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+  :is(p, li, dd, figcaption) {
+    text-wrap: pretty;
+  }
+  /* A section title with no margin of its own keeps some air before what it
+     heads (a table, a form, a button), instead of sitting on its edge. A
+     margin written on either element still wins. */
+  :where(.title-section):not([class*="mb-"]) + :where(:not(p)) {
+    margin-top: 0.75rem;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* No double-tap zoom wait on anything that is tapped. */
+  :is(a, button, input, select, textarea, label, summary, [role="button"]) {
+    touch-action: manipulation;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 22%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+/*
+ * Touch: tap targets at least 44 px where the pointer is a finger (CLAUDE.md
+ * section 11), without loosening the desktop's density. Controls grow; links
+ * and plain buttons inside table rows keep their look and gain an invisible
+ * 44 px hit area instead, so rows do not double in height.
+ */
+@media (pointer: coarse) {
+  [data-slot="button"],
+  input[data-slot="input"]:not([type="checkbox"], [type="radio"]),
+  [data-slot="select-trigger"],
+  select {
+    min-height: 2.75rem;
+  }
+  [data-slot="button"][data-size^="icon"] {
+    min-width: 2.75rem;
+  }
+  :is([data-slot="table-cell"], [data-slot="table-head"], [data-hit-rows])
+    :is(a[href], button:not([data-slot="button"])) {
+    position: relative;
+  }
+  :is([data-slot="table-cell"], [data-slot="table-head"], [data-hit-rows])
+    :is(a[href], button:not([data-slot="button"]))::after {
+    content: "";
+    position: absolute;
+    inset: -0.875rem -0.25rem;
+  }
+}
+
+/*
+ * Motion scale. One easing family (--ease-out to enter, --ease-in-out to
+ * move on screen, --ease-drawer for sheets), durations from this scale, exits
+ * a step faster than entrances, groups staggered by --motion-stagger.
+ * Under reduced motion every entrance becomes a short fade (--motion-fast);
+ * nothing travels, scales or loops.
+ */
+:root {
+  --motion-instant: 100ms; /* press feedback, exits of small things */
+  --motion-fast: 160ms; /* colour, hover, reduced-motion fades */
+  --motion-base: 220ms; /* answers to an action on data screens */
+  --motion-slow: 320ms; /* panels, page arrival */
+  --motion-enter: 420ms; /* cards, hero, glides */
+  --motion-brand: 700ms; /* sign-in only */
+  --motion-ambient: 1400ms; /* backdrops fading up */
+  --motion-stagger: 50ms;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The "jw" script writes itself left to right (sign-in only). */
+.jw-write {
+  mask-image: linear-gradient(90deg, #000 33.33%, transparent 66.66%);
+  mask-size: 300% 100%;
+  mask-repeat: no-repeat;
+  animation: jw-write 1.5s cubic-bezier(0.6, 0, 0.3, 1) var(--jw-delay, 0.2s)
+    backwards;
+}
+
+@keyframes jw-write {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+
+/*
+ * Page transitions (React <ViewTransition>, A-79). The old page leaves fast,
+ * the new one arrives with a short rise; the sidebar, top bar and tab bar are
+ * named and do not move. Clicks pass through while a transition runs.
+ */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(.page-out) {
+  animation: 130ms var(--ease-out) both vt-fade-out;
+}
+
+::view-transition-new(.page-in) {
+  animation:
+    200ms var(--ease-out) 90ms both vt-fade-in,
+    320ms var(--ease-out) both vt-rise;
+}
+
+::view-transition-group(app-sidebar),
+::view-transition-group(app-topbar),
+::view-transition-group(app-tabbar) {
+  animation: none;
+  z-index: 50;
+}
+
+::view-transition-old(app-sidebar),
+::view-transition-old(app-topbar),
+::view-transition-old(app-tabbar) {
+  display: none;
+}
+
+::view-transition-new(app-sidebar),
+::view-transition-new(app-topbar),
+::view-transition-new(app-tabbar) {
+  animation: none;
+}
+
+/* A shared element (a KPI's name in the list and on its page) morphs. */
+::view-transition-group(.morph) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+/*
+ * Direction (A-102). Links and row clicks name the move (lib/transitions.ts):
+ * deeper pushes forward with a slight zoom, back plays it in reverse, and a
+ * neighbouring destination slides in from its side. The browser's own back
+ * and forward carry no type and keep the plain fade and rise above.
+ */
+::view-transition-old(.nav-forward) {
+  animation: 140ms var(--ease-out) both vt-push-out;
+}
+::view-transition-new(.nav-forward) {
+  animation: 280ms var(--ease-out) 60ms both vt-push-in;
+}
+::view-transition-old(.nav-back) {
+  animation: 140ms var(--ease-out) both vt-pull-out;
+}
+::view-transition-new(.nav-back) {
+  animation: 280ms var(--ease-out) 60ms both vt-pull-in;
+}
+::view-transition-old(.nav-lateral-right) {
+  animation: 160ms var(--ease-out) both vt-to-left;
+}
+::view-transition-new(.nav-lateral-right) {
+  animation: 280ms var(--ease-out) 40ms both vt-from-right;
+}
+::view-transition-old(.nav-lateral-left) {
+  animation: 160ms var(--ease-out) both vt-to-right;
+}
+::view-transition-new(.nav-lateral-left) {
+  animation: 280ms var(--ease-out) 40ms both vt-from-left;
+}
+@keyframes vt-push-out {
+  to {
+    opacity: 0;
+    transform: scale(1.01);
+  }
+}
+@keyframes vt-push-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+@keyframes vt-pull-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+@keyframes vt-pull-in {
+  from {
+    opacity: 0;
+    transform: scale(1.01);
+  }
+}
+@keyframes vt-to-left {
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes vt-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes vt-to-right {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes vt-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+/* The JazzWorld disc flies from the sign-in stage into the shell's logo
+   while the stage dissolves (A-102); seen once per sign-in. */
+::view-transition-group(jw-disc) {
+  animation-duration: 640ms;
+  animation-timing-function: var(--ease-in-out);
+  z-index: 60;
+}
+::view-transition-old(.stage-out) {
+  animation: 450ms var(--ease-out) both vt-stage-out;
+}
+::view-transition-new(.shell-in) {
+  animation: 420ms var(--ease-out) 180ms both vt-fade-in;
+}
+@keyframes vt-stage-out {
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-rise {
+  from {
+    transform: translateY(8px);
+  }
+}
+
+/*
+ * Reduced motion (perf-ui-design, accessible-animation), in tiers rather
+ * than a kill switch. Tier 1, removed: travel, scale, loops, ambient drift,
+ * smooth scrolling (the net below). Tier 2, softened: entrances (sign-in,
+ * hero, cards, panels, drawers, the page change) become one short fade, so
+ * nothing teleports. Tier 3, kept: colour and focus changes (1ms here is
+ * still a change of state) and the skeleton's opacity pulse. Loaders and the
+ * graph keep their own static fallbacks.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    /* No staggered snaps: a ring or a line is at its value from the start. */
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .entry-rise,
+  .entry-node,
+  .entry-arm,
+  .entry-disc,
+  .stagger-in,
+  .align-panel,
+  .ambient-in,
+  [data-slot="sheet-overlay"][data-state="open"],
+  [data-slot="sheet-content"][data-state="open"],
+  [data-slot="popover-content"][data-state="open"] {
+    animation-name: fade !important;
+    animation-duration: var(--motion-fast) !important;
+    animation-delay: 0ms !important;
+    animation-timing-function: var(--ease-out) !important;
+  }
+  [data-slot="sheet-overlay"][data-state="closed"],
+  [data-slot="sheet-content"][data-state="closed"],
+  [data-slot="popover-content"][data-state="closed"] {
+    animation-name: vt-fade-out !important;
+    animation-duration: var(--motion-instant) !important;
+  }
+  [data-slot="skeleton"] {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  ::view-transition-old(.page-out),
+  ::view-transition-old(.nav-forward),
+  ::view-transition-old(.nav-back),
+  ::view-transition-old(.nav-lateral-left),
+  ::view-transition-old(.nav-lateral-right),
+  ::view-transition-old(.stage-out) {
+    animation: var(--motion-instant) var(--ease-out) both vt-fade-out !important;
+  }
+  ::view-transition-new(.page-in),
+  ::view-transition-new(.nav-forward),
+  ::view-transition-new(.nav-back),
+  ::view-transition-new(.nav-lateral-left),
+  ::view-transition-new(.nav-lateral-right),
+  ::view-transition-new(.shell-in) {
+    animation: var(--motion-fast) var(--ease-out) both vt-fade-in !important;
+  }
+  .animate-rise {
+    animation-name: fade !important;
+    animation-duration: var(--motion-fast) !important;
+  }
+}
+
+/* The sign-in stage (A-79): the disc settles and the script writes, the copy
+   and the way in rise, then the cascade draws link by link. A
+   first-impression moment, seen once a session; the chooser arrives early so
+   it never waits on the show. Reduced motion turns it into one fade. */
+.entry-rise {
+  animation: rise var(--motion-brand) var(--ease-out) var(--rise-delay, 0ms)
+    both;
+}
+
+.entry-disc {
+  animation: entry-disc var(--motion-brand) var(--ease-out) both;
+}
+@keyframes entry-disc {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.entry-node {
+  animation: rise 500ms var(--ease-out) calc(1100ms + var(--i, 0) * 160ms) both;
+}
+
+/* The link's faint track arrives with its stroke, not before it. */
+.entry-arm {
+  animation: fade 200ms var(--ease-out) calc(1000ms + var(--i, 0) * 160ms)
+    backwards;
+}
+
+.entry-arm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: draw-x 360ms var(--ease-out) calc(1000ms + var(--i, 0) * 160ms)
+    forwards;
+}
+
+@keyframes draw-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-arm::before {
+    transform: scaleX(1);
+  }
+}
+
+/* A moving backdrop (ThreeUI field) fades up slowly once mounted, so the
+   canvas never pops in over the still gradient. */
+.ambient-in {
+  animation: fade var(--motion-ambient) var(--ease-out) 150ms both;
+}
+
+/*
+ * Drawers (Sheet): in on the iOS drawer curve, out faster (exit beats
+ * enter). Radix waits for the exit animation before unmounting.
+ */
+[data-slot="sheet-overlay"][data-state="open"] {
+  animation: fade 220ms var(--ease-out) both;
+}
+[data-slot="sheet-overlay"][data-state="closed"] {
+  animation: vt-fade-out 160ms var(--ease-out) both;
+}
+[data-slot="sheet-content"][data-side="right"][data-state="open"] {
+  animation: sheet-in-right 300ms var(--ease-drawer) both;
+}
+[data-slot="sheet-content"][data-side="right"][data-state="closed"] {
+  animation: sheet-out-right 200ms var(--ease-out) both;
+}
+[data-slot="sheet-content"][data-side="bottom"][data-state="open"] {
+  animation: sheet-in-bottom 300ms var(--ease-drawer) both;
+}
+[data-slot="sheet-content"][data-side="bottom"][data-state="closed"] {
+  animation: sheet-out-bottom 200ms var(--ease-out) both;
+}
+/* Opened from a row (A-102): the panel grows out of the row that was
+   clicked (--from-y, --from-h set by SheetContent) while sliding the last
+   few percent in, so it is plainly that row's details. */
+[data-slot="sheet-content"][data-side="right"][data-origin][data-state="open"] {
+  animation: sheet-grow 340ms var(--ease-drawer) both;
+}
+@keyframes sheet-grow {
+  from {
+    clip-path: inset(
+      var(--from-y, 40%) 0 calc(100% - var(--from-y, 40%) - var(--from-h, 3rem))
+        0 round 14px
+    );
+    transform: translateX(4%);
+  }
+  to {
+    clip-path: inset(0 round 0);
+    transform: none;
+  }
+}
+/* The page steps back a little behind an open panel (not the graph, which
+   fills the screen). */
+@media (prefers-reduced-motion: no-preference) {
+  main {
+    transition: transform 300ms var(--ease-drawer);
+    transform-origin: 50% var(--step-back-y, 50%);
+  }
+  body:has([data-slot="sheet-content"][data-state="open"])
+    main:not(:has([data-canvas-page])) {
+    transform: scale(0.985);
+  }
+}
+@keyframes sheet-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes sheet-out-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes sheet-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-out-bottom {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/*
+ * The organisation graph (A-78). Cards glide to new places when the tree
+ * changes (a reply to the person's own click); connectors follow. Hovering a
+ * card lights its line to the top and dims the rest; light flows along the
+ * lit line. A collapsed branch with overdue work below pings three times.
+ */
+.graph-canvas {
+  /* The grid moves with the tree as it is panned. */
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in oklab, var(--ink-3) 38%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 26px 26px;
+  background-attachment: local;
+  scrollbar-width: none;
+}
+.graph-canvas::-webkit-scrollbar {
+  display: none;
+}
+/* A brand light behind the top of the tree. */
+.graph-glow {
+  border-radius: 9999px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--brand) 26%, transparent),
+    color-mix(in oklab, var(--chart-2) 12%, transparent) 55%,
+    transparent
+  );
+  filter: blur(8px);
+}
+/* The canvas fades into the page at its edges, so it has no hard frame. */
+.graph-vignette {
+  background:
+    linear-gradient(to bottom, var(--background) 16px, transparent 104px),
+    linear-gradient(to top, var(--background), transparent 7%),
+    linear-gradient(to right, var(--background), transparent 5%),
+    linear-gradient(to left, var(--background), transparent 5%);
+  opacity: 0.85;
+}
+.graph-meter {
+  transform-origin: left center;
+  transition: transform 900ms var(--ease-out) 350ms;
+}
+@starting-style {
+  .graph-meter {
+    transform: scaleX(0);
+  }
+}
+/* A page that is all canvas (the organisation graph) takes the whole work
+   area: no page padding or width limit, its height between the bars. */
+main:has([data-canvas-page]) {
+  max-width: none;
+  padding: 0;
+}
+.canvas-page {
+  height: calc(100dvh - 4rem);
+}
+@media (max-width: 767px) {
+  .canvas-page {
+    height: calc(100dvh - 4rem - 3px - 57px - env(safe-area-inset-bottom));
+  }
+}
+.graph-node {
+  transition:
+    transform 420ms var(--ease-in-out),
+    opacity 200ms var(--ease-out);
+}
+.graph-stage[data-focus="true"] .graph-node[data-lit="false"] {
+  opacity: 0.45;
+}
+.graph-link {
+  fill: none;
+  stroke: color-mix(in oklab, var(--ink-3) 55%, transparent);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  transition:
+    d 420ms var(--ease-in-out),
+    stroke 200ms ease,
+    stroke-width 200ms ease,
+    opacity 200ms ease;
+}
+.graph-stage[data-focus="true"] .graph-link:not(.graph-link-hot) {
+  opacity: 0.3;
+}
+.graph-link-hot {
+  stroke: var(--primary);
+  stroke-width: 2.5;
+}
+/* Light flows along the hovered card's line only while the pointer is on it
+   (never left looping on a selection), and glides with its link. */
+.graph-flow {
+  fill: none;
+  stroke: var(--primary-foreground);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 4 14;
+  opacity: 0.9;
+  animation: graph-flow 0.9s linear infinite;
+  transition: d 420ms var(--ease-in-out);
+}
+@keyframes graph-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.graph-ping::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  border: 2px solid var(--warning);
+  pointer-events: none;
+  animation: graph-ping 1.6s ease-out 0.8s 3 both;
+}
+@keyframes graph-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.graph-inspector {
+  transition: transform 280ms var(--ease-drawer);
+}
+.graph-inspector[data-open="false"] {
+  transform: translateX(100%);
+  transition-duration: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .graph-flow,
+  .graph-ping::after {
+    animation: none;
+    display: none;
+  }
+  /* The details panel fades in place instead of sliding across. */
+  .graph-inspector {
+    transition:
+      opacity var(--motion-fast) var(--ease-out),
+      visibility 0s !important;
+  }
+  .graph-inspector[data-open="false"] {
+    transform: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--motion-instant) var(--ease-out),
+      visibility 0s linear var(--motion-instant) !important;
+  }
+}
+
+/* A form standing on the page sits on glass, never straight on the aurora
+   (A-83); one already inside a panel, a sheet or an agent's space does not
+   get a second frame. */
+main
+  form[data-form]:not(
+    :where(.glass, .glass-strong, .agent-panel, [data-slot="sheet-content"]) *
+  ) {
+  @apply glass rounded-2xl border p-5 sm:p-6;
+}
+
+/* A folded section ("Sources and confidence") fades open instead of
+   snapping; its height is left alone, so nothing below jumps twice. */
+details::details-content {
+  opacity: 0;
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    content-visibility var(--motion-base) allow-discrete;
+}
+details[open]::details-content {
+  opacity: 1;
+}
+
+/* Empty states draw a small scene once, stroke by stroke (A-102). Under
+   reduced motion the 1ms rule above leaves them drawn and still. */
+.scene-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: scene-draw 900ms var(--ease-out) calc(120ms + var(--i, 0) * 120ms)
+    forwards;
+}
+.scene-dot {
+  fill: currentColor;
+  opacity: 0;
+  animation: fade 300ms var(--ease-out) calc(120ms + var(--i, 0) * 120ms)
+    forwards;
+}
+@keyframes scene-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The seal (A-102): after Submit or Agree the new state is wiped in over a
+   brand underlay, and one light passes across the KPI's header. Played by
+   StatePill only when the state changes, never on page load. */
+.seal-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.seal-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklab, var(--brand) 18%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+}
+.seal-sweep[data-play="true"]::before {
+  animation: seal-sweep 700ms var(--ease-in-out) both;
+}
+@keyframes seal-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seal-sweep::before {
+    display: none;
+  }
+}
+
+/* Where an agent drafts: a hairline in the logo's gradient (prototype), so
+   the agent's space reads as distinct from the person's own controls. */
+.agent-panel {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--brand-gradient) border-box;
+}
+
+/* ---- Aurora glass (A-82, A-83) ------------------------------------------ */
+
+/* Three soft lights drift behind every page, 40 seconds or more a lap, so
+   the app feels alive without anything asking to be watched. Composited
+   transforms only; still under reduced motion, gone under reduced
+   transparency. */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1; /* above the canvas colour, under everything else */
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.aurora > span {
+  position: absolute;
+  width: 72vmax;
+  height: 72vmax;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, var(--c), transparent);
+  animation: aurora-drift var(--d) ease-in-out var(--delay, 0s) infinite
+    alternate;
+  /* A new destination's tint crossfades in (A-102); --c is registered below
+     and not inherited, so only these three layers restyle. */
+  transition: --c 1.2s var(--ease-in-out);
+}
+@property --c {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+.aurora > .aurora-1 {
+  --c: var(--aurora-1);
+  --d: 42s;
+  top: -34vmax;
+  left: -18vmax;
+}
+.aurora > .aurora-2 {
+  --c: var(--aurora-2);
+  --d: 54s;
+  --delay: -18s;
+  top: -8vmax;
+  right: -36vmax;
+}
+.aurora > .aurora-3 {
+  --c: var(--aurora-3);
+  --d: 61s;
+  --delay: -31s;
+  bottom: -44vmax;
+  left: 12vmax;
+}
+/* The destination's lean (set on <html> by AuroraTint). */
+:root[data-dest="team"] .aurora > .aurora-1 {
+  --c: var(--aurora-team-1);
+}
+:root[data-dest="team"] .aurora > .aurora-2 {
+  --c: var(--aurora-team-2);
+}
+:root[data-dest="scorecards"] .aurora > .aurora-1 {
+  --c: var(--aurora-scorecards-1);
+}
+:root[data-dest="scorecards"] .aurora > .aurora-2 {
+  --c: var(--aurora-scorecards-2);
+}
+:root[data-dest="organisation"] .aurora > .aurora-1 {
+  --c: var(--aurora-organisation-1);
+}
+:root[data-dest="organisation"] .aurora > .aurora-3 {
+  --c: var(--aurora-organisation-3);
+}
+/* A fine grain over the lights, so the gradients never band. */
+.aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(9vmax, 5vmax, 0) scale(1.14) rotate(14deg);
+  }
+  100% {
+    transform: translate3d(-6vmax, 10vmax, 0) scale(0.94) rotate(-8deg);
+  }
+}
+
+/* Glass (A-102). Panels, tables and cards are the card colour, a little
+   see-through, with no blur: the aurora is soft already, and blurring a
+   moving backdrop under every panel redraws them all on each frame. Only
+   surfaces that float over the page (glass-strong: tab bar, toolbars) keep
+   the real frosted blur. A bright top edge and a soft shadow on both. */
+@utility glass {
+  background-color: color-mix(in oklab, var(--card) 88%, transparent);
+  border-color: var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 1px var(--glass-edge),
+    var(--shadow-2);
+}
+@utility glass-strong {
+  background-color: var(--glass-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  border-color: var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 1px var(--glass-edge),
+    var(--shadow-3);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .aurora {
+    display: none;
+  }
+  .glass,
+  .glass-strong {
+    background-color: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* A card that lifts toward the pointer (a reply to the person's hover). The
+   deeper shadow is drawn once on a layer that only fades, so the hover never
+   repaints a shadow frame by frame. */
+.lift {
+  position: relative;
+  transition:
+    transform 200ms var(--ease-out),
+    border-color 200ms ease;
+}
+.lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-3px);
+  }
+  .lift:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Cards arrive one after another, once (--i is the card's place, capped so
+   a long group never keeps the last card waiting). Filled backwards only, so
+   hover lift and dimming take over once they land. */
+.stagger-in {
+  animation: rise var(--motion-enter) var(--ease-out)
+    calc(60ms + min(var(--i, 0), 5) * var(--motion-stagger)) backwards;
+}
+
+/* Headings: one scale for every screen (A-102). The home hero and sign-in
+   keep their own brand-sized titles. */
+@utility title-page {
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  @media (min-width: 40rem) {
+    font-size: var(--text-4xl);
+  }
+}
+@utility title-section {
+  font-size: var(--text-lg);
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+@utility title-sub {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+/*
+ * Progress rings (A-84). The arc sweeps to the backend's value once, when
+ * the ring first appears; the digits are the final value from the first
+ * frame and never count (perf-ui-design). The arc is drawn on a 100-unit
+ * path, so --p is the share of the circle.
+ */
+.ring-track {
+  fill: none;
+  stroke: var(--ring-track);
+}
+.ring-arc {
+  fill: none;
+  stroke: url(#jw-arc);
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: calc(100 - var(--p, 0));
+  /* Sweeps just after its card lands (the card's --i), never before it. */
+  transition: stroke-dashoffset 900ms var(--ease-out)
+    calc(200ms + min(var(--i, 0), 8) * var(--motion-stagger));
+}
+@starting-style {
+  .ring-arc {
+    stroke-dashoffset: 100;
+  }
+}
+.ring-arc[data-over="true"] {
+  filter: drop-shadow(
+    0 0 3px color-mix(in oklab, var(--brand) 65%, transparent)
+  );
+}
+.ring-segment {
+  fill: none;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dasharray 900ms var(--ease-out) calc(150ms + var(--i, 0) * 110ms),
+    opacity var(--motion-base) var(--ease-out);
+}
+@starting-style {
+  .ring-segment {
+    stroke-dasharray: 0 100;
+  }
+}
+
+/* A KPI and the goals it serves, joined by a line (the alignment view).
+   Each line draws itself once when the view opens. */
+.align-link {
+  fill: none;
+  stroke: color-mix(in oklab, var(--brand) 40%, var(--border-strong));
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 760ms var(--ease-out) calc(220ms + var(--i, 0) * 70ms),
+    stroke 200ms ease,
+    opacity 200ms ease,
+    stroke-width 200ms ease;
+}
+@starting-style {
+  .align-link {
+    stroke-dashoffset: 1;
+  }
+}
+.align-panel {
+  animation: align-in 340ms var(--ease-drawer) both;
+}
+@keyframes align-in {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+.align-stage[data-focus="true"] .align-link:not([data-hot="true"]) {
+  opacity: 0.18;
+}
+.align-link[data-hot="true"] {
+  stroke: url(#jw-arc);
+  stroke-width: 2.5;
+}
+.align-stage[data-focus="true"] [data-align-item][data-hot="false"] {
+  opacity: 0.5;
+}
+[data-align-item] {
+  transition: opacity 200ms ease;
+}
+.align-flow {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 3 12;
+  opacity: 0.85;
+  animation: graph-flow 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .align-flow {
+    display: none;
+  }
+}
+
+/*
+ * The voice assistant (A-86): Alex's stage and its card by the dock.
+ * Every move is transform or opacity, so it runs on the compositor; the blur
+ * is a fixed layer that fades (cheaper and smoother than animating a blur
+ * radius). Reduced motion keeps the fades and drops the travel.
+ */
+:root {
+  /* Where Alex stands on the stage: shared by the spot and the captions. */
+  --voice-spot: clamp(150px, min(30dvh, 34vw), 290px);
+  --voice-spot-y: 34dvh;
+  --voice-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --voice-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (max-width: 767px) {
+  :root {
+    --voice-spot-y: 28dvh;
+  }
+}
+
+/* The page, blurred away and tinted plum, with a vignette and a little grain. */
+.voice-stage-bg {
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  -webkit-backdrop-filter: blur(34px) saturate(1.35) brightness(0.6);
+  backdrop-filter: blur(34px) saturate(1.35) brightness(0.6);
+  background: radial-gradient(
+    90% 70% at 50% var(--voice-spot-y),
+    rgb(74 12 80 / 0.55),
+    rgb(20 6 24 / 0.9) 62%,
+    rgb(8 3 10 / 0.97)
+  );
+  transition:
+    opacity 700ms var(--voice-ease),
+    visibility 0s linear 700ms;
+}
+.voice-stage-bg[data-on="true"] {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 700ms var(--voice-ease),
+    visibility 0s;
+}
+.voice-stage-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+/* A soft light on Alex, slow aurora drift behind, and a floor glow. */
+.voice-spotlight {
+  position: absolute;
+  left: 50%;
+  top: var(--voice-spot-y);
+  width: calc(var(--voice-spot) * 3.2);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    radial-gradient(closest-side, rgb(236 72 180 / 0.22), transparent 70%),
+    radial-gradient(40% 12% at 50% 66%, rgb(255 255 255 / 0.09), transparent);
+  animation: voice-aurora 14s ease-in-out infinite alternate;
+}
+/* Hidden stage: nothing to see, so nothing to animate. */
+.voice-stage-bg[data-on="false"] .voice-spotlight {
+  animation-play-state: paused;
+}
+@keyframes voice-aurora {
+  from {
+    transform: translate(-3%, -2%) scale(1);
+  }
+  to {
+    transform: translate(3%, 2%) scale(1.08);
+  }
+}
+.voice-spot {
+  position: absolute;
+  left: 50%;
+  top: var(--voice-spot-y);
+  width: var(--voice-spot);
+  height: var(--voice-spot);
+  translate: -50% -50%;
+}
+
+/* The stage's own controls fade in after Alex sets off, and out with it. */
+.voice-focus {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 380ms var(--voice-ease),
+    visibility 0s linear 380ms;
+}
+.voice-focus[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 500ms var(--voice-ease) 220ms,
+    visibility 0s;
+}
+.voice-focus[data-on="true"] .voice-rise {
+  animation: voice-rise 640ms var(--voice-expo) both;
+}
+@keyframes voice-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* The card by the dock slides in from the right as the stage dissolves. */
+.voice-side {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(24px) scale(0.98);
+  transform-origin: bottom right;
+  transition:
+    opacity 260ms var(--voice-ease),
+    transform 260ms var(--voice-ease),
+    visibility 0s linear 260ms;
+}
+.voice-side[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 420ms var(--voice-ease) 380ms,
+    transform 520ms var(--voice-expo) 380ms,
+    visibility 0s;
+}
+
+/* Captions under Alex: subtitles, newest at the bottom. Older lines step
+   back in size and light, and only the top edge fades. The list scrolls:
+   when the newest answer is taller than the space, the panel shows its first
+   words (voice-panel.tsx), so no caption is ever cut in half. */
+.voice-captions {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--voice-spot-y) + var(--voice-spot) / 2 + 0.25rem);
+  /* Stops above the ask bar, so nothing here can ever sit on top of it. */
+  bottom: calc(7.5rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  width: min(40rem, calc(100vw - 2rem));
+  translate: -50% 0;
+  text-align: center;
+}
+.voice-teleprompter {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 1.5rem);
+  pointer-events: auto;
+  border-radius: 0.875rem;
+  outline: none;
+}
+.voice-teleprompter:focus-visible {
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.6);
+}
+.voice-teleprompter::-webkit-scrollbar {
+  display: none;
+}
+/* Bottom-aligned by an auto margin, not justify-content: flex-end, which
+   would leave lines that overflow at the top out of scroll's reach. */
+.voice-teleprompter > :first-child {
+  margin-top: auto;
+}
+.voice-line {
+  transition: opacity 400ms var(--voice-ease);
+}
+.voice-line-agent {
+  font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.3125rem);
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+  word-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.95);
+  text-wrap: pretty;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.4);
+}
+.voice-line-user {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  word-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.68);
+  text-wrap: pretty;
+}
+.voice-line-user::before {
+  content: "You";
+  margin-right: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.5);
+}
+/* Earlier answers read as history: the size of a question, a little dimmer. */
+.voice-line-agent:not([data-age="0"]) {
+  font-size: 0.9375rem;
+  font-weight: 450;
+  line-height: 1.5;
+  text-shadow: none;
+}
+.voice-line[data-age="1"] {
+  opacity: 0.75;
+}
+.voice-line[data-age="2"],
+.voice-line[data-age="3"] {
+  opacity: 0.4;
+}
+.voice-line:not([data-age="0"]):not([data-age="1"]):not([data-age="2"]):not(
+    [data-age="3"]
+  ):not(.voice-thinking) {
+  display: none;
+}
+/* Each word of the newest answer fades in, rising a little (opacity and
+   transform only, so it stays on the compositor). */
+.voice-word {
+  display: inline-block;
+  white-space: pre;
+  animation: voice-word 560ms var(--voice-expo) both;
+}
+@keyframes voice-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+.voice-step,
+.voice-plan-step,
+.voice-sources {
+  animation: voice-rise 420ms var(--voice-expo) both;
+}
+/* The logo comes up just after the stage, as in the intro (0.2 s). */
+.voice-focus[data-on="true"] .voice-logo {
+  animation: voice-fade 500ms var(--voice-expo) 200ms both;
+}
+@keyframes voice-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* A slow answer says so beside the dots. */
+.voice-slow {
+  margin-left: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.75);
+  animation: voice-fade 400ms var(--voice-ease) both;
+}
+/* Thinking: three dots in a soft wave. */
+.voice-dots {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+.voice-dots span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.8);
+  animation: voice-dot 1.1s ease-in-out infinite;
+}
+.voice-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.voice-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes voice-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-0.4rem);
+  }
+}
+.voice-dot[data-state="listening"],
+.voice-dot[data-state="speaking"] {
+  animation: voice-blip 1.2s ease-in-out infinite;
+}
+@keyframes voice-blip {
+  50% {
+    transform: scale(1.5);
+    opacity: 0.6;
+  }
+}
+
+/* Page changes snapshot the screen: Alex keeps its own layer, unmoved. */
+.voice-buddy {
+  view-transition-name: voice-buddy;
+}
+::view-transition-group(voice-buddy) {
+  animation: none;
+  z-index: 60;
+}
+::view-transition-old(voice-buddy) {
+  display: none;
+}
+::view-transition-new(voice-buddy) {
+  animation: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .voice-stage-bg {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(16 5 20);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-spotlight,
+  .voice-word,
+  .voice-step,
+  .voice-plan-step,
+  .voice-sources,
+  .voice-dots span,
+  .voice-dot,
+  .voice-focus[data-on="true"] .voice-rise {
+    animation: none;
+  }
+  .voice-side,
+  .voice-side[data-on="true"] {
+    transform: none;
+  }
+  /* Tier 2, not a kill switch: the global net would make these pop in at
+     1ms. A short fade keeps the change readable without any travel. */
+  .voice-stage-bg,
+  .voice-stage-bg[data-on="true"],
+  .voice-focus,
+  .voice-focus[data-on="true"],
+  .voice-side,
+  .voice-side[data-on="true"] {
+    transition-duration: 160ms !important;
+    transition-delay: 0s !important;
+  }
+  .voice-line {
+    transition-duration: 160ms !important;
+  }
+}
+
+/* The guided walkthrough (A-117). The guide rises once, each step's words
+   fade in, and a light sits on the part of the page a step is about. The
+   light only fades: it follows its element without gliding, so it never
+   lags the page. Under reduced motion everything is a short fade. */
+.tour-card {
+  animation: rise var(--motion-enter) var(--ease-out) backwards;
+}
+.tour-step {
+  animation: fade 220ms var(--ease-out) backwards;
+}
+.tour-rise {
+  animation: rise var(--motion-enter) var(--ease-out)
+    calc(80ms + min(var(--i, 0), 6) * var(--motion-stagger)) backwards;
+}
+.tour-spotlight {
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 2px var(--primary),
+    0 0 0 9999px rgb(10 12 16 / 0.32);
+  opacity: 0;
+  transition: opacity 240ms var(--ease-out);
+}
+.tour-spotlight[data-on="true"] {
+  opacity: 1;
+}
+.tour-bars > span {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: tour-bar 900ms ease-in-out infinite;
+}
+.tour-bars > span:nth-child(2) {
+  animation-delay: 150ms;
+}
+.tour-bars > span:nth-child(3) {
+  animation-delay: 300ms;
+}
+@keyframes tour-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-card,
+  .tour-step,
+  .tour-rise {
+    animation: fade var(--motion-fast) var(--ease-out) backwards;
+  }
+  .tour-bars > span {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}
+/* The welcome's picture of how goals connect: the part the narrator is
+   talking about lights up. */
+.tour-tier {
+  transition:
+    transform 260ms var(--ease-out),
+    border-color 260ms var(--ease-out),
+    box-shadow 260ms var(--ease-out);
+}
+.tour-tier[data-lit="true"] {
+  border-color: var(--primary);
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--primary) 22%, transparent),
+    0 18px 40px -24px color-mix(in oklab, var(--primary) 70%, transparent);
+  transform: translateY(-3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-tier[data-lit="true"] {
+    transform: none;
+  }
+}
+
+/* The calibration room's rating slider (plan R3-2B): lowest to highest, the
+   track in the ratings' colours, the thumb ringed in the one chosen. */
+.rating-slider {
+  appearance: none;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.rating-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.rating-slider::-webkit-slider-runnable-track {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--slider-track);
+}
+.rating-slider::-moz-range-track {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--slider-track);
+}
+.rating-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: -0.375rem;
+  border-radius: 999px;
+  background: var(--card);
+  border: 3px solid var(--thumb, var(--rating-me));
+  box-shadow: var(--shadow-1);
+  transition: transform 160ms var(--ease-out);
+}
+.rating-slider::-moz-range-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: var(--card);
+  border: 3px solid var(--thumb, var(--rating-me));
+  box-shadow: var(--shadow-1);
+}
+.rating-slider:active::-webkit-slider-thumb {
+  transform: scale(0.94);
+}
+.rating-slider:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* A segment of the curve: dims when another rating's people are open. */
+.curve-segment {
+  cursor: pointer;
+  stroke: var(--card);
+  stroke-width: 2;
+  transition: opacity 200ms var(--ease-out);
+}
+.curve-segment[data-dim="true"] {
+  opacity: 0.35;
+}
+.curve-segment:focus-visible {
+  outline: none;
+  stroke: var(--ring);
+  stroke-width: 3;
+}
+.curve-halo {
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .curve-segment,
+  .rating-slider::-webkit-slider-thumb {
+    transition: none;
+  }
+}

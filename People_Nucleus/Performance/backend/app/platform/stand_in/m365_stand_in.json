@@ -1,0 +1,70 @@
+{
+  "_about": "Made-up Microsoft 365 data for the stand-in (plan R2-1C). Nothing here is real. Scripts use {organiser} and {attendee} for first names and {in_two_weeks} / {in_a_month} for dates worked out from the meeting's day.",
+  "working_hours": {
+    "days": ["mon", "tue", "wed", "thu", "fri"],
+    "start": "09:00",
+    "end": "17:30"
+  },
+  "recording_not_allowed": {
+    "organiser_refs": ["P021"],
+    "reason": "Recording is switched off for this meeting by its Teams meeting policy."
+  },
+  "scripts": [
+    {
+      "name": "steady quarter, one disagreement about the target",
+      "lines": [
+        ["organiser", "Thanks for making the time, {attendee}. Let's start with what went well this quarter."],
+        ["attendee", "The onboarding numbers are ahead of plan. We signed more merchants in the first two months than in all of last quarter."],
+        ["organiser", "I saw that. The way you followed up with the regional teams every week made the difference."],
+        ["attendee", "Thank you. The weekly call helped, and so did the new checklist."],
+        ["organiser", "What I would like to see improve is the reporting. The monthly progress came in late twice."],
+        ["attendee", "That is fair. I was waiting for the finance figures before sending it."],
+        ["organiser", "Send what you have on time and mark the figures as provisional."],
+        ["attendee", "جی، میں اس مہینے سے رپورٹ وقت پر بھیج دوں گا۔"],
+        ["organiser", "Good. On the target: I think it should go up for the second half, given how the first half went."],
+        ["attendee", "I do not agree. The first half had two campaigns behind it, and there are none planned for the second half."],
+        ["organiser", "I understand, but I still think the current target is too easy now."],
+        ["attendee", "Then I would like it noted that I think the target is right as it stands without campaign support."],
+        ["organiser", "Noted. Actions: you send the monthly progress on time from now on, starting by {in_two_weeks}."],
+        ["attendee", "Yes. And you will ask about campaign support for the second half by {in_a_month}."],
+        ["organiser", "Agreed. Thanks, {attendee}."]
+      ]
+    },
+    {
+      "name": "a KPI at risk and a request for help",
+      "lines": [
+        ["organiser", "Hello {attendee}. I want to go through the KPI that is marked at risk."],
+        ["attendee", "Yes. The complaints figure went up last month because of the system change."],
+        ["organiser", "Before that, the response time has improved a lot. That was your work with the support team."],
+        ["attendee", "Thank you. We changed the rota so nobody waits more than a day."],
+        ["organiser", "On complaints, what would bring the figure back down?"],
+        ["attendee", "Two more people on the phones for a month, and a fix to the billing message."],
+        ["organiser", "I can ask for the people. The message fix is with the product team."],
+        ["attendee", "I think the message fix matters more. Most of the complaints are about that one message."],
+        ["organiser", "I see it differently: without more people the backlog keeps growing whatever the message says."],
+        ["attendee", "We can do both. I will write up the case for the message fix by {in_two_weeks}."],
+        ["organiser", "Good. I will ask for two more people for a month by {in_two_weeks} as well."],
+        ["attendee", "One more thing: I would like feedback from the product team on how we report issues."],
+        ["organiser", "Ask them directly, and I will back the request. Anything else?"],
+        ["attendee", "No, that covers it. Thank you, {organiser}."]
+      ]
+    },
+    {
+      "name": "short check-in, all on track",
+      "lines": [
+        ["organiser", "Hi {attendee}. This should be a short one. How are things going?"],
+        ["attendee", "On track. All three KPIs have progress recorded for last month."],
+        ["organiser", "I noticed. The presentation to the leadership team went well too. People mentioned how clear it was."],
+        ["attendee", "That is good to hear. I spent a long time cutting it down."],
+        ["organiser", "It showed. One thing to work on: bring the analyst into those meetings so they learn to present."],
+        ["attendee", "I can do that. I will have them present the next monthly update."],
+        ["organiser", "When is that?"],
+        ["attendee", "By {in_a_month}."],
+        ["organiser", "Good. Nothing else from me. Do you need anything?"],
+        ["attendee", "Access to the new dashboard would help. I asked two weeks ago."],
+        ["organiser", "I will chase that by {in_two_weeks}."],
+        ["attendee", "Thank you, {organiser}."]
+      ]
+    }
+  ]
+}

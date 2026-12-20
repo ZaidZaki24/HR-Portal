@@ -1,0 +1,25 @@
+# HA PostgreSQL via the CloudNativePG operator (already installed on the cluster).
+# 3 instances = 1 primary + 2 replicas with automatic failover. Creates a Secret
+# "nucleus-db-app" (user/password/dbname/uri) and Services nucleus-db-rw (primary)
+# and nucleus-db-ro (replicas). This is the staging DB; prod later points at Jazz DB.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: nucleus-db
+  namespace: people-org
+  labels: { app: nucleus }
+spec:
+  instances: 3
+  storage:
+    size: 15Gi
+    storageClass: kasten-sc
+  bootstrap:
+    initdb:
+      database: nucleus
+      owner: nucleus
+  resources:
+    requests: { cpu: "250m", memory: "512Mi" }
+    limits:   { cpu: "1",    memory: "1Gi" }
+  affinity:
+    enablePodAntiAffinity: true      # spread replicas across nodes for real HA
+    topologyKey: kubernetes.io/hostname

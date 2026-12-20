@@ -1,0 +1,43 @@
+# Interim single-instance Postgres for staging (uses the OpenShift-native, random-
+# UID-safe postgresql:15-el9 image from the internal registry, on kasten-sc which
+# the namespace's other stateful apps use). HA later = repoint the app's DB secret
+# to a CNPG cluster (once the operator is scoped to people-org) or the Jazz DB —
+# no app change. Credentials come from the existing "nucleus-db" Secret.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: nucleus-db-data, namespace: people-org, labels: { app: nucleus, component: db } }
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: kasten-sc
+  resources: { requests: { storage: 15Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: nucleus-db, namespace: people-org, labels: { app: nucleus, component: db } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }            # single writer to the PVC
+  selector: { matchLabels: { app: nucleus, component: db } }
+  template:
+    metadata: { labels: { app: nucleus, component: db, name: nucleus-db } }
+    spec:
+      containers:
+        - name: postgresql
+          image: image-registry.openshift-image-registry.svc:5000/openshift/postgresql:15-el9
+          ports: [{ containerPort: 5432 }]
+          env:
+            - { name: POSTGRESQL_USER,     valueFrom: { secretKeyRef: { name: nucleus-db, key: database-user } } }
+            - { name: POSTGRESQL_PASSWORD, valueFrom: { secretKeyRef: { name: nucleus-db, key: database-password } } }
+            - { name: POSTGRESQL_DATABASE, valueFrom: { secretKeyRef: { name: nucleus-db, key: database-name } } }
+          volumeMounts: [{ name: data, mountPath: /var/lib/pgsql/data }]
+          readinessProbe: { exec: { command: [/usr/libexec/check-container] }, initialDelaySeconds: 10, periodSeconds: 10, timeoutSeconds: 5 }
+          livenessProbe:  { exec: { command: [/usr/libexec/check-container, --live] }, initialDelaySeconds: 120, periodSeconds: 20, timeoutSeconds: 10 }
+          resources: { requests: { cpu: 250m, memory: 512Mi }, limits: { cpu: "1", memory: 1Gi } }
+      volumes: [{ name: data, persistentVolumeClaim: { claimName: nucleus-db-data } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: nucleus-db, namespace: people-org, labels: { app: nucleus, component: db } }
+spec:
+  selector: { app: nucleus, component: db }
+  ports: [{ port: 5432, targetPort: 5432 }]

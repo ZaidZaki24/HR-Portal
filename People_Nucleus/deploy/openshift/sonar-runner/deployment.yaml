@@ -1,0 +1,89 @@
+# The GitHub Actions runner that runs .github/workflows/sonar.yml, and nothing
+# else. Sonar (sonar.jazz.com.pk) is on Jazz's private network, so the scan
+# runs inside the project; the runner only polls GitHub outbound.
+#
+# It reuses Performance's runner image (perf-actions-runner), which holds the
+# runner program, the SonarScanner in /opt/sonar-scanner and Sonar's
+# certificate. Perf_Mng_L builds that image; it is not rebuilt from here. After
+# Perf_Mng_L rebuilds it (monthly), pick up the new image with:
+#   oc rollout restart deployment/people-nucleus-sonar-runner
+#
+# Its label people-nucleus-sonar is what sonar.yml asks for. It is not
+# jazz-openshift or nucleus-ta, so deploy jobs never land here. Names avoid the
+# perf- prefix because Performance's network policies select perf-* pods.
+# Install with install.sh.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: people-nucleus-sonar-runner
+  labels:
+    app.kubernetes.io/name: people-nucleus-sonar-runner
+spec:
+  replicas: 1
+  # One runner, one volume: never two pods sharing a registration.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: people-nucleus-sonar-runner
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: people-nucleus-sonar-runner
+    spec:
+      serviceAccountName: people-nucleus-sonar-runner
+      automountServiceAccountToken: false
+      # The other workers reset outbound HTTPS, so the runner could not
+      # register with GitHub from them.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - worker1.ocpv2.jazz.com.pk
+                      - worker7.ocpv2.jazz.com.pk
+                      - worker11.ocpv2.jazz.com.pk
+                      - worker12.ocpv2.jazz.com.pk
+                      - worker14.ocpv2.jazz.com.pk
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: runner
+          image: image-registry.openshift-image-registry.svc:5000/people-org/perf-actions-runner:latest
+          env:
+            - name: GITHUB_URL
+              value: https://github.com/AI-HR-JAZZWORLD/People_Nucleus
+            - name: RUNNER_NAME
+              value: ocpv2-people-org-people-nucleus-sonar
+            - name: RUNNER_LABELS
+              value: ocpv2,linux,x64,people-nucleus-sonar
+            # Read only at the first start (a registration token lasts an hour
+            # and works once). install.sh deletes the secret when it exits.
+            - name: RUNNER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: people-nucleus-sonar-runner-token
+                  key: token
+                  optional: true
+          volumeMounts:
+            - name: data
+              mountPath: /runner
+          # The scanner's engine (-Xmx1536m in sonar.yml) and the JS/TS
+          # analyser run side by side within the 4Gi limit.
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: people-nucleus-sonar-runner-data

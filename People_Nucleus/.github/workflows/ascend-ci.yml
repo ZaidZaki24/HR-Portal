@@ -1,0 +1,35 @@
+name: Ascend checks
+
+# Ascend (the L&D learning platform, Ascend/). Called by ci.yml when Ascend/
+# changes, and gates its deploy: the code must type-check and the production
+# build (the standalone server the image ships) must succeed.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Type-check & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Ascend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Ascend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Production build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
+      - name: Standalone server was produced
+        run: test -f .next/standalone/server.js

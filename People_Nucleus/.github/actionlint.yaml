@@ -1,0 +1,17 @@
+# actionlint settings (the "Lint workflows" job in ci.yml).
+self-hosted-runner:
+  # Runners inside OpenShift project people-org:
+  #   nucleus-ta      Talent_Acquisition/deploy/openshift/09-actions-runner.yaml
+  #   jazz-openshift  Performance/deploy/openshift/runner/runner.yaml
+  #   people-nucleus-sonar  deploy/openshift/sonar-runner/ (Sonar scans only)
+  labels:
+    - nucleus-ta
+    - jazz-openshift
+    - people-nucleus-sonar
+paths:
+  .github/workflows/**/*.yml:
+    ignore:
+      # Style notes on smoke-test scripts carried over unchanged from the module repos.
+      - 'SC2034:'
+      - 'SC2086:'
+      - 'SC2129:'

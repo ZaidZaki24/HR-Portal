@@ -1,0 +1,14 @@
+# Local-machine override, not part of the project's committed setup.
+#
+# A Homebrew Postgres already binds 127.0.0.1:5432 on this machine, and an
+# explicit loopback bind wins over Colima's wildcard forward — so every
+# host-side connection to localhost:5432 reached the Homebrew server instead
+# of the container, which failed with `role "ascend" does not exist`.
+#
+# Publishing the container on 5433 sidesteps it; DATABASE_URL and
+# DATABASE_ADMIN_URL in .env.local point at 5433 to match. Redis and MinIO
+# need no override — nothing else on this machine holds 6379 or 9000.
+services:
+  postgres:
+    ports:
+      - "5433:5432"

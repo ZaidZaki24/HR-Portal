@@ -1,0 +1,22 @@
+# Automated dependency monitoring (OWASP A03:2025).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 10
+    groups:
+      # One PR for routine bumps; security fixes stay separate so they are
+      # obvious and can be merged without reviewing unrelated churn.
+      non-security:
+        applies-to: version-updates
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

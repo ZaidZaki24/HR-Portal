@@ -1,0 +1,13 @@
+[Unit]
+Description=Run the Workable sync every day
+
+[Timer]
+# 02:00 Pakistan time is 21:00 UTC — outside working hours either side.
+OnCalendar=*-*-* 21:00:00 UTC
+# If the box was asleep or the tunnel was down at 21:00, run on the next boot
+# rather than silently skipping a day.
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

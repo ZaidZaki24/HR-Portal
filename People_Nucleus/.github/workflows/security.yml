@@ -1,0 +1,55 @@
+name: Security (weekly)
+
+# Advisories are published continuously, not on our commit schedule: re-run
+# the dependency audits and a full-history secret scan every week even when
+# nothing was pushed. Pull requests and pushes get these checks from ci.yml.
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Monday 11:00 Pakistan time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secret scan (full history)
+    uses: ./.github/workflows/security-secrets.yml
+    with:
+      full-history: true
+
+  ta:
+    name: Talent Acquisition audits
+    uses: ./.github/workflows/ta-ci.yml
+
+  ob-audit:
+    name: Offboarding Buddy audit
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [Offboarding_Buddy/backend, Offboarding_Buddy/frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: No known high or critical vulnerability in what ships
+        run: npm audit --omit=dev --audit-level=high
+
+  perf-audit:
+    name: Performance audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Performance/web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: No known high or critical vulnerability in what ships
+        run: npm audit --omit=dev --audit-level=high

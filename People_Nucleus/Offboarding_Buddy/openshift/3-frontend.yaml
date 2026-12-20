@@ -1,0 +1,115 @@
+# POD 1: the frontend (nginx) and the public web address.
+# Apply: top bar "+" (Import YAML) -> paste -> Create, or `oc apply -f`.
+# Create the backend (2-backend.yaml) first: nginx looks up "jazzmin-api" when it starts.
+# Creates:
+#   - jazzmin-web  ImageStream + BuildConfig: builds the site image from an upload
+#   - jazzmin-web  Deployment: nginx, which serves the app and forwards /api/ to jazzmin-api
+#   - jazzmin-web  Service: internal address of this pod
+#   - jazzmin      Route: the public HTTPS address employees open
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: jazzmin-web
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: jazzmin-web
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+spec:
+  runPolicy: Serial
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile
+  output:
+    to:
+      kind: ImageStreamTag
+      name: jazzmin-web:latest
+  resources:
+    limits:
+      memory: 1Gi
+  successfulBuildsHistoryLimit: 5
+  failedBuildsHistoryLimit: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jazzmin-web
+  labels:
+    app: jazzmin-web
+    app.kubernetes.io/name: jazzmin-web
+    app.kubernetes.io/part-of: jazzmin
+    app.openshift.io/runtime: nginx
+  annotations:
+    app.openshift.io/connects-to: '[{"apiVersion":"apps/v1","kind":"Deployment","name":"jazzmin-api"}]'
+    image.openshift.io/triggers: >-
+      [{"from":{"kind":"ImageStreamTag","name":"jazzmin-web:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"web\")].image"}]
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jazzmin-web
+  template:
+    metadata:
+      labels:
+        app: jazzmin-web
+    spec:
+      containers:
+        - name: web
+          # replaced automatically once the first image exists
+          image: image-registry.openshift-image-registry.svc:5000/people-org/jazzmin-web:latest
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: { path: /, port: 8080 }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 500m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jazzmin-web
+  labels:
+    app: jazzmin-web
+    app.kubernetes.io/part-of: jazzmin
+spec:
+  selector:
+    app: jazzmin-web
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: jazzmin
+  labels:
+    app: jazzmin-web
+    app.kubernetes.io/part-of: jazzmin
+  annotations:
+    # the interview's closing step can take over a minute; the default is 30s
+    haproxy.router.openshift.io/timeout: 180s
+spec:
+  # no host given: OpenShift assigns jazzmin-people-org.apps.ocpv2.jazz.com.pk
+  to:
+    kind: Service
+    name: jazzmin-web
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

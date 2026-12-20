@@ -1,0 +1,12 @@
+# Repo-wide ignores. Each module keeps its own .gitignore for its stack.
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.log
+.env
+.env.*
+!.env.example

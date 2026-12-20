@@ -1,0 +1,15 @@
+.venv
+venv
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+moxiv_local.db
+__pycache__
+**/__pycache__
+*.pyc
+.git
+.pytest_cache
+.mypy_cache
+tests

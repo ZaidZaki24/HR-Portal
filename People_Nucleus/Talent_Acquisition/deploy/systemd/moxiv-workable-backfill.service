@@ -1,0 +1,19 @@
+[Unit]
+Description=Workable historical backfill (resumable, long-running)
+After=network-online.target ipsec.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/opt/moxiv/backend
+ExecStart=/opt/moxiv/backend/.venv/bin/python workable_scrape.py --run
+# The crawl is resumable module-by-module and record-by-record, so a restart
+# costs at most one page. Backing off avoids hammering the API after a fault.
+Restart=on-failure
+RestartSec=120
+StandardOutput=append:/var/log/moxiv-workable-backfill.log
+StandardError=append:/var/log/moxiv-workable-backfill.log
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,33 @@
+# Non-secret, cluster-specific config. Secrets live in the (uncommitted) nucleus-secret.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: nucleus-config, namespace: people-org, labels: { app: nucleus } }
+data:
+  APP_ENV: "production"
+  DB_BACKEND: "postgres"
+  STORAGE_BACKEND: "postgres"
+  LLM_PROVIDER: "groq"
+  # Alex (voice commands + requisition chat) uses Claude when nucleus-secret has
+  # ANTHROPIC_API_KEY, else falls back to LLM_PROVIDER. "default" keeps it on Groq.
+  ALEX_LLM_PROVIDER: "auto"
+  OCR_BACKEND: "local"
+  ENABLE_API_DOCS: "false"
+  RATE_LIMIT_ENABLED: "true"
+  # Line-manager / HOD sign-in by work email. Safe because MANAGER_LOGIN_OTP
+  # defaults ON: a one-time code is emailed and must be entered, so the email
+  # alone is not enough. (OPEN on + OTP off is refused by preflight.)
+  MANAGER_EMAIL_LOGIN_OPEN: "true"
+  POSTGRES_HOST: "nucleus-db"
+  POSTGRES_PORT: "5432"
+  POSTGRES_SSLMODE: "disable"
+  # Public WAF domain is LIVE (WAF opened /*, /api/*, /apply/* — verified). Apply
+  # URLs, interview-invite links, and other outward links are generated on the
+  # branded people-nucleus.jazz.com.pk domain. Internal apps-wildcard host kept in
+  # CORS so the direct route still works during cutover.
+  CORS_ORIGINS: "https://people-nucleus.jazz.com.pk,https://nucleus-people-org.apps.ocpv2.jazz.com.pk"
+  PUBLIC_APP_BASE_URL: "https://people-nucleus.jazz.com.pk"
+  PUBLIC_API_BASE_URL: "https://people-nucleus.jazz.com.pk/api"
+  CQ_PORTAL_URL: "https://culture-quotient.jazzworld.com.pk"
+  # Pod to pod inside the namespace: no router, no TLS, no dependency on the
+  # malformed apps wildcard certificate.
+  MOXIV_API_BASE: "http://ai-interview-api:8000"

@@ -1,0 +1,74 @@
+# Creates the database "perf" and its two logins on the test database, with
+# the same script as everywhere else (backend/db/setup_database.sql, from the
+# ConfigMap deploy.sh refreshes). Safe to run on every deploy: it creates only
+# what is missing. Changing a password later is done by hand (README).
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: perf-db-setup
+parameters:
+  - name: RUN
+    description: Unique suffix for this run (commit and time)
+    required: true
+objects:
+  - apiVersion: batch/v1
+    kind: Job
+    metadata:
+      name: perf-db-setup-${RUN}
+      labels:
+        app.kubernetes.io/name: perf-db-setup
+        app.kubernetes.io/part-of: perf
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: perf-db-setup
+            app.kubernetes.io/part-of: perf
+            perf.jazz/db-client: "true"
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: setup
+              image: registry.redhat.io/rhel9/postgresql-16:latest
+              command: ["bash", "-ec"]
+              args:
+                - >-
+                  psql -h perf-db -U postgres -d postgres
+                  -v db_name=perf -v owner_role=perf_owner -v app_role=perf_app
+                  -v owner_password="$OWNER_PASSWORD" -v app_password="$APP_PASSWORD"
+                  -f /setup/setup_database.sql
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: perf-db
+                      key: admin-password
+                - name: OWNER_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: perf-db
+                      key: owner-password
+                - name: APP_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: perf-db
+                      key: app-password
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: setup
+                  mountPath: /setup
+          volumes:
+            - name: setup
+              configMap:
+                name: perf-db-setup

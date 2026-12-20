@@ -1,0 +1,99 @@
+# Alex's brain (app/voice/llm_app.py), the "Custom LLM" ElevenLabs calls.
+# The only part reachable from the internet (A-89): Jazz's infrastructure
+# team exposes this Route. ElevenLabs proves itself with PERF_VOICE_LLM_SECRET.
+#
+# One copy: a turn ElevenLabs retries joins the running one in memory.
+apiVersion: v1
+kind: Service
+metadata:
+  name: perf-voice-brain
+  labels:
+    app.kubernetes.io/name: perf-voice-brain
+spec:
+  selector:
+    app.kubernetes.io/name: perf-voice-brain
+  ports:
+    - name: http
+      port: 8001
+      targetPort: 8001
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: perf-voice-brain
+  labels:
+    app.kubernetes.io/name: perf-voice-brain
+  annotations:
+    # A turn may take up to 25 s (PERF_VOICE_TURN_DEADLINE_S).
+    haproxy.router.openshift.io/timeout: 60s
+spec:
+  # host: set by deploy.sh from BRAIN_HOST
+  to:
+    kind: Service
+    name: perf-voice-brain
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perf-voice-brain
+  labels:
+    app.kubernetes.io/name: perf-voice-brain
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: perf-voice-brain
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: perf-voice-brain
+        perf.jazz/db-client: "true"
+    spec:
+      containers:
+        - name: brain
+          image: perf-backend
+          command:
+            ["uvicorn", "app.voice.llm_app:app", "--host", "0.0.0.0", "--port", "8001"]
+          envFrom:
+            - configMapRef:
+                name: perf-config
+            - secretRef:
+                name: perf-app
+          env:
+            - name: DB_APP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: perf-db
+                  key: app-password
+            - name: PERF_DATABASE_URL
+              value: postgresql+psycopg://perf_app:$(DB_APP_PASSWORD)@perf-db:5432/perf
+          ports:
+            - name: http
+              containerPort: 8001
+          # No GET route on the brain: a TCP check.
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

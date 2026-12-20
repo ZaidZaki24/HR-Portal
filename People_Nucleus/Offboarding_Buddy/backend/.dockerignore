@@ -1,0 +1,9 @@
+node_modules
+.env
+.env.*
+*.db
+*.db-journal
+prisma/dev.db*
+wipe_db.js
+delete_all.js
+*.log

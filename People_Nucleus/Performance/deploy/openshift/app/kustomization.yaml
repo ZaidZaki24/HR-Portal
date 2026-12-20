@@ -1,0 +1,15 @@
+# The running system in the test environment (A-213): web app, API, worker
+# and voice brain. deploy.sh applies this through a throwaway overlay that
+# pins both images by digest and sets the two public hosts.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: perf
+resources:
+  - config.yaml
+  - api.yaml
+  - worker.yaml
+  - voice-brain.yaml
+  - web.yaml
+  - network-policies.yaml

@@ -1,0 +1,119 @@
+# =============================================================================
+# HR-Portal — top-level .gitignore
+# =============================================================================
+# Keeps secrets, build artifacts, and dependency trees out of the repo.
+# Every module also has its own .gitignore for stack-specific rules.
+# =============================================================================
+
+# -------- Secrets & environment ----------------------------------------------
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+.env.bak
+.env.bak-*
+*.env.bak*
+.env.backup
+
+# Keys & certs
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+credentials.json
+secrets.json
+service-account.json
+.aws/
+.ssh/
+
+# AWS CLI exports
+*accessKeys*.csv
+*access-keys*.csv
+
+# -------- Python -------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+
+# -------- Node / Next / React -----------------------------------------------
+node_modules/
+.next/
+.turbo/
+.cache/
+.parcel-cache/
+dist/
+build/
+out/
+.svelte-kit/
+.nuxt/
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+.pnp
+.pnp.js
+yarn-error.log*
+npm-debug.log*
+pnpm-debug.log*
+
+# Test / lint cache
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# -------- Databases / migrations caches --------------------------------------
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+prisma/dev.db
+prisma/migrations/dev.db*
+
+# -------- Logs & temp --------------------------------------------------------
+*.log
+logs/
+*.tmp
+*.temp
+tmp/
+
+# -------- IDE / OS -----------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# -------- HR-sensitive exports (do not publish) ------------------------------
+jazzmin_deleted_*.json
+*_backup_20*.json
+exit-interview-exports/
+candidate-exports/
+
+# -------- Misc generated -----------------------------------------------------
+200
+*.pid
+*.seed
+*.pid.lock

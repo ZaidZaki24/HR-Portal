@@ -1,0 +1,119 @@
+# GitHub Actions runner for this repo, inside the cluster.
+#
+# The cluster API is on the corporate network, out of reach of GitHub's hosted
+# runners. This pod dials OUT to github.com, picks up this repo's deploy job
+# (.github/workflows/ci.yml, label "openshift") and rebuilds the two images
+# from inside the network. Same pattern as Nucleus's runner (Talent-System,
+# deploy/openshift/09-actions-runner.yaml), whose image it reuses: UBI9 with
+# node, python3.12 + pip, git and oc.
+#
+# One-time setup (project admin):
+#   oc tag people-org/github-runner:latest people-org/ai-interview-runner:latest
+#   oc apply -f deploy/openshift/runner.yaml
+#   # GitHub → repo Settings → Actions → Runners → New self-hosted runner → Linux:
+#   # copy the token from the "./config.sh --url … --token XXXX" line (valid 1 hour).
+#   oc create secret generic ai-interview-runner --from-literal=RUNNER_TOKEN=XXXX
+#   oc rollout restart deployment/ai-interview-runner
+#
+# The token is only read on first boot; the registration is kept on the volume.
+#
+# The runner signs in to OpenShift as its own service account, which may only
+# start this app's builds and watch its rollouts: no secrets, no other apps.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ai-interview-deployer
+  labels: { app.kubernetes.io/part-of: ai-interview, component: ci }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ai-interview-deployer
+  labels: { app.kubernetes.io/part-of: ai-interview, component: ci }
+rules:
+  # oc start-build --from-dir … --follow
+  - apiGroups: [build.openshift.io]
+    resources: [buildconfigs]
+    resourceNames: [ai-interview-api, ai-interview-web]
+    verbs: [get]
+  - apiGroups: [build.openshift.io]
+    resources: [buildconfigs/instantiatebinary, buildconfigs/instantiate]
+    resourceNames: [ai-interview-api, ai-interview-web]
+    verbs: [create]
+  - apiGroups: [build.openshift.io]
+    resources: [builds]
+    verbs: [get, list, watch]
+  - apiGroups: [build.openshift.io]
+    resources: [builds/log]
+    verbs: [get]
+  # oc rollout status
+  - apiGroups: [apps]
+    resources: [deployments, replicasets]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ai-interview-deployer
+  labels: { app.kubernetes.io/part-of: ai-interview, component: ci }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: ai-interview-deployer }
+subjects:
+  - { kind: ServiceAccount, name: ai-interview-deployer }
+---
+# Runner registration + workspace. Without it a restart would need a fresh
+# registration token.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ai-interview-runner-data
+  labels: { app.kubernetes.io/part-of: ai-interview, component: ci }
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: kasten-sc
+  resources: { requests: { storage: 10Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-interview-runner
+  labels: { app.kubernetes.io/part-of: ai-interview, component: ci }
+  annotations:
+    image.openshift.io/triggers: >-
+      [{"from":{"kind":"ImageStreamTag","name":"ai-interview-runner:latest"},
+        "fieldPath":"spec.template.spec.containers[?(@.name==\"runner\")].image"}]
+spec:
+  replicas: 1
+  # One runner, one volume: never two pods fighting over the same registration.
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: ai-interview-runner }
+  template:
+    metadata:
+      labels: { app: ai-interview-runner, component: ci }
+    spec:
+      serviceAccountName: ai-interview-deployer
+      # Only worker1 can reach *.actions.githubusercontent.com (see the Nucleus
+      # runner). Remove once egress is opened on the other nodes.
+      nodeSelector:
+        kubernetes.io/hostname: worker1.ocpv2.jazz.com.pk
+      containers:
+        - name: runner
+          image: image-registry.openshift-image-registry.svc:5000/people-org/ai-interview-runner:latest
+          env:
+            - { name: GITHUB_URL,    value: "https://github.com/AI-HR-JAZZWORLD/moxiv-ai-interview" }
+            - { name: RUNNER_NAME,   value: "ocpv2-ai-interview" }
+            - { name: RUNNER_LABELS, value: "openshift,ocpv2,linux,x64" }
+            - name: RUNNER_TOKEN
+              valueFrom:
+                secretKeyRef: { name: ai-interview-runner, key: RUNNER_TOKEN, optional: true }
+          volumeMounts:
+            - { name: data, mountPath: /runner }
+          resources: { requests: { cpu: 200m, memory: 512Mi }, limits: { cpu: "2", memory: 4Gi } }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: ai-interview-runner-data }
+      terminationGracePeriodSeconds: 60

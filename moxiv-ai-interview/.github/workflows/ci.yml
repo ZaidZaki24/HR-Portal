@@ -1,0 +1,157 @@
+# Build, test and supply-chain gate on every push to main and on PRs — and on
+# a push to main, once the tests and the web build pass, deploy to OpenShift.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # "Run workflow" on main redeploys by hand (the tests still run first).
+  workflow_dispatch:
+  schedule:
+    # Advisories are published continuously, not on our commit schedule.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest httpx
+      # End-to-end interview flow with a stubbed model: sessions, isolation,
+      # recording, evaluation, scoring.
+      - run: python -m pytest tests -q
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # Type-checks and lints as part of the build.
+      - run: npm run build
+      - name: Fail on critical/high advisories
+        run: npm audit --audit-level=high --omit=dev
+
+  python-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
+      - name: Audit Python dependencies
+        working-directory: backend
+        run: pip-audit -r requirements.txt
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # full history, not just the tip
+      # The gitleaks CLI rather than gitleaks-action, which wants a paid
+      # license on organization repositories.
+      - name: Scan for secrets
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --redact --no-banner --verbose
+
+  # ── Deploy: what's on main is what's on the pods ─────────────────────────
+  # Runs on the self-hosted runner inside the cluster (deploy/openshift/runner.yaml):
+  # the cluster API is on the corporate network, out of reach of GitHub's own
+  # runners. It rebuilds the two images; their ImageStream triggers roll the
+  # pods. It does NOT re-apply the template, so secrets, settings (e.g.
+  # PUBLIC_REGISTRATION) and storage are never touched by a push — change those
+  # with deploy/openshift/deploy.sh by hand.
+  #
+  # Audits and the secret scan don't gate it: a new advisory shouldn't block an
+  # urgent fix. Failing tests or a broken build do.
+  deploy:
+    needs: [backend-tests, frontend-build]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: [self-hosted, openshift]
+    timeout-minutes: 45
+    concurrency:
+      group: deploy-openshift
+      cancel-in-progress: false
+    env:
+      NAMESPACE: people-org
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to OpenShift (the runner's own service account)
+        run: |
+          SA=/var/run/secrets/kubernetes.io/serviceaccount
+          # A private kubeconfig for this run only.
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          echo "KUBECONFIG=$KUBECONFIG" >> "$GITHUB_ENV"
+          oc login --server=https://kubernetes.default.svc \
+                   --token="$(cat $SA/token)" \
+                   --certificate-authority=$SA/ca.crt >/dev/null
+          oc config set-context --current --namespace="$NAMESPACE" >/dev/null
+          echo "signed in as $(oc whoami)"
+
+      # The cluster's build nodes can't reach PyPI or npm, so the packages
+      # travel with the build (Dockerfile.offline installs them offline).
+      # This runner is linux x86-64, so npm installs the right native binaries.
+      - name: Collect Python packages
+        working-directory: backend
+        run: |
+          rm -rf wheels
+          python3.12 -m pip download -r requirements.txt -d wheels -q \
+            --only-binary=:all: --platform manylinux2014_x86_64 \
+            --python-version 3.12 --implementation cp --abi cp312
+
+      - name: Collect npm packages
+        working-directory: frontend
+        run: |
+          rm -rf vendor node_modules
+          npm ci --no-audit --no-fund
+          # package-lock.json was made on a Mac and lists only the macOS binding
+          # of unrs-resolver (used by the lint step of the build); add the Linux one.
+          node -e "require('unrs-resolver')" 2>/dev/null || npm install --no-save --no-audit --no-fund \
+            "@unrs/resolver-binding-linux-x64-gnu@$(node -p "require('unrs-resolver/package.json').version")"
+          node -e "require('unrs-resolver')"
+          mkdir -p vendor && mv node_modules vendor/node_modules
+
+      - name: Build API image
+        run: oc start-build ai-interview-api --from-dir=backend --follow --wait
+
+      - name: Build web image
+        run: oc start-build ai-interview-web --from-dir=frontend --follow --wait
+
+      - name: Wait for the new pods
+        run: |
+          oc rollout status deployment/ai-interview-api --timeout=6m
+          oc rollout status deployment/ai-interview-web --timeout=6m
+
+      - name: Smoke test
+        run: |
+          curl -fsS --max-time 20 http://ai-interview-api:8000/api/health
+          curl -fsS --max-time 20 -o /dev/null http://ai-interview-web:3000/
+          echo "api and web are answering"
+
+      - name: Sign out
+        if: always()
+        run: |
+          [[ -n "${KUBECONFIG:-}" ]] || exit 0
+          oc logout >/dev/null 2>&1 || true
+          rm -f "$KUBECONFIG"

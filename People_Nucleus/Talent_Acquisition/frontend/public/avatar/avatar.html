@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interviewer Avatar</title>
+<style>
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+  #host{position:fixed;inset:0}
+  #msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+       color:#8b95b4;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+</style>
+</head>
+<body>
+<div id="host"></div>
+<div id="msg">Loading interviewer…</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./libs/three.module.js",
+  "three/addons/": "./libs/jsm/"
+}}
+</script>
+<script type="module">
+/*
+ * Headless interviewer avatar. Renders a Ready Player Me 3D face and lip-syncs
+ * it, but owns NO audio and NO speech logic — the interview room plays the Polly
+ * audio and drives the mouth by posting timed visemes here. That keeps the audio
+ * on the parent's proven playback path (autoplay already unlocked by the "begin"
+ * click) while the exact Polly viseme timeline drives the mouth in lockstep.
+ *
+ * Messages IN  (from the interview room):
+ *   { type:'viseme', name:'AA'|'PP'|...|'sil' }   set the current mouth shape
+ *   { type:'expression', name:'neutral'|'smile' } resting face
+ *   { type:'reset' }                              close the mouth
+ * Messages OUT:
+ *   { type:'avatar-ready' }                       GLB loaded and rendering
+ */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const AVATAR_URL = './avatar.glb';           // swap this file to change the face
+const host = document.getElementById('host');
+const msg = document.getElementById('msg');
+
+let renderer, scene, camera, controls, avatarRoot;
+let morphMeshes = [];          // [{infl, dict}]
+let allNames = new Set();
+
+function initThree(){
+  renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(host.clientWidth, host.clientHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  host.appendChild(renderer.domElement);
+  scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  camera = new THREE.PerspectiveCamera(35, host.clientWidth/host.clientHeight, 0.01, 100);
+  camera.position.set(0, 1.55, 0.9);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.target.set(0, 1.55, 0);
+  const key = new THREE.DirectionalLight(0xffffff, 1.0); key.position.set(0.6,1.6,2.5); scene.add(key);
+  const fillL = new THREE.DirectionalLight(0xdce6ff, 0.55); fillL.position.set(-2,0.8,1.5); scene.add(fillL);
+  const front = new THREE.DirectionalLight(0xffffff, 0.5); front.position.set(0,1.4,3.5); scene.add(front);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x556, 0.5));
+  addEventListener('resize', onResize);
+  animate();
+}
+function onResize(){
+  if(!renderer) return;
+  camera.aspect = host.clientWidth/host.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(host.clientWidth, host.clientHeight);
+}
+
+const loader = new GLTFLoader();
+function loadAvatar(url){
+  loader.load(url, (gltf)=>{
+    avatarRoot = gltf.scene;
+    scene.add(avatarRoot);
+    avatarRoot.updateWorldMatrix(true, true);
+    avatarRoot.traverse(o=>{
+      if(o.isMesh && o.morphTargetInfluences && o.morphTargetDictionary){
+        morphMeshes.push({ infl:o.morphTargetInfluences, dict:o.morphTargetDictionary });
+        for(const n in o.morphTargetDictionary) allNames.add(n);
+      }
+    });
+    if(morphMeshes.length === 0){ msg.textContent = 'This avatar has no lip-sync blendshapes.'; return; }
+    // Drop the arms out of the T-pose so a chest-up framing looks natural.
+    const la = avatarRoot.getObjectByName('LeftArm'), ra = avatarRoot.getObjectByName('RightArm');
+    if(la) la.rotation.z += 1.2;
+    if(ra) ra.rotation.z -= 1.2;
+    avatarRoot.updateWorldMatrix(true, true);
+    // Frame the face only.
+    const box = new THREE.Box3().setFromObject(avatarRoot);
+    const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+    const headH = Math.min(0.28, sz.y*0.5);
+    const fx = c.x, fy = box.max.y - headH*0.46, fz = Math.min(0.25, Math.max(0, box.max.z*0.55));
+    const dist = headH*1.28 + 0.03;
+    controls.target.set(fx, fy, fz);
+    camera.position.set(fx, fy, fz + dist);
+    controls.enableRotate = false; controls.enableZoom = false; controls.enablePan = false;
+    controls.update();
+    detectBlink();
+    msg.style.display = 'none';
+    setViseme('sil');
+    setExpression('smile');
+    parent && parent.postMessage({ type:'avatar-ready' }, '*');
+  },
+  (ev)=>{ if(ev.total) msg.textContent = `Loading interviewer… ${Math.round(ev.loaded/ev.total*100)}%`; },
+  (err)=>{ console.error(err); msg.textContent = 'Could not load the avatar.'; });
+}
+
+// ---------- viseme mapping (Oculus visemes on the RPM model) ----------
+const VIS = {
+  sil:{},
+  AA:{viseme_aa:0.90, jawOpen:0.17}, E:{viseme_E:0.82, jawOpen:0.08},
+  I:{viseme_I:0.78}, O:{viseme_O:0.90, jawOpen:0.14}, U:{viseme_U:0.82},
+  PP:{viseme_PP:0.80}, FF:{viseme_FF:0.68}, DD:{viseme_DD:0.58, jawOpen:0.05},
+  SS:{viseme_SS:0.58}, nn:{viseme_nn:0.58}, kk:{viseme_kk:0.58, jawOpen:0.06},
+  RR:{viseme_RR:0.60}, CH:{viseme_CH:0.60}, TH:{viseme_TH:0.55},
+};
+let targetByName = {};
+function setViseme(name){
+  targetByName = {};
+  const map = VIS[name] || {};
+  for(const k in map){ if(allNames.has(k)) targetByName[k] = map[k]; }
+}
+
+// ---------- resting expression (blended on top of the mouth) ----------
+const EXP = {
+  neutral:{},
+  smile:{ mouthSmileLeft:0.5, mouthSmileRight:0.5, cheekSquintLeft:0.22, cheekSquintRight:0.22 },
+};
+let expTarget = {};
+function setExpression(name){
+  expTarget = {}; const p = EXP[name] || {};
+  for(const k in p){ if(allNames.has(k)) expTarget[k] = p[k]; }
+}
+
+// blink
+let blinkNames = [], blinkT = performance.now()+2500, blink = 0;
+function detectBlink(){
+  blinkNames = [];
+  ['eyeBlinkLeft','eyeBlinkRight','eyeBlink_L','eyeBlink_R'].forEach(n=>{ if(allNames.has(n)) blinkNames.push(n); });
+}
+
+function setNamed(name,val){ for(const m of morphMeshes){ const i=m.dict[name]; if(i!==undefined) m.infl[i]=val; } }
+function lerpNamed(name,val,a){ for(const m of morphMeshes){ const i=m.dict[name]; if(i!==undefined) m.infl[i]+=(val-m.infl[i])*a; } }
+
+function animate(){
+  requestAnimationFrame(animate);
+  const now = performance.now();
+  if(morphMeshes.length){
+    for(const name of allNames){
+      let d = (targetByName[name]||0) + (expTarget[name]||0);
+      if(d > 1) d = 1;
+      lerpNamed(name, d, 0.20);       // smooth toward the target mouth+expression
+    }
+    if(now > blinkT){ blink = Math.min(1, blink+0.25); if(blink>=1) blinkT = now+2200+Math.random()*3500; }
+    else blink = Math.max(0, blink-0.30);
+    for(const n of blinkNames) setNamed(n, blink);
+  }
+  if(controls) controls.update();
+  if(renderer) renderer.render(scene, camera);
+}
+
+// ---------- driven entirely by the interview room ----------
+addEventListener('message', (e)=>{
+  const d = e.data || {};
+  if(d.type === 'viseme') setViseme(d.name || 'sil');
+  else if(d.type === 'expression') setExpression(d.name || 'smile');
+  else if(d.type === 'reset') setViseme('sil');
+});
+
+try { initThree(); loadAvatar(AVATAR_URL); }
+catch(e){ console.error(e); msg.textContent = 'WebGL init failed: ' + e.message; }
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+# Ascend on OpenShift (project people-org).
+#
+#   oc apply -f deploy/openshift.yaml
+#
+# The `ascend` Secret (API keys, Microsoft directory credentials, signing
+# secrets) is created separately — see deploy/README.md — and never lives
+# in this file.
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: image.openshift.io/v1
+    kind: ImageStream
+    metadata:
+      name: ascend
+      labels: { app: ascend }
+
+  - apiVersion: build.openshift.io/v1
+    kind: BuildConfig
+    metadata:
+      name: ascend
+      labels: { app: ascend }
+    spec:
+      source:
+        type: Binary
+      strategy:
+        type: Docker
+        dockerStrategy:
+          dockerfilePath: Dockerfile
+      output:
+        to:
+          kind: ImageStreamTag
+          name: ascend:latest
+      # next build compiles the whole app; it needs more than the default.
+      resources:
+        limits:
+          memory: 4Gi
+
+  # Everything the app writes: data/ and the extracted SCORM courses.
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: ascend-data
+      labels: { app: ascend }
+    spec:
+      accessModes: [ReadWriteOnce]
+      storageClassName: kasten-sc
+      resources:
+        requests:
+          storage: 10Gi
+
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: ascend
+      labels: { app: ascend }
+      annotations:
+        # Roll out whenever a new build lands in the image stream.
+        image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"ascend:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"web\")].image"}]'
+    spec:
+      # One replica, replaced rather than overlapped: state is files on a
+      # ReadWriteOnce volume, and two writers would corrupt them.
+      replicas: 1
+      strategy:
+        type: Recreate
+      selector:
+        matchLabels: { app: ascend }
+      template:
+        metadata:
+          labels: { app: ascend }
+        spec:
+          containers:
+            - name: web
+              image: ascend:latest
+              ports:
+                - containerPort: 8080
+                  name: http
+              envFrom:
+                - secretRef:
+                    name: ascend
+                # Database connection strings (deploy/create-db-secret.sh).
+                - secretRef:
+                    name: ascend-db
+                    optional: true
+              # Real data from the Nucleus database, with Nucleus's own login
+              # (read-only queries; see src/lib/server/nucleus-db.ts). The deploy
+              # workflow sets these on the live Deployment too.
+              env:
+                - { name: NUCLEUS_LINK, value: "true" }
+                - { name: NUCLEUS_DB_HOSTS, value: "10.205.164.229:6432,10.205.164.230:6432" }
+                - { name: NUCLEUS_DB_USER, valueFrom: { secretKeyRef: { name: nucleus-hrpg, key: database-user } } }
+                - { name: NUCLEUS_DB_PASSWORD, valueFrom: { secretKeyRef: { name: nucleus-hrpg, key: database-password } } }
+                - { name: NUCLEUS_DB_NAME, valueFrom: { secretKeyRef: { name: nucleus-hrpg, key: database-name } } }
+                # AI (questions, coaching): Nucleus's Anthropic key.
+                - { name: AI_PROVIDER, value: anthropic }
+                - { name: ANTHROPIC_API_KEY, valueFrom: { secretKeyRef: { name: nucleus-secret, key: ANTHROPIC_API_KEY, optional: true } } }
+                - { name: ANTHROPIC_MODEL, value: claude-opus-5-5 }
+                - { name: ANTHROPIC_LIGHT_MODEL, value: claude-haiku-5-5 }
+              resources:
+                requests: { cpu: 100m, memory: 384Mi }
+                limits: { cpu: "1", memory: 1536Mi }
+              # data/ and public/scorm-packages are symlinks into here.
+              volumeMounts:
+                - name: data
+                  mountPath: /app/storage
+              # /login renders without the database the health check expects.
+              readinessProbe:
+                httpGet: { path: /login, port: 8080 }
+                initialDelaySeconds: 5
+                periodSeconds: 10
+                timeoutSeconds: 5
+              livenessProbe:
+                httpGet: { path: /login, port: 8080 }
+                initialDelaySeconds: 30
+                periodSeconds: 20
+                timeoutSeconds: 5
+                failureThreshold: 5
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: ascend-data
+
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: ascend
+      labels: { app: ascend }
+    spec:
+      selector: { app: ascend }
+      ports:
+        - name: http
+          port: 8080
+          targetPort: 8080
+
+  - apiVersion: route.openshift.io/v1
+    kind: Route
+    metadata:
+      name: ascend
+      labels: { app: ascend }
+      annotations:
+        # Assessment generation and SCORM uploads can take a while.
+        haproxy.router.openshift.io/timeout: 300s
+    spec:
+      host: ascend-people-org.apps.ocpv2.jazz.com.pk
+      to:
+        kind: Service
+        name: ascend
+      port:
+        targetPort: http
+      tls:
+        termination: edge
+        insecureEdgeTerminationPolicy: Redirect

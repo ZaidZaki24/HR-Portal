@@ -1,0 +1,6 @@
+node_modules
+dist
+# a local .env could point the build at the Render backend
+.env
+.env.*
+*.log

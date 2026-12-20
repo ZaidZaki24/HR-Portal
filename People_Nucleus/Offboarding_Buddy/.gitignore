@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+
+# secrets — Groq / Anam keys and the admin password live here
+.env
+.env.*
+!.env.example
+
+# local SQLite database: contains real exit-interview responses
+*.db
+*.db-journal
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+
+# build output
+dist/
+build/
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# scratch scripts
+backend/delete_all.js
+backend/wipe_db.js
+
+# IP-whitelisting requests: internal IP addresses, not for the repo
+network-requests/
+
+# Reference material from HR (not part of the app)
+jazzmin updateds by mam tazeen/
+
+# Source copy of the off-boarding guide (the app serves frontend/public/offboarding/)
+off-boarding guide/
+# Reference material from other projects (not part of the app)
+example for VAPT/

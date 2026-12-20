@@ -1,0 +1,17 @@
+# The runner's volume, mounted at /runner. It holds the runner program, its
+# login (so a restart re-attaches with no new token), the checked-out
+# workspace and Sonar's cache (SONAR_USER_HOME=/runner/.sonar in sonar.yml).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: people-nucleus-sonar-runner-data
+  labels:
+    app.kubernetes.io/name: people-nucleus-sonar-runner
+spec:
+  accessModes: ["ReadWriteOnce"]
+  # kasten-sc: the default class does not let the pod's random user ID write
+  # to the disk.
+  storageClassName: kasten-sc
+  resources:
+    requests:
+      storage: 10Gi

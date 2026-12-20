@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nucleus: the owner's guide to the JazzWorld Performance &amp; Reward system</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f5f6f8;
+    --panel: #ffffff;
+    --panel-2: #f0f2f5;
+    --ink: #161a1f;
+    --ink-2: #39414b;
+    --muted: #5d6774;
+    --line: #dde2e8;
+    --brand: #d71920;
+    --brand-strong: #b3141a;
+    --brand-tint: #fdeced;
+    --ok: #23733a;
+    --ok-tint: #e6f3ea;
+    --warn: #8a5a00;
+    --warn-tint: #fdf3dc;
+    --info: #1f5fa8;
+    --info-tint: #e7f0fb;
+    --code: #eef1f5;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .06);
+    --hero-a: #1b1f26;
+    --hero-b: #2a1416;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #111418;
+    --panel: #191d23;
+    --panel-2: #20252d;
+    --ink: #eceff3;
+    --ink-2: #c9d0d9;
+    --muted: #98a2b0;
+    --line: #2f3640;
+    --brand: #ff4d55;
+    --brand-strong: #ff7a80;
+    --brand-tint: #35191c;
+    --ok: #86d39a;
+    --ok-tint: #18301f;
+    --warn: #f2c46b;
+    --warn-tint: #33280f;
+    --info: #8dbbf0;
+    --info-tint: #17263a;
+    --code: #252b34;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    --hero-a: #0c0e12;
+    --hero-b: #2b0f12;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 15.5px/1.65 Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--brand-strong); }
+  code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88em; }
+  code { background: var(--code); padding: 1px 6px; border-radius: 5px; }
+  kbd { font: 600 12px ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--panel); }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+  aside.toc {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    padding: 26px 14px 40px 22px; border-right: 1px solid var(--line);
+  }
+  aside.toc .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 17px; margin-bottom: 4px; }
+  aside.toc .brand i { width: 10px; height: 22px; border-radius: 99px; background: linear-gradient(180deg, var(--brand), #ff8a3d); display: inline-block; }
+  aside.toc .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 18px; }
+  aside.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  aside.toc li { counter-increment: toc; }
+  aside.toc a {
+    display: flex; gap: 10px; padding: 6px 10px; border-radius: 8px; text-decoration: none;
+    color: var(--ink-2); font-size: 13.5px; line-height: 1.35;
+  }
+  aside.toc a::before { content: counter(toc, decimal-leading-zero); color: var(--muted); font: 600 11px ui-monospace, Consolas, monospace; padding-top: 2px; }
+  aside.toc a:hover { background: var(--panel-2); color: var(--ink); }
+  aside.toc a.active { background: var(--brand-tint); color: var(--brand-strong); font-weight: 700; }
+  .theme {
+    margin-top: 18px; width: 100%; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  main { padding: 0 44px 100px; min-width: 0; }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    aside.toc ol { columns: 2; column-gap: 10px; }
+    main { padding: 0 18px 80px; }
+  }
+
+  /* Hero */
+  .hero {
+    margin: 26px 0 8px; border-radius: 22px; padding: 46px 42px 38px; color: #fff; position: relative; overflow: hidden;
+    background: radial-gradient(1100px 400px at 85% -10%, rgba(215, 25, 32, .55), transparent 60%),
+                radial-gradient(700px 300px at 0% 120%, rgba(255, 138, 61, .25), transparent 60%),
+                linear-gradient(135deg, var(--hero-a), var(--hero-b));
+    box-shadow: var(--shadow);
+  }
+  .hero .kicker { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: #ffb4b7; }
+  .hero h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.08; letter-spacing: -.03em; margin: 10px 0 14px; max-width: 18ch; }
+  .hero p { color: #e3e6ea; max-width: 70ch; margin: 0 0 8px; font-size: 16px; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .hero .meta span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); padding: 4px 12px; border-radius: 99px; font-size: 12.5px; }
+
+  /* Sections */
+  section { padding-top: 34px; }
+  h2 { font-size: 27px; letter-spacing: -.025em; line-height: 1.2; margin: 18px 0 6px; display: flex; align-items: baseline; gap: 12px; }
+  h2 .n { font: 700 13px ui-monospace, Consolas, monospace; color: var(--brand-strong); background: var(--brand-tint); border-radius: 7px; padding: 3px 8px; }
+  h3 { font-size: 18px; letter-spacing: -.015em; margin: 30px 0 8px; }
+  h4 { font-size: 15px; margin: 18px 0 6px; }
+  .lead { color: var(--muted); font-size: 16.5px; max-width: 78ch; margin: 0 0 18px; }
+  p, li { max-width: 82ch; }
+  .muted { color: var(--muted); }
+  hr.sep { border: 0; border-top: 1px solid var(--line); margin: 46px 0 0; }
+
+  /* Cards and tiles */
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 16px 0; }
+  .grid.two { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .card h4 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+  .card p { margin: 6px 0; font-size: 14.5px; color: var(--ink-2); }
+  .card ul { margin: 6px 0; padding-left: 18px; font-size: 14.5px; color: var(--ink-2); }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .tile b { display: block; font-size: 24px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--muted); font-size: 13px; }
+  .icon { width: 30px; height: 30px; border-radius: 9px; display: inline-grid; place-items: center; background: var(--brand-tint); color: var(--brand-strong); font-size: 15px; flex: none; }
+
+  /* Callouts */
+  .call { border-radius: 12px; padding: 12px 16px; margin: 16px 0; border: 1px solid var(--line); background: var(--panel); display: grid; grid-template-columns: 26px 1fr; gap: 6px 10px; }
+  .call::before { font-weight: 800; font-size: 15px; }
+  .call > * { grid-column: 2; margin: 0; }
+  .call.tip { background: var(--ok-tint); border-color: transparent; }
+  .call.tip::before { content: "✓"; color: var(--ok); grid-row: 1 / span 9; }
+  .call.warn { background: var(--warn-tint); border-color: transparent; }
+  .call.warn::before { content: "!"; color: var(--warn); grid-row: 1 / span 9; }
+  .call.never { background: var(--brand-tint); border-color: transparent; }
+  .call.never::before { content: "✕"; color: var(--brand-strong); grid-row: 1 / span 9; }
+  .call.info { background: var(--info-tint); border-color: transparent; }
+  .call.info::before { content: "i"; color: var(--info); grid-row: 1 / span 9; font-family: Georgia, serif; font-style: italic; }
+  .call.say { background: var(--panel); border-left: 4px solid var(--brand); }
+  .call.say::before { content: "❝"; color: var(--brand); grid-row: 1 / span 9; }
+
+  /* Tables */
+  .tw { border: 1px solid var(--line); border-radius: 12px; overflow: auto; margin: 12px 0 20px; background: var(--panel); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  th { font-weight: 700; color: var(--muted); font-size: 12.5px; background: var(--panel-2); text-transform: uppercase; letter-spacing: .04em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td b { color: var(--ink); }
+
+  /* Chips */
+  .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink-2); white-space: nowrap; margin: 1px 2px 1px 0; }
+  .chip.done { background: var(--ok-tint); color: var(--ok); border-color: transparent; }
+  .chip.part { background: var(--warn-tint); color: var(--warn); border-color: transparent; }
+  .chip.todo { background: var(--panel-2); color: var(--muted); }
+  .chip.r { border-color: transparent; color: #fff; }
+  .r-emp { background: #5b6b7f; } .r-lm { background: #2f6fb5; } .r-skip { background: #3d5fa0; }
+  .r-hrbp { background: #7a4fb0; } .r-rew { background: #b5651d; } .r-fin { background: #2f7d6b; }
+  .r-cfo { background: #1f6a5a; } .r-cxo { background: #9a3a6b; } .r-ceo { background: #222831; }
+  .r-cpo { background: #d71920; } .r-pc { background: #6b6f2a; } .r-comp { background: #6d4c41; }
+  .r-sys { background: #444c56; } .r-ai { background: #a06a00; }
+  :root[data-theme="dark"] .r-ceo { background: #4a5260; }
+
+  /* Flow (vertical steps) */
+  ol.flow { list-style: none; margin: 16px 0 22px; padding: 0; counter-reset: step; position: relative; }
+  ol.flow > li {
+    counter-increment: step; position: relative; padding: 0 0 18px 50px; margin: 0;
+  }
+  ol.flow > li::before {
+    content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--panel); border: 2px solid var(--brand); color: var(--brand-strong);
+    display: grid; place-items: center; font: 800 13px ui-monospace, Consolas, monospace;
+  }
+  ol.flow > li::after {
+    content: ""; position: absolute; left: 15px; top: 34px; bottom: 2px; width: 2px; background: var(--line);
+  }
+  ol.flow > li:last-child::after { display: none; }
+  ol.flow .step { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); }
+  ol.flow .step > b { font-size: 15px; }
+  ol.flow .step p { margin: 4px 0 0; font-size: 14.2px; color: var(--ink-2); }
+  ol.flow .where { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  ol.flow .where::before { content: "Where: "; font-weight: 700; }
+
+  /* Horizontal pipeline */
+  .pipe { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 16px 0; }
+  .pipe > div {
+    flex: 1 1 120px; background: var(--panel); border: 1px solid var(--line); padding: 10px 12px 10px 20px; position: relative;
+    font-size: 13.2px; min-width: 120px; margin-right: 14px; border-radius: 10px; box-shadow: var(--shadow);
+  }
+  .pipe > div:not(:last-child)::after {
+    content: "→"; position: absolute; right: -15px; top: 50%; transform: translateY(-50%); color: var(--brand); font-weight: 900; z-index: 1;
+  }
+  .pipe > div b { display: block; font-size: 13.8px; }
+  .pipe > div span { color: var(--muted); font-size: 12.2px; }
+  .pipe > div.hl { border-color: var(--brand); }
+  .pipe > div.off { border-style: dashed; opacity: .8; }
+
+  /* Year wheel */
+  .year { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0; }
+  .year > div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); border-top: 4px solid var(--brand); }
+  .year > div.later { border-top-color: var(--muted); }
+  .year small { display: block; color: var(--muted); font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; }
+  .year b { display: block; margin: 2px 0 4px; }
+  .year span { font-size: 13px; color: var(--ink-2); }
+
+  /* Timeline */
+  .tl { position: relative; margin: 18px 0; padding-left: 26px; }
+  .tl::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(var(--brand), var(--line)); }
+  .tl > div { position: relative; margin: 0 0 14px; }
+  .tl > div::before { content: ""; position: absolute; left: -24px; top: 18px; width: 14px; height: 14px; border-radius: 50%; background: var(--panel); border: 3px solid var(--brand); }
+  .tl > div.part::before { border-color: var(--warn); }
+  .tl .card h4 { justify-content: space-between; flex-wrap: wrap; }
+  .tl .tag { font: 700 12px ui-monospace, Consolas, monospace; color: var(--brand-strong); }
+
+  /* Details */
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; box-shadow: var(--shadow); }
+  details > summary { cursor: pointer; padding: 12px 16px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::after { content: "+"; color: var(--brand); font-weight: 900; }
+  details[open] > summary::after { content: "–"; }
+  details > .in { padding: 0 16px 14px; }
+  details > .in > :first-child { margin-top: 0; }
+
+  /* Formula */
+  .formula { font: 600 15px ui-monospace, Consolas, monospace; background: var(--panel); border: 1px dashed var(--brand); border-radius: 12px; padding: 14px 16px; margin: 14px 0; overflow-x: auto; }
+  .formula .c { color: var(--muted); font-weight: 400; }
+
+  /* Slider chart */
+  figure { margin: 16px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); }
+  figcaption { color: var(--muted); font-size: 13px; padding: 8px 4px 0; }
+  svg { display: block; width: 100%; height: auto; }
+  svg .ax { stroke: var(--muted); stroke-width: 1.2; }
+  svg .gr { stroke: var(--line); stroke-width: 1; }
+  svg .cv { stroke: var(--brand); stroke-width: 3; fill: none; }
+  svg .pt { fill: var(--brand); }
+  svg .pt2 { fill: var(--info); }
+  svg .t { fill: var(--muted); font: 12px system-ui, sans-serif; }
+  svg .tb { fill: var(--ink); font: 700 12px system-ui, sans-serif; }
+
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; }
+  .kv dt { font-weight: 700; }
+  .kv dd { margin: 0; color: var(--ink-2); }
+  footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media print {
+    aside.toc, .theme { display: none; }
+    .layout { display: block; }
+    details { break-inside: avoid; }
+    details > .in { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="toc" aria-label="Contents">
+  <div class="brand"><i></i>Nucleus guide</div>
+  <p class="sub">JazzWorld Performance &amp; Reward<br>State as of 3 Nov 2026</p>
+  <nav>
+    <ol>
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#built">Everything built so far</a></li>
+      <li><a href="#notyet">Not built yet</a></li>
+      <li><a href="#roles">Who's who: the roles</a></li>
+      <li><a href="#shell">Finding your way around</a></li>
+      <li><a href="#year">The year in one picture</a></li>
+      <li><a href="#goals">Goals and KPIs</a></li>
+      <li><a href="#feedback">Feedback and check-ins</a></li>
+      <li><a href="#scorecards">Scorecards and results</a></li>
+      <li><a href="#ratings">Ratings, in depth</a></li>
+      <li><a href="#rules">Reward rules and the pay gate</a></li>
+      <li><a href="#bonus">The bonus, in depth</a></li>
+      <li><a href="#salary">The salary review</a></li>
+      <li><a href="#pay">Pay access, holds and pay data</a></li>
+      <li><a href="#history">Past years from ENABLE</a></li>
+      <li><a href="#alex">Alex, the voice assistant</a></li>
+      <li><a href="#oversight">Oversight and settings</a></li>
+      <li><a href="#rules-never">The rules never broken</a></li>
+      <li><a href="#demo">Demo playbook</a></li>
+      <li><a href="#faq">Questions you may be asked</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+    </ol>
+  </nav>
+  <button class="theme" type="button" id="theme">Switch light / dark</button>
+</aside>
+
+<main>
+
+<header class="hero">
+  <div class="kicker">The owner's guide</div>
+  <h1>Nucleus, from the first screen to the last payout</h1>
+  <p>What has been built, how to move around it, how each process runs step by step, and how ratings and the bonus are worked out. Read it once top to bottom, then use the left menu as a reference before any demo.</p>
+  <div class="meta">
+    <span><code style="background:transparent;color:#fff">main</code> at <b>c17bebb</b></span>
+    <span>Database migrations 0001 to 0026</span>
+    <span>Releases 1, 2 and 3 in scope</span>
+    <span>Nothing in production yet</span>
+  </div>
+</header>
+
+<!-- =============================================================== -->
+<section id="start">
+<h2><span class="n">01</span>Start here</h2>
+<p class="lead">One system that replaces ENABLE, email and Excel for the performance and pay of about 3,000 people at JazzWorld. In the app it is called <b>Nucleus</b>.</p>
+
+<div class="call say"><p><b>The one-minute pitch.</b> Every goal in JazzWorld hangs from the company scorecard, so everyone can see how their work adds up. Through the year people record progress, give feedback and hold check-ins. At year-end, managers rate their people with the evidence in front of them, and calibrators even it out. Then the bonus and the salary review are worked out by written, versioned rules, never by AI, and every number can be replayed. AI agents draft, flag and explain. A named person makes every decision.</p></div>
+
+<h3>The five things it does</h3>
+<div class="grid">
+  <div class="card"><h4><span class="icon">1</span>Goals and KPIs</h4><p>The company scorecard, unit scorecards, team KPIs and each person's KPIs, linked in one chain. The Goal Agent helps write them.</p></div>
+  <div class="card"><h4><span class="icon">2</span>Feedback and check-ins</h4><p>Four kinds of feedback, booked check-ins with an agreed summary, and monthly progress on each KPI.</p></div>
+  <div class="card"><h4><span class="icon">3</span>Scorecards and forecast</h4><p>Monthly results for every scorecard line, the year's score, a forecast from month 3, and the CFO's year-end lock.</p></div>
+  <div class="card"><h4><span class="icon">4</span>Ratings and calibration</h4><p>EE, ME, NI or U for each person, proposed by the manager, evened out by the unit and the ELT, locked by the CPO.</p></div>
+  <div class="card"><h4><span class="icon">5</span>Bonus and salary review</h4><p>The bonus (STI) and the annual salary review (ASR), worked out from locked ratings and locked scorecards.</p></div>
+</div>
+
+<h3>Six AI agents and one voice</h3>
+<div class="tw"><table>
+<tr><th>Agent</th><th>What it does</th><th>State today</th></tr>
+<tr><td><b>Goal Agent</b></td><td>Turns a person's own words into a KPI draft, suggests three parents and checks the draft. It reads the manager's goals and the person's goals from last year.</td><td><span class="chip done">Built</span> On Claude for the demo</td></tr>
+<tr><td><b>Feedback Agent</b></td><td>Checks the tone of feedback, suggests check-in times from both calendars and drafts check-in summaries.</td><td><span class="chip done">Built</span> On written rules only (A-65)</td></tr>
+<tr><td><b>Scorecard Forecast Agent</b></td><td>From month 3, gives the likely year-end result and range, what each month must deliver, and an ELT note. Never used for pay.</td><td><span class="chip done">Built</span> On made-up numbers</td></tr>
+<tr><td><b>Calibration Agent</b></td><td>Will build an evidence pack per person and flag ratings out of line with it. Never suggests a rating.</td><td><span class="chip todo">Not built</span> R3-2B</td></tr>
+<tr><td><b>Increment Agent</b></td><td>Will explain the salary matrix and flag pay-equity gaps.</td><td><span class="chip todo">Not built</span> R3-4</td></tr>
+<tr><td><b>Pay Explainer</b></td><td>Will answer "how was my pay worked out?" after release.</td><td><span class="chip todo">Not built</span> R3-5</td></tr>
+<tr><td><b>Alex</b> (voice)</td><td>A spoken and typed way into the whole portal. It reads what you may see on screen and opens forms. It can't change anything unless you tap a signed card.</td><td><span class="chip done">Built</span> Spoken calls work on the local demo</td></tr>
+</table></div>
+
+<div class="call info"><p><b>Agents draft, flag, forecast and explain.</b> They never set a rating, a bonus or an increment. Every number an agent shows is copied from the engine, and every draft can be accepted, edited or rejected.</p></div>
+
+<h3>Where it runs</h3>
+<div class="grid two">
+  <div class="card"><h4>Your laptop: the P&amp;O demo</h4><p>The real People &amp; Organization division, with 123 people, in the database <code>perf_demo</code>. It holds real names and real ENABLE history, so it stays on the demo machine and never gets a public link. Start it by asking Claude to "start the entire project locally" and "start the tunnel".</p></div>
+  <div class="card"><h4>Jazz's OpenShift: the test environment</h4><p>Runs on a made-up organisation at <code>perf-web-people-org.apps.ocpv2.jazz.com.pk</code>, reachable only inside Jazz's network. Anyone there can act as anyone, the CPO included. Alex answers typed questions; speech is blocked until Jazz's infrastructure team opens the ElevenLabs connection.</p></div>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="built">
+<h2><span class="n">02</span>Everything built so far</h2>
+<p class="lead">In the order it was built. Each "plan" is one block of work with its own design, tests and owner's decisions (the A-numbers in <code>docs/open_items.md</code>). All of it is merged on <code>main</code>.</p>
+
+<div class="grid">
+  <div class="tile"><b>1,814</b><span>backend tests passing (1 skipped by design)</span></div>
+  <div class="tile"><b>329</b><span>web unit tests passing</span></div>
+  <div class="tile"><b>211</b><span>browser tests passing on desktop and phone, 0 failed</span></div>
+  <div class="tile"><b>26</b><span>database migrations</span></div>
+  <div class="tile"><b>227</b><span>owner's decisions recorded (A-1 to A-227)</span></div>
+</div>
+
+<h3>Release 1: Goals</h3>
+<div class="tl">
+  <div><div class="card"><h4>Groundwork <span class="tag">Plan 0 · migrations 0001–0002</span></h4><p>The repository, automatic checks on every change (CI), the data model, the API contract and the database set-up with two logins: one that changes the structure, one the app uses.</p></div></div>
+  <div><div class="card"><h4>Platform foundations <span class="tag">Plans 1A, 1B, 1C · 0003–0004</span></h4>
+    <ul>
+      <li><b>Audit log</b>, chained so that any edited or deleted entry is detected.</li>
+      <li><b>Workflow engine</b>: the state machines for goals, check-ins and ratings.</li>
+      <li><b>Run-time settings</b> that only the CPO changes, with a reason. Also working days, notifications, and protection against double-clicks (idempotency).</li>
+      <li><b>Background jobs</b>, run by Procrastinate.</li>
+      <li><b>The access map.</b> Every night at 02:00 Pakistan time it copies each person's position, manager, grade and entity from the HR record, and every access check reads it.</li>
+      <li>A made-up organisation for tests, and the dev sign-in (pick a person).</li>
+      <li>The web shell, shared tables and forms, plain error messages, and the test tools.</li>
+    </ul></div></div>
+  <div><div class="card"><h4>Goals core <span class="tag">Plans 2A, 2B, 2C · 0005–0006</span></h4>
+    <ul>
+      <li>The CEO's company scorecard and each CXO's unit scorecard, entered on screen.</li>
+      <li>Team KPIs given to many people at once.</li>
+      <li>Individual KPIs: four types, a parent required, weights totalling 100%; submit, then agree, ask for a change or decline.</li>
+      <li>Monthly progress, and mid-year changes that keep the old and new values.</li>
+      <li>The <b>Goal Agent</b> and the <b>model gateway</b>, which switches between written rules and a real AI.</li>
+    </ul></div></div>
+  <div><div class="card"><h4>Views, reminders, oversight <span class="tag">Plans 3A, 3B, 3C · 0007–0008</span></h4>
+    <ul>
+      <li>The cascade (a KPI's parents and children), the team list and the stretch heat map.</li>
+      <li>Reminders at 08:00 every working day: the manager is nudged after 5 working days and the skip-level after 10, plus monthly progress reminders.</li>
+      <li><b>Break-glass</b> access: the HRBP or Compliance asks, the CPO approves, for a limited time.</li>
+      <li>The monthly AI acceptance report and the daily audit-chain check.</li>
+    </ul></div></div>
+</div>
+
+<h3>Release 2: Talk and track</h3>
+<div class="tl">
+  <div><div class="card"><h4>Foundations <span class="tag">R2-1A, R2-1B, R2-1C · 0009–0010</span></h4><p>The data and access rules for feedback and check-ins, with transcripts encrypted. An agent registry with one log of every agent call and an off switch per agent. Microsoft 365 behind an interface, with a stand-in until Jazz gives access.</p></div></div>
+  <div><div class="card"><h4>Feedback, check-ins, Feedback Agent <span class="tag">R2-2A, R2-2B, R2-2C · 0011–0013</span></h4><p>Four kinds of feedback, including the upward pulse, which shows only once 3 or more people have answered. Requests for feedback. Check-ins booked from both calendars, with optional consented recording, a drafted summary, and confirmation by the employee. The tone check.</p></div></div>
+  <div><div class="card"><h4>Scorecard results <span class="tag">R2-3A · 0018</span></h4><p>Monthly results from stand-in feeds or a checked Excel template. A second Finance person approves (maker-checker). The rules for which number counts. The slider that scores each line.</p></div></div>
+  <div><div class="card"><h4>Lock, restatements, underpin <span class="tag">R2-3B · 0019</span></h4><p>The Group CFO's year-end lock, with no unlock. After it, a change needs a restatement, which keeps the original. The underpin penalty on the JazzWorld scorecard. Score versions.</p></div></div>
+  <div><div class="card"><h4>Scorecard Forecast Agent <span class="tag">R2-3C · 0020</span></h4><p>The forecast from month 3, a daily snapshot at 05:00, the agent's own track record, and ELT notes.</p></div></div>
+</div>
+
+<h3>The new look, Alex and the demo</h3>
+<div class="tl">
+  <div><div class="card"><h4>UI overhaul, voice, demo, tour <span class="tag">0014–0017</span></h4>
+    <ul>
+      <li><b>Nucleus</b>: a dark-by-default cinematic shell with a light/dark toggle, frosted glass, the Ctrl+K command palette, page transitions and the Organisation graph.</li>
+      <li><b>Alex</b>: ElevenLabs for speech and Claude as the brain. Hardened against made-up answers: every spoken number and name is checked against what the portal returned.</li>
+      <li>A wake phrase was added here and removed again later (A-328): Tap to talk is the only way to start listening.</li>
+      <li>Goals follow the reporting chain: a KPI links to the direct manager's goals.</li>
+      <li>The 2026 P&amp;O demo and the narrated <code>/tour</code>.</li>
+      <li>Start-up safety checks that refuse unsafe settings outside a laptop.</li>
+    </ul></div></div>
+</div>
+
+<h3>Release 3: Decide</h3>
+<div class="tl">
+  <div><div class="card"><h4>Reward rules and the engine <span class="tag">R3-1A · 0021</span></h4><p>Plan years. Pay rules held as versioned data, not code. Three approvals per year, the CPO's approval of the year, and the <b>pay gate</b>. Every calculation is stored with its inputs and steps, and a sample is replayed every night at 03:00. Includes the "Reward rules" screens.</p></div></div>
+  <div><div class="card"><h4>Reference files <span class="tag">R3-1C · 0022</span></h4><p>Market benchmark versions and the quarterly sales-commission list. Each is loaded by one Rewards person and approved by another. The VEON Group scorecard from VEON's file. Includes the "Pay data" destination.</p></div></div>
+  <div><div class="card"><h4>Pay access and holds <span class="tag">R3-1B · 0023</span></h4><p>Who sees whose pay, and when. Every look at someone else's pay is logged. The salary-review window and release dates. Exports, which need a reason. Compliance's pay holds. Includes the "Pay" destination.</p></div></div>
+  <div><div class="card"><h4>Ratings <span class="tag">R3-2A · 0024</span></h4><p>The whole rating process on plain screens:</p><ul><li>the rating window;</li><li>proposals and skip-level changes, each with a reason;</li><li>the "what" score and the "how" form;</li><li>unit and ELT calibration and the CPO's lock;</li><li>release, acknowledgement and disputes;</li><li>hand-over notes and long leave.</li></ul></div></div>
+  <div><div class="card"><h4>Bonus <span class="tag">R3-3A · 0025</span></h4><p>The eligibility snapshot, the HRBP's exceptions and leaver marks, Rewards' own targets, what-if runs and final runs, holds and disputes keeping results back from release, and the Bonus tab under Pay. Merged on 2 Nov 2026 (PR #14).</p></div></div>
+  <div class="part"><div class="card"><h4>ENABLE history for the P&amp;O pilot <span class="tag">4C in part · 0026</span></h4><p>Goals, team goals, H1 and H2 reviews, the 2025 competencies and final ratings for 2024 to 2026, read-only, in their own tables. Includes the Past years panels, the Goal Agent's last-year context and Alex's <code>past_years</code>. Merged on 2 Nov 2026 (PR #15).</p></div></div>
+</div>
+
+<h3>The test environment</h3>
+<div class="tl">
+  <div class="part"><div class="card"><h4>OpenShift test environment <span class="tag">A-213 to A-217</span></h4><p>Container images, Kustomize manifests, a temporary database pod, network policies and secrets made fresh by script. CI is split into tests, browser tests and deploy. Deployed by hand on 2 Nov 2026 into the shared project <code>people-org</code>.</p><p><b>Still open:</b> the automatic deploy waits for a runner called <code>jazz-openshift</code>, which nobody has set up yet. That is why CI on <code>main</code> shows as pending.</p></div></div>
+</div>
+
+<details><summary>Built as proposed, still waiting for your confirmation (the full list)</summary><div class="in">
+<p>Each plan made small choices where the BRD was silent. They work today, and any of them can be changed. The full list is in <code>CLAUDE.md</code> section 8. The ones you are most likely to be asked about:</p>
+<ul>
+  <li><b>Goals:</b> a manager who proposes a mid-year change agrees it themselves; giving a team KPI does not check the 100% total; the agent suggests no weight.</li>
+  <li><b>Scorecards:</b> a published scorecard may total other than 100%; the CXO publishes the department scorecard alone, with no CEO approval and no unpublish (A-116).</li>
+  <li><b>Ratings:</b> the CPO stands in where a unit has no unit CXO or HRBP; the person sees only "in progress" before release; one acknowledgement with an optional response; release notices at 08:00 daily.</li>
+  <li><b>Bonus:</b> NI is 1.0 salary for every tier in development (until I-5); the joiner cut-off is 30 September (D-E); good leavers are paid pro rata and resignations nothing (D-F); an own target must be above 0 and at most 1,000% of annual base.</li>
+  <li><b>Pay:</b> Pay is in everyone's menu; holds list everyone's, lifted ones too; an export file is available for 10 minutes and never kept.</li>
+  <li><b>ENABLE history:</b> a review line that matches no goal is kept under its own title; weights are kept exactly as ENABLE had them.</li>
+</ul></div></details>
+</section>
+
+<!-- =============================================================== -->
+<section id="notyet">
+<h2><span class="n">03</span>Not built yet, and what each part waits for</h2>
+<p class="lead">If you are asked "can it do X?", check here first. Everything below is planned, and most of it waits for an answer or for data from someone else.</p>
+<div class="tw"><table>
+<tr><th>Piece</th><th>What it will do</th><th>Waits for</th></tr>
+<tr><td><b>Calibration room</b> (R3-2B)</td><td>A grid by person showing the live distribution, the live bonus-pool cost, bell-curve flags and the Calibration Agent's evidence pack.</td><td>Nothing. It is a candidate for next.</td></tr>
+<tr><td><b>Bonus pool</b> (R3-3B)</td><td>The pool at target, funded at the JazzWorld score, the used and remaining amounts, the projection and the quarterly accrual.</td><td>Nothing. It is a candidate for next.</td></tr>
+<tr><td><b>Letters, approval, payroll file</b> (R3-3C, R3-5)</td><td>The bonus and salary letters with "how this was calculated", the People Committee's approval, the KPMG payroll file and matching the payroll return.</td><td>KPMG's file format (X-01 to X-03)</td></tr>
+<tr><td><b>Salary review</b> (R3-4)</td><td>The matrix builder, per-person recommendations, the pay review desk and the approval chain.</td><td>The matrix solver choice (T-11)</td></tr>
+<tr><td><b>Real sign-in and people data</b> (4A)</td><td>Microsoft sign-in, and people data read from Oracle HCM.</td><td>Proposal B; Oracle HCM access and fields (X-04, X-05)</td></tr>
+<tr><td><b>Teams</b> (4B, R2-4)</td><td>Teams bot and cards: agree a KPI, give feedback and confirm a summary inside Teams.</td><td>Teams SDK (T-09); Microsoft 365 access</td></tr>
+<tr><td><b>Real data feeds</b></td><td>The data warehouse (daily results), Finance (monthly results) and Compliance holds.</td><td>X-06 to X-08, X-20</td></tr>
+<tr><td><b>ENABLE beyond P&amp;O</b></td><td>History for everyone, and 2026 reloaded with its H2 reviews and final ratings.</td><td>The full export (I-12)</td></tr>
+<tr><td><b>Real Manifesto criteria</b></td><td>The real "how" questions for ratings. Today they are placeholders.</td><td>I-9</td></tr>
+<tr><td><b>Fairness test</b></td><td>The four-fifths test on ratings and increments, reported to the People Committee.</td><td>Part of release 3</td></tr>
+<tr><td><b>Production go-live</b></td><td>UAT, the penetration test, the pilot, the shadow run beside Excel, then live.</td><td>All three releases complete (A-30); the deadline is 31 Dec 2026</td></tr>
+</table></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="roles">
+<h2><span class="n">04</span>Who's who: the roles</h2>
+<p class="lead">Nobody is given access by hand. Every night, roles and scopes are worked out from the HR record: position, reporting line, grade and entity. Scopes are <b>Own</b>, <b>Line</b> (everyone below you), <b>Unit</b> and <b>All</b>.</p>
+<div class="tw"><table>
+<tr><th>Role</th><th>What they do in the system</th><th>Menu entries they get</th></tr>
+<tr><td><span class="chip r r-emp">Employee</span></td><td>Sets their KPIs, records progress, gives and asks for feedback, books and confirms check-ins, writes their self-reflection on the "how", acknowledges or disputes their rating, sees their own pay after release.</td><td>My performance, Feedback, Scorecards, Ratings, Pay, Organisation</td></tr>
+<tr><td><span class="chip r r-lm">Line manager</span></td><td>Gives team KPIs to their line, agrees or sends back KPIs, proposes ratings with a reason, sees their line's pay while the salary-review window is open.</td><td>+ Team</td></tr>
+<tr><td><span class="chip r r-skip">Skip-level</span></td><td>The manager's manager. Receives the escalation when a KPI waits 10 working days, may change a proposed rating until unit calibration, and is involved in disputes.</td><td>(through Team)</td></tr>
+<tr><td><span class="chip r r-hrbp">HRBP</span></td><td>Takes part in unit calibration, leaves people out of ratings or the bonus with a reason, marks leavers, records dispute decisions, requests break-glass.</td><td>+ Team, Oversight</td></tr>
+<tr><td><span class="chip r r-rew">Rewards</span></td><td>Owns the reward rules for each year, loads benchmark and commission files (a second Rewards person approves), takes the bonus snapshot, runs the bonus, exports pay.</td><td>+ Pay data, Reward rules</td></tr>
+<tr><td><span class="chip r r-fin">Finance</span></td><td>Enters and approves monthly scorecard results (maker-checker), enters restatements, loads the VEON file, and sees budgets and pool totals only.</td><td>+ Reward rules</td></tr>
+<tr><td><span class="chip r r-cfo">Group CFO</span></td><td>Locks the year's scorecard results (no unlock) and approves restatements. Their own bonus has a nested mix.</td><td>(through Scorecards)</td></tr>
+<tr><td><span class="chip r r-cxo">Unit CXO</span></td><td>Enters and publishes their unit's scorecard (their goals), gives team KPIs across the unit, changes ratings at unit calibration and marks the unit calibrated.</td><td>+ Team</td></tr>
+<tr><td><span class="chip r r-ceo">Group CEO</span></td><td>Enters the JazzWorld scorecard (the company's goals), changes ratings at ELT calibration, sees pay and the bonus.</td><td>+ Team, Pay data, Oversight, Reward rules</td></tr>
+<tr><td><span class="chip r r-cpo">CPO</span></td><td>The system's owner role: run-time settings and agent off switches, approves break-glass and the plan year, marks the ELT calibrated, locks ratings, sets release dates, decides escalated disputes.</td><td>Everything, + Settings</td></tr>
+<tr><td><span class="chip r r-pc">People Committee</span></td><td>Sees pay totals, the ELT's pay by name and the AI acceptance report; will approve the bonus before the payroll file.</td><td>+ Oversight, Reward rules</td></tr>
+<tr><td><span class="chip r r-comp">Compliance</span></td><td>Puts pay on hold and lifts it, with a reason. The person is not told. Can request break-glass.</td><td>+ Oversight</td></tr>
+</table></div>
+<div class="call warn"><p><b>Hiding a menu entry is not the security.</b> The backend decides what each person may read or change on every call. A screen only shows what the API returned.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="shell">
+<h2><span class="n">05</span>Finding your way around</h2>
+<p class="lead">On a desktop: a charcoal sidebar on the left, and a top bar with search (<kbd>Ctrl</kbd>+<kbd>K</kbd>), the light/dark toggle, the notification bell and the person you are acting as. On a phone: a tab bar at the bottom.</p>
+
+<h3>The screen furniture</h3>
+<div class="grid">
+  <div class="card"><h4><span class="icon">⌘</span>Command palette</h4><p>Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere and type to jump to any page, person or action. On the demo it also has "Act as" for switching person.</p></div>
+  <div class="card"><h4><span class="icon">👤</span>Act as (demo only)</h4><p>Click the name at the top right to become someone else. This is the dev sign-in; real Microsoft sign-in comes in 4A.</p></div>
+  <div class="card"><h4><span class="icon">🔔</span>Notifications</h4><p>The bell. Things waiting for you, such as a KPI to agree, a file to check, a rating released or a check-in moved.</p></div>
+  <div class="card"><h4><span class="icon">◐</span>Theme</h4><p>Dark by default. The toggle remembers your choice.</p></div>
+  <div class="card"><h4><span class="icon">🎙</span>Alex's dock</h4><p>"Tap to talk". There is a typing box too. It can open pages and forms for you.</p></div>
+  <div class="card"><h4><span class="icon">▶</span>The tour</h4><p><code>/tour</code> is a 12-step narrated tour of the portal and Alex. Start signs in as the CEO and resets the tour's own draft.</p></div>
+</div>
+
+<h3>Every destination in the menu</h3>
+<div class="tw"><table>
+<tr><th>Destination</th><th>Who sees it</th><th>What is on it</th></tr>
+<tr><td><b>My performance</b><br><code>/</code></td><td>Everyone</td><td>Your KPIs for the plan year as one list: name, parent, weight, progress and state. Chips filter KPIs, feedback and check-ins. Add a KPI, record progress, propose a mid-year change; open a check-in. <b>Past years</b> from ENABLE below. A CEO or CXO lands on their scorecard instead, because their scorecard is their goals.</td></tr>
+<tr><td><b>Feedback</b><br><code>/feedback</code></td><td>Everyone</td><td>Tabs: <b>Asked of you</b>, <b>Requests</b>, <b>Given by you</b>, <b>Upward</b>. Buttons: Give feedback, Ask for feedback.</td></tr>
+<tr><td><b>Team</b><br><code>/team</code></td><td>Managers, HRBP, unit CXO, Group CEO, CPO</td><td><b>Waiting for you</b> (KPIs to agree), the team KPIs you gave (New team KPI), and one row per person you can see. Buttons: <b>Stretch heat map</b>; for the CPO, <b>Time to enter a KPI</b>.</td></tr>
+<tr><td><b>Scorecards</b><br><code>/scorecards</code></td><td>Everyone (each sees their scope)</td><td>The JazzWorld, unit, function and VEON scorecards for a plan year. Open one for its lines, results, score, versions, lock, restatements and underpin. <b>ELT notes</b> from the Forecast Agent.</td></tr>
+<tr><td><b>Ratings</b><br><code>/ratings</code></td><td>Everyone</td><td>Tabs (each only if you may): <b>My rating</b>, <b>People</b> (whom you rate or calibrate), <b>Cycle</b> (window, units, marks, lock, release date), <b>Disputes</b>. Year switcher.</td></tr>
+<tr><td><b>Pay</b><br><code>/pay</code></td><td>Everyone</td><td>Tabs: <b>People</b> (pay records you may see), <b>Totals</b> (by unit and currency), <b>Holds</b>, <b>Bonus</b>. Export pay records, put pay on hold.</td></tr>
+<tr><td><b>Pay data</b><br><code>/pay-data</code></td><td>Rewards, CPO, Group CEO</td><td>Market benchmark versions and quarterly sales-commission lists, each with a "waiting for check" and "in force" state.</td></tr>
+<tr><td><b>Organisation</b><br><code>/organisation</code></td><td>Everyone (own scope)</td><td>A live graph with two views: <b>Goals</b> (the whole goal chain, coloured by state) and <b>People</b> (the reporting tree). Year arrows. A list button switches to the list form (the cascade).</td></tr>
+<tr><td><b>Oversight</b><br><code>/oversight</code></td><td>HRBP, Compliance, CPO, Group CEO, People Committee</td><td>Tiles: <b>Break-glass access</b>, <b>AI acceptance</b>, <b>Audit log</b> (CPO), <b>Calculation checks</b> (CPO).</td></tr>
+<tr><td><b>Reward rules</b><br><code>/reward-rules</code></td><td>Rewards, CPO, Group CEO, People Committee, Finance</td><td>Plan years. Open a year for its nine rule kinds, the three approvals, the year's approval, the pay gate and the CPO's release dates for ratings and pay.</td></tr>
+<tr><td><b>Settings</b><br><code>/settings</code></td><td>CPO only</td><td>Run-time settings (windows, reminders, limits, working days and holidays) and the AI agent off switches. Every change asks for a reason and applies at once.</td></tr>
+<tr><td><b>Access check</b><br><code>/dev/access</code></td><td>Demo / dev only</td><td>What the signed-in person may see and why. Handy for answering access questions.</td></tr>
+</table></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="year">
+<h2><span class="n">06</span>The year in one picture</h2>
+<p class="lead">Everything follows the plan year. This is the order things happen in. The first five are built; the grey ones are designed but not built.</p>
+<div class="year">
+  <div><small>Start of year</small><b>Reward rules</b><span>Rewards sets the year's rules; three approvals; the CPO approves the year.</span></div>
+  <div><small>Goal-setting window</small><b>Scorecards, then KPIs</b><span>The CEO, then the CXOs publish scorecards; managers give team KPIs; people set and submit KPIs; managers agree.</span></div>
+  <div><small>Every month</small><b>Progress and results</b><span>People record KPI progress; Finance closes scorecard results; the forecast from month 3.</span></div>
+  <div><small>All year</small><b>Feedback and check-ins</b><span>At least one check-in a quarter; summaries confirmed; feedback any time; upward pulse twice a year.</span></div>
+  <div><small>Year-end</small><b>Lock and rate</b><span>The Group CFO locks results; the rating window opens; proposals, calibration, the CPO's lock.</span></div>
+  <div><small>After both locks</small><b>Bonus runs</b><span>The pay gate opens; the bonus final run; holds and disputes keep results back.</span></div>
+  <div class="later"><small>Then</small><b>Salary review</b><span>The matrix, recommendations, manager adjustments, approvals (R3-4).</span></div>
+  <div class="later"><small>Release date</small><b>Letters and payroll</b><span>Letters, the People Committee's approval, the payroll file (R3-3C, R3-5).</span></div>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="goals">
+<h2><span class="n">07</span>Goals and KPIs, step by step</h2>
+<p class="lead">The cascade: <b>JazzWorld scorecard</b> (the CEO's goals), then the <b>unit or function scorecard</b> (the CXO's goals), then <b>team KPIs</b> (optional), then <b>individual KPIs</b>. A KPI cannot be submitted without a parent. By default a KPI links only to the direct manager's goals (A-105).</p>
+
+<div class="pipe">
+  <div><b>Drafted</b><span>person writes it</span></div>
+  <div><b>Submitted</b><span>sent to the manager</span></div>
+  <div class="hl"><b>Agreed = active</b><span>live at once (DM-08)</span></div>
+  <div><b>Closed</b><span>year-end</span></div>
+</div>
+
+<ol class="flow">
+  <li><div class="step"><b><span class="chip r r-cpo">CPO</span> Opens the goal-setting window</b><p>A run-time setting. Screens open on the plan year the window closes in.</p><span class="where">Settings → goal_setting_window</span></div></li>
+  <li><div class="step"><b><span class="chip r r-ceo">Group CEO</span> Enters and publishes the JazzWorld scorecard</b><p>Lines with a weight and optional threshold, target and stretch. These are the CEO's goals, so the CEO has no personal KPIs.</p><span class="where">Scorecards → Start scorecard → Add a line → Publish scorecard</span></div></li>
+  <li><div class="step"><b><span class="chip r r-cxo">Unit CXO</span> Enters and publishes their unit scorecard</b><p>Each unit line names the JazzWorld line it supports.</p><span class="where">Scorecards</span></div></li>
+  <li><div class="step"><b><span class="chip r r-lm">Manager</span> Optionally gives team KPIs</b><p>A line manager gives them to their own line; a unit CXO to the whole unit. One KPI goes to many people at once.</p><span class="where">Team → New team KPI</span></div></li>
+  <li><div class="step"><b><span class="chip r r-emp">Employee</span> Adds a KPI, with or without the Goal Agent</b><p>Type the goal in plain words and press <b>Draft</b>. The Goal Agent returns a draft with three suggested parents and its checks: specific, measurable, weights, and not easier than last year. <b>Sources and confidence</b> shows what it read. Then use the draft, edit it or reject it, or start empty. Pick the type, the parent and the numbers, and a weight of 5–40% (all of a person's KPIs total 100%).</p><span class="where">My performance → Add a KPI</span></div></li>
+  <li><div class="step"><b><span class="chip r r-emp">Employee</span> Submits</b><p>The manager is notified.</p><span class="where">The KPI → Submit to manager</span></div></li>
+  <li><div class="step"><b><span class="chip r r-lm">Manager</span> Agrees, asks for a change, or declines</b><p>Agreeing makes the KPI active at once. "Ask for a change" sends it back with a note. If the manager waits, the system nudges them after 5 working days and escalates to the skip-level after 10.</p><span class="where">Team → Waiting for you → Agree this KPI / Ask for a change / Decline</span></div></li>
+  <li><div class="step"><b><span class="chip r r-emp">Employee</span> Records progress every month</b><p>The actual value, a confidence and an optional evidence link. A reminder comes each month.</p><span class="where">The KPI → Record progress</span></div></li>
+  <li><div class="step"><b><span class="chip r r-emp">Either</span> Proposes a mid-year change</b><p>The manager agrees or declines it, and the old and new values are both kept.</p><span class="where">The KPI → Propose a mid-year change → Agree the change / Decline the change</span></div></li>
+</ol>
+
+<div class="grid two">
+  <div class="card"><h4>The four KPI types</h4><ul><li><b>Higher is better</b>: sales, NPS.</li><li><b>Lower is better</b>: cost, time to hire.</li><li><b>Milestone</b>: done or not done by a due date.</li><li><b>Qualitative</b>: judged on evidence.</li></ul><p>Measured types need target, threshold and stretch on the right side of each other.</p></div>
+  <div class="card"><h4>Where managers watch it</h4><ul><li><b>Team</b>: one row per person, with KPI state, last check-in and feedback count.</li><li><b>Stretch heat map</b>: how ambitious targets are, team by team.</li><li><b>Organisation → Goals</b>: the whole chain as a graph, coloured by state.</li><li><b>Time to enter a KPI</b> (CPO): checks the "under 3 minutes" target.</li></ul></div>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="feedback">
+<h2><span class="n">08</span>Feedback and check-ins</h2>
+<h3>Feedback</h3>
+<div class="grid">
+  <div class="card"><h4>Self-reflection</h4><p>A person on their own work. Prompted monthly.</p></div>
+  <div class="card"><h4>Manager</h4><p>A manager to their report.</p></div>
+  <div class="card"><h4>Peer or stakeholder</h4><p>To anyone. The giver chooses whether their name is shown.</p></div>
+  <div class="card"><h4>Upward</h4><p>To the manager, as a pulse twice a year. The manager sees a combined view only once 3 or more have answered.</p></div>
+</div>
+<ol class="flow">
+  <li><div class="step"><b>Ask or give</b><p>"Ask for feedback" picks people and, optionally, a KPI; reminders follow after 5 and 10 working days. "Give feedback" is three taps.</p><span class="where">Feedback → Ask for feedback / Give feedback</span></div></li>
+  <li><div class="step"><b><span class="chip r r-ai">Feedback Agent</span> Tone check</b><p>Flags harsh or vague wording and suggests a rewrite. The giver may ignore it.</p></div></li>
+  <li><div class="step"><b>Read it</b><p>It appears in the receiver's lists and as a row on My performance.</p><span class="where">Feedback tabs; My performance chips</span></div></li>
+</ol>
+
+<h3>Check-ins</h3>
+<div class="pipe">
+  <div><b>Proposed</b><span>slot suggested</span></div>
+  <div><b>Scheduled</b><span>invite sent</span></div>
+  <div><b>Held</b><span>notes or recording</span></div>
+  <div><b>Summarised</b><span>manager sends</span></div>
+  <div class="hl"><b>Confirmed</b><span>within 5 working days</span></div>
+</div>
+<ol class="flow">
+  <li><div class="step"><b><span class="chip r r-lm">Manager</span> Books a check-in</b><p>The Feedback Agent looks at both calendars and suggests times; the manager picks one and sends the invite, with an agenda of KPIs at risk, feedback since last time and open actions.</p><span class="where">Team → the person's row → Book a check-in → Schedule and send the invite</span></div></li>
+  <li><div class="step"><b>Chooses notes only or record and transcribe</b><p>Recording needs both people's consent, and either can stop it.</p></div></li>
+  <li><div class="step"><b>Marks it held; the agent drafts the summary</b><p>What went well, what to improve, actions with owners and dates.</p><span class="where">The check-in → Mark as held</span></div></li>
+  <li><div class="step"><b><span class="chip r r-lm">Manager</span> Edits and sends the summary</b></div></li>
+  <li><div class="step"><b><span class="chip r r-emp">Employee</span> Confirms, or comments, within 5 working days</b><p>The transcript is deleted when the summary is confirmed, or after 30 days at most. Confirmed summaries become evidence for the rating.</p><span class="where">The check-in → Confirm the summary</span></div></li>
+</ol>
+<div class="call info"><p>Calendars and Teams invites run on a <b>stand-in for Microsoft 365</b> until Jazz gives access (R2-4). The flow is real; the calendars are made up.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="scorecards">
+<h2><span class="n">09</span>Scorecards and results</h2>
+<p class="lead">Four kinds: <b>JazzWorld</b>, <b>business unit</b>, <b>corporate function</b> and <b>VEON Group</b>. A scorecard is a set of weighted lines. Each line gets a monthly result, the result is scored on the slider, and the scorecard score is the weighted sum.</p>
+
+<h3>The life of a result</h3>
+<div class="pipe">
+  <div><b>Provisional</b><span>daily, data warehouse</span></div>
+  <div><b>Closed</b><span>monthly, Finance, second person approves</span></div>
+  <div class="hl"><b>Locked</b><span>year-end, Group CFO, no unlock</span></div>
+  <div><b>Restated</b><span>a new version; the original kept</span></div>
+</div>
+
+<ol class="flow">
+  <li><div class="step"><b><span class="chip r r-fin">Finance</span> Enters a month's result, or loads the template</b><p>Every number shows its kind, its source and when it arrived. Excel uploads are checked row by row, and one bad row refuses the whole file.</p><span class="where">Scorecards → a scorecard → Add a result / Load results / Download the template</span></div></li>
+  <li><div class="step"><b><span class="chip r r-fin">Second Finance person</span> Approves or rejects it</b><p>Maker-checker: the person who entered a number never approves it.</p><span class="where">The result → Approve / Reject result</span></div></li>
+  <li><div class="step"><b><span class="chip r r-ai">Forecast Agent</span> From month 3</b><p>Likely for the year with a range, what each month must deliver to reach threshold, target and stretch, and the lines at risk. After each month-end close it drafts an ELT note. Never used for pay.</p><span class="where">The scorecard; Scorecards → ELT notes</span></div></li>
+  <li><div class="step"><b><span class="chip r r-cfo">Group CFO</span> Locks the year</b><p>There is no unlock. The lock is one of the pay gate's checks.</p><span class="where">The scorecard → Lock [year] results</span></div></li>
+  <li><div class="step"><b><span class="chip r r-fin">Finance</span> → <span class="chip r r-cfo">Group CFO</span> Restates if needed</b><p>Finance enters a restatement and the Group CFO approves it. It becomes a new score version, and the original is kept.</p><span class="where">The line → Restate result</span></div></li>
+  <li><div class="step"><b>Underpin penalty</b> (JazzWorld only)<p>A penalty of up to 100% that reduces the final score, recorded with a reason. Nobody may record it until the owner answers I-19.</p><span class="where">The JazzWorld scorecard → Record the underpin penalty</span></div></li>
+</ol>
+
+<h3>The slider: how a line is scored</h3>
+<p>Each line's result becomes a payout percentage:</p>
+<ul><li>below threshold, 0%;</li><li>at threshold, 60%;</li><li>at target, 100%;</li><li>at stretch, 150%, which is the cap.</li></ul>
+<p>Between those points it is a straight line. The slider is a versioned rule for each plan year.</p>
+<figure>
+<svg viewBox="0 0 760 300" role="img" aria-labelledby="sl-t sl-d">
+  <title id="sl-t">The payout slider</title>
+  <desc id="sl-d">Payout is 0% below threshold, jumps to 60% at threshold, rises in a straight line to 100% at target and 150% at stretch, then stays flat at 150%.</desc>
+  <line class="gr" x1="70" y1="40" x2="720" y2="40"/>
+  <line class="gr" x1="70" y1="74" x2="720" y2="74"/>
+  <line class="gr" x1="70" y1="113" x2="720" y2="113"/>
+  <line class="gr" x1="70" y1="143" x2="720" y2="143"/>
+  <line class="gr" x1="70" y1="172" x2="720" y2="172"/>
+  <line class="ax" x1="70" y1="260" x2="720" y2="260"/>
+  <line class="ax" x1="70" y1="20" x2="70" y2="260"/>
+  <text class="t" x="60" y="44" text-anchor="end">150%</text>
+  <text class="t" x="60" y="78" text-anchor="end">126.67%</text>
+  <text class="t" x="60" y="117" text-anchor="end">100%</text>
+  <text class="t" x="60" y="147" text-anchor="end">80%</text>
+  <text class="t" x="60" y="176" text-anchor="end">60%</text>
+  <text class="t" x="60" y="264" text-anchor="end">0%</text>
+  <!-- x: 80% -> 70, 125% -> 720 ; scale 650/45 = 14.44 per point -->
+  <!-- threshold 90 -> 214.4 ; target 100 -> 358.9 ; stretch 115 -> 575.6 ; 95 -> 286.7 ; 108 -> 474.4 -->
+  <!-- y: 0% -> 260 ; 150% -> 40 ; 1% = 1.4667 ; 60% -> 172 ; 100% -> 113.3 -->
+  <polyline class="cv" points="70,260 214,260"/>
+  <polyline class="cv" points="214,172 359,113 576,40 720,40"/>
+  <line class="gr" x1="214" y1="260" x2="214" y2="172" stroke-dasharray="4 3"/>
+  <circle class="pt" cx="214" cy="172" r="5"/>
+  <circle class="pt" cx="359" cy="113" r="5"/>
+  <circle class="pt" cx="576" cy="40" r="5"/>
+  <circle class="pt2" cx="287" cy="143" r="6"/>
+  <circle class="pt2" cx="474" cy="74" r="6"/>
+  <text class="tb" x="214" y="282" text-anchor="middle">90 threshold</text>
+  <text class="tb" x="359" y="282" text-anchor="middle">100 target</text>
+  <text class="tb" x="576" y="282" text-anchor="middle">115 stretch</text>
+  <text class="t" x="222" y="190">60%</text>
+  <text class="t" x="296" y="160">95 → 80%</text>
+  <text class="t" x="482" y="92">108 → 126.67%</text>
+</svg>
+<figcaption>The BRD's check: with threshold 90, target 100 and stretch 115, a result of 95 scores 80%, and 108 scores 126.67%.</figcaption>
+</figure>
+<div class="formula">95: 60 + (95 − 90) ÷ (100 − 90) × 40 = <b>80%</b><br>108: 100 + (108 − 100) ÷ (115 − 100) × 50 = <b>126.67%</b><br><span class="c">Scorecard score = Σ (line weight × line payout). Underpin: 103% with a 20% penalty → 103 × 0.8 = </span><b>82.4%</b></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="ratings">
+<h2><span class="n">10</span>Ratings, in depth</h2>
+<p class="lead">Each person with a manager gets one of four ratings: <b>EE</b>, <b>ME</b>, <b>NI</b> or <b>U</b>. The BRD never spells them out, so neither does the system. A <b>person</b> always decides the rating. The system gives them evidence, records who changed what and why, and controls when anyone may see it.</p>
+
+<h3>What the rating is based on</h3>
+<div class="grid two">
+  <div class="card"><h4><span class="icon">W</span>The "what": results</h4><p>Worked out from the person's KPIs:</p><ul><li>a measured KPI's latest actual goes through the year's slider;</li><li>a milestone scores 100% if done and 0% if not;</li><li>a qualitative KPI is given a level by the manager.</li></ul><p>It is then weighted by the KPIs' weights. The result is stored as an engine calculation, and stored again at the lock.</p><p><b>It is evidence, not the rating.</b> The manager may rate differently, with a reason.</p></div>
+  <div class="card"><h4><span class="icon">H</span>The "how": behaviour</h4><p>Measured against the JazzWorld Manifesto criteria (rule kind <code>manifesto_criteria</code>), with three levels. The person writes their own "how" and the manager writes theirs.</p><p><b>Today the criteria are placeholders</b> until the owner supplies the real ones (I-9). ENABLE's 2025 competencies and 2024 values may be what is meant.</p></div>
+</div>
+<div class="grid two">
+  <div class="card"><h4><span class="icon">E</span>Other evidence on the same page</h4><ul><li>Confirmed check-in summaries and feedback.</li><li><b>Past years</b> from ENABLE: goals, reviews and final ratings for 2024 to 2026.</li><li>The hand-over note from a previous manager, if the manager changed.</li></ul></div>
+  <div class="card"><h4><span class="icon">€</span>What the rating drives</h4><ul><li>The bonus's individual part: EE 150%, ME 100%, NI a flat amount, U nothing.</li><li>The salary review's matrix row: a higher rating never gets less.</li><li>Pay waits for the rating lock (the pay gate).</li></ul></div>
+</div>
+
+<h3>The states of a rating</h3>
+<div class="pipe">
+  <div><b>Proposed</b><span>direct manager</span></div>
+  <div><b>Unit calibrated</b><span>unit CXO + HRBP</span></div>
+  <div><b>ELT calibrated</b><span>Group CEO + CPO</span></div>
+  <div class="hl"><b>Locked</b><span>CPO, no unlock</span></div>
+  <div><b>Released</b><span>on the CPO's date</span></div>
+  <div><b>Acknowledged</b><span>by the person</span></div>
+</div>
+
+<h3>The whole process, step by step</h3>
+<ol class="flow">
+  <li><div class="step"><b><span class="chip r r-rew">Rewards</span> / <span class="chip r r-cpo">CPO</span> The plan year is set up</b><p>The year's rating scale, slider and Manifesto criteria are in Reward rules.</p><span class="where">Reward rules → the year</span></div></li>
+  <li><div class="step"><b><span class="chip r r-cpo">CPO</span> Opens the rating window</b><p>Proposals and skip-level changes can only be made while <code>rating_window</code> is open.</p><span class="where">Settings → rating_window; shown on Ratings → Cycle</span></div></li>
+  <li><div class="step"><b><span class="chip r r-emp">Employee</span> Writes their own "how"</b><p>Their self-reflection against the criteria.</p><span class="where">Ratings → My rating → Save the how</span></div></li>
+  <li><div class="step"><b><span class="chip r r-hrbp">HRBP</span> May leave someone out, with a reason</b><p>For example, a person who joined too recently.</p><span class="where">Ratings → People → the person → Leave out of this year's ratings</span></div></li>
+  <li><div class="step"><b><span class="chip r r-lm">Direct manager</span> Proposes a rating with a written reason</b><p>The manager sees the what score, both "how"s and Past years on the same page, and levels any qualitative KPIs.</p><span class="where">Ratings → People → the person → Set the level, Save the how, Give a rating</span></div></li>
+  <li><div class="step"><b><span class="chip r r-skip">Skip-level</span> May change it, with a reason</b><p>Until unit calibration, and only while the window is open.</p><span class="where">Ratings → People → Change the rating</span></div></li>
+  <li><div class="step"><b><span class="chip r r-cxo">Unit CXO</span> + <span class="chip r r-hrbp">HRBP</span> Unit calibration</b><p>Both may change ratings, each with a reason. Once everyone rated in the unit has a proposal, the unit CXO marks the unit calibrated. The CPO stands in where a unit has no CXO or HRBP.</p><span class="where">Ratings → Cycle → Mark the unit calibrated</span></div></li>
+  <li><div class="step"><b><span class="chip r r-ceo">Group CEO</span> + <span class="chip r r-cpo">CPO</span> ELT calibration</b><p>Both may change ratings, with a reason. The CPO marks the ELT calibrated.</p><span class="where">Ratings → Cycle → Mark the ELT calibrated</span></div></li>
+  <li><div class="step"><b><span class="chip r r-cpo">CPO</span> Locks the year</b><p>There is no unlock. This passes the pay gate's ratings check, and Rewards is told.</p><span class="where">Ratings → Cycle → Lock the [year] ratings</span></div></li>
+  <li><div class="step"><b><span class="chip r r-cpo">CPO</span> Sets the release date</b><p>Until that date, the person sees only "in progress". Notices go out on the day, at 08:00.</p><span class="where">Reward rules → the year → Set a release date</span></div></li>
+  <li><div class="step"><b><span class="chip r r-emp">Employee</span> Acknowledges, with an optional response</b><span class="where">Ratings → My rating → Acknowledge your rating</span></div></li>
+  <li><div class="step"><b><span class="chip r r-emp">Employee</span> May dispute it within 10 working days</b><p>The HRBP records the decision. The person may take it to the CPO, who decides the escalation. While a dispute is open, the rating is frozen and the person's pay is flagged.</p><span class="where">Ratings → My rating → Dispute your rating; Ratings → Disputes → Record the decision / Take the dispute to the CPO / Decide the escalation</span></div></li>
+</ol>
+
+<details><summary>Special cases: manager change, long leave, who is rated</summary><div class="in">
+<ul>
+  <li><b>Manager change:</b> the old manager is asked for a hand-over note, which becomes evidence for the new manager.</li>
+  <li><b>Long leave:</b> maternity, paternity, medical or other leave is recorded only. The protection rule (<code>long_leave_protection</code>) stays off until Legal defines it (D-G).</li>
+  <li><b>Who is rated:</b> everyone with a manager, worked out live rather than stored, minus anyone the HRBP left out.</li>
+  <li><b>Who sees what:</b> the person sees their own only after release. The cycle's counts are never shown by name to people outside the process. Every look at someone else's rating is logged.</li>
+  <li><b>Bell curve:</b> guidance with flags, not a hard rule (BRD default D-A). The flags arrive with the calibration room (R3-2B).</li>
+</ul></div></details>
+
+<div class="call warn"><p><b>On the P&amp;O demo you can't reach the lock.</b> All 122 rated people sit in one unit whose CXO is the CPO, so marking it calibrated needs all 122 proposed first. Show the Cycle tab and explain the steps instead.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="rules">
+<h2><span class="n">11</span>Reward rules and the pay gate</h2>
+<p class="lead">Pay rules are <b>data, not code</b>. Each plan year has its own versioned rules, so any past bonus can be worked out again exactly as it was. Rewards changes a rule with a reason, and each change makes a new version.</p>
+
+<h3>The nine rule kinds a plan year holds</h3>
+<div class="tw"><table>
+<tr><th>Rule kind (screen name)</th><th>What it holds</th><th>Covered by approval</th></tr>
+<tr><td><b>Rating scale</b></td><td>EE, ME, NI, U and their bonus and salary consequences</td><td>Bonus framework</td></tr>
+<tr><td><b>Bonus targets by tier</b></td><td>Target salaries per tier (9.6, 7.8, 4.8, 3.96, 3.0)</td><td>Bonus framework</td></tr>
+<tr><td><b>Bonus mix</b></td><td>The split between unit, JazzWorld and individual parts, by level</td><td>Bonus framework</td></tr>
+<tr><td><b>Who is in the bonus</b></td><td>Joiner cut-off, leaver treatment, NI amounts</td><td>Bonus framework</td></tr>
+<tr><td><b>Slider</b></td><td>The payout curve (0 / 60 / 100 / 150)</td><td>Bonus framework</td></tr>
+<tr><td><b>Rounding</b></td><td>How and when amounts are rounded (half up, only at the end)</td><td>Bonus framework</td></tr>
+<tr><td><b>Budgets</b></td><td>The bonus and salary-review budgets, in paisa or cents</td><td>Bonus framework and Salary-review budget</td></tr>
+<tr><td><b>Merit matrix design</b></td><td>CR bands, grade bands, minimum increases, the 43 / 50 / 7 split</td><td>Salary-review budget</td></tr>
+<tr><td><b>Manifesto criteria</b></td><td>The "how" questions and levels for ratings</td><td>None (freezes with the year)</td></tr>
+</table></div>
+
+<ol class="flow">
+  <li><div class="step"><b><span class="chip r r-rew">Rewards</span> Starts the plan year</b><p>Empty, or by copying another year's rules. Approvals are never copied.</p><span class="where">Reward rules → Start plan year</span></div></li>
+  <li><div class="step"><b><span class="chip r r-rew">Rewards</span> Edits the rules, each change with a reason</b><p>Each rule is checked against its own schema.</p><span class="where">Reward rules → the year → a rule → Save new version</span></div></li>
+  <li><div class="step"><b><span class="chip r r-rew">Rewards</span> Records the three approvals</b><p>The <b>bonus framework</b>, the <b>scorecards</b> and the <b>salary-review budget</b>. A later change to a rule an approval covers makes that approval out of date.</p><span class="where">Reward rules → the year → Record approval</span></div></li>
+  <li><div class="step"><b><span class="chip r r-cpo">CPO</span> Approves the year</b><p>The rules freeze. Rewards can reopen the year with a reason, and then the approvals are needed again.</p><span class="where">Reward rules → the year → Approve plan year [year] / Reopen plan year [year]</span></div></li>
+</ol>
+
+<h3>The pay gate: three checks before any final pay calculation</h3>
+<div class="grid">
+  <div class="card"><h4><span class="icon">1</span>Plan year approved</h4><p>By the CPO, with all three approvals in place.</p></div>
+  <div class="card"><h4><span class="icon">2</span>Scorecards locked</h4><p>A published JazzWorld scorecard exists, and every published scorecard is locked by the Group CFO.</p></div>
+  <div class="card"><h4><span class="icon">3</span>Ratings locked</h4><p>By the CPO.</p></div>
+</div>
+<div class="call tip"><p><b>Replay.</b> Every calculation is stored with its inputs, rule versions, steps, output and fingerprints (hashes). Every night at 03:00 a sample is worked out again, and any difference goes to Rewards and the CPO. See Oversight → Calculation checks.</p></div>
+<div class="call warn"><p><b>On the demo, don't click Approve on 2026.</b> It freezes 2026's rules. Today 2026 is a draft with the BRD's 2025 rules: no approvals, and all three gate checks failing.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="bonus">
+<h2><span class="n">12</span>The bonus (STI), in depth</h2>
+<p class="lead">The bonus is expressed in <b>salaries</b>, meaning months of base pay. A person's bonus is their target salaries times a blend of scorecard scores and their individual part. It is pro-rated by days, then multiplied by their monthly base.</p>
+
+<div class="formula">Bonus (salaries) = Target salaries × Σ (part weight × part score) × days eligible ÷ days in year<br>Bonus (money)    = Bonus (salaries) × monthly base salary   <span class="c">← rounded only at the very end</span></div>
+
+<h3>Step 1: the tier gives the target</h3>
+<div class="tw"><table>
+<tr><th>Tier (2025 targets; 2026 not yet supplied)</th><th class="num">Target salaries</th></tr>
+<tr><td>CFO; Presidents of Consumer, Enterprise, JazzCash</td><td class="num">9.6</td></tr>
+<tr><td>Rest of ELT</td><td class="num">7.8</td></tr>
+<tr><td>L5</td><td class="num">4.8</td></tr>
+<tr><td>L4</td><td class="num">3.96</td></tr>
+<tr><td>L1–L3</td><td class="num">3.0</td></tr>
+</table></div>
+<p class="muted">The tier comes from the position first, then the grade. Anyone reporting to a business unit's CXO is that unit's leadership team. The Group CEO is not calculated.</p>
+
+<h3>Step 2: the mix says what the score is made of</h3>
+<div class="tw"><table>
+<tr><th>Level</th><th>In a business unit</th><th>In a corporate function</th></tr>
+<tr><td>CXO / President</td><td>75 unit + 25 JazzWorld</td><td>75 JazzWorld + 25 function</td></tr>
+<tr><td>Unit leadership team</td><td>75 unit + 25 individual</td><td>—</td></tr>
+<tr><td>L1–L5</td><td>50 unit + 50 individual</td><td>50 JazzWorld + 50 individual</td></tr>
+<tr><td>CFO</td><td colspan="2">70% × (75 JazzWorld + 25 personal) + 30% VEON Group. The personal part is the CFO's rating.</td></tr>
+</table></div>
+
+<h3>Step 3: the individual part comes from the rating</h3>
+<div class="grid">
+  <div class="tile"><b>EE → 150%</b><span>of the individual part</span></div>
+  <div class="tile"><b>ME → 100%</b><span>of the individual part</span></div>
+  <div class="tile"><b>NI → flat</b><span>0.75–1.2 salaries per tier (1.0 in development, I-5)</span></div>
+  <div class="tile"><b>U → nothing</b><span>no bonus</span></div>
+</div>
+
+<h3>A worked example</h3>
+<p>An L5 in a corporate function, rated EE, in a year when JazzWorld scores 103%:</p>
+<div class="formula">4.8 × (50% × 103%  +  50% × 150%)<br>= 4.8 × (0.515 + 0.75) = 4.8 × 1.265 = <b>6.07 salaries</b><br><span class="c">With a made-up monthly base of PKR 400,000: 6.072 × 400,000 = </span><b>PKR 2,428,800</b></div>
+
+<h3>Running the bonus, step by step</h3>
+<ol class="flow">
+  <li><div class="step"><b><span class="chip r r-rew">Rewards</span> Takes the eligibility snapshot</b><p>Who is in, their segment and tier, and their days, net of unpaid leave and of quarters on the commission list. Each snapshot lists who changed since the one before.</p><span class="where">Pay → Bonus → Take the snapshot</span></div></li>
+  <li><div class="step"><b><span class="chip r r-hrbp">HRBP</span> Settles exceptions</b><p>Brings someone in, or leaves them out, with a reason. Marks each leaver as a good leaver or resigned; until a leaver is marked, they wait. Changes count from the next snapshot.</p><span class="where">Pay → Bonus → the person → Bring in or leave out / Mark the leaver</span></div></li>
+  <li><div class="step"><b><span class="chip r r-rew">Rewards</span> May set one person's own target, with a reason</b><p>It counts from the next run.</p><span class="where">Pay → Bonus → the person → Set their own bonus target</span></div></li>
+  <li><div class="step"><b><span class="chip r r-rew">Rewards</span> Runs what-if any time</b><p>Uses the latest scorecards and ratings as they stand. A what-if run is never released, and only Rewards, the CPO and the Group CEO see it.</p><span class="where">Pay → Bonus → Run what-if</span></div></li>
+  <li><div class="step"><b><span class="chip r r-sys">System</span> Pay gate passes</b><p>The year is approved, every scorecard is locked and ratings are locked.</p></div></li>
+  <li><div class="step"><b><span class="chip r r-rew">Rewards</span> Runs final</b><p>Each person's result is an engine calculation. A pay hold or an open dispute keeps that person's result from release, but it is still calculated.</p><span class="where">Pay → Bonus → Run final</span></div></li>
+  <li><div class="step"><b><span class="chip r r-cpo">CPO</span> Sets the pay release date; the person sees their bonus</b><span class="where">Reward rules → the year → Set a release date; the person's Pay → Bonus tab</span></div></li>
+  <li><div class="step" style="opacity:.75"><b>Not built yet: the pool, the People Committee's approval, letters and the payroll file</b><p>The pool is everyone's target × the JazzWorld score; the remainder is a CPO decision. For example, PKR 2,249,932,930 × 1.03 = PKR 2,317,430,918.</p></div></li>
+</ol>
+<div class="call warn"><p><b>Not on the P&amp;O demo.</b> The bonus needs salary records, and only the made-up organisation has them. Show the bonus on the test environment, or on a copy of the made-up database.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="salary">
+<h2><span class="n">13</span>The salary review (ASR): designed, not built</h2>
+<p class="lead">Coming in R3-4. Know the idea so you can explain it.</p>
+<div class="formula">Compa-ratio (CR) = salary ÷ reference salary × 100<br><span class="c">CR bands: &lt;70 · 70–90 · 90–110 · 110–130 · &gt;130     Grade bands: L1–L2 · L3–L4 · L5</span></div>
+<ol class="flow">
+  <li><div class="step"><b>The merit matrix is rebuilt each year to spend exactly the budget</b><p>Rows are ratings and columns are CR bands. A higher rating never gets less, and a lower CR never gets less for the same rating. The budget is split 43 / 50 / 7 by grade band. Two or three versions are offered, and the CPO approves one.</p></div></li>
+  <li><div class="step"><b>Minimum increases below CR 110</b><p>L3–L5: ME 10%, EE 15%. L2: 12% / 17%. L1: 14% / 19%. Not for people who joined in the last quarter. Example: L1, ME, CR 100, where the matrix cell is 12.2%, is lifted to the 14% minimum.</p></div></li>
+  <li><div class="step"><b>The manager adjusts within Rewards' limit, with a reason</b><p>A live budget bar shows the spend per manager and band.</p></div></li>
+  <li><div class="step"><b>Approval chain</b><p>Manager, then skip-level, then unit CXO, then the Rewards check, then the CPO (the Group CEO for the ELT). Blocked if the benchmark is older than 18 months.</p></div></li>
+</ol>
+<p class="muted">Already built and ready for it: benchmark versions (Pay data), the salary-review window, line managers seeing their line's pay only while it is open, and the "Merit matrix design" and "Budgets" rules.</p>
+</section>
+
+<!-- =============================================================== -->
+<section id="pay">
+<h2><span class="n">14</span>Pay access, holds and pay data</h2>
+<div class="tw"><table>
+<tr><th>Who</th><th>Sees whose pay</th><th>When</th></tr>
+<tr><td><span class="chip r r-emp">Employee</span></td><td>Their own</td><td>That year's pay after the CPO's release date; the current record after any year's release date</td></tr>
+<tr><td><span class="chip r r-lm">Line manager</span> <span class="chip r r-skip">Skip-level</span></td><td>Their line</td><td>Only while <code>salary_review_window</code> is open</td></tr>
+<tr><td><span class="chip r r-rew">Rewards</span> <span class="chip r r-cpo">CPO</span> <span class="chip r r-ceo">Group CEO</span></td><td>Everyone</td><td>Always; only they may export, with a reason, and no file is kept</td></tr>
+<tr><td><span class="chip r r-pc">People Committee</span></td><td>Totals, plus the ELT by name</td><td>Always</td></tr>
+<tr><td><span class="chip r r-fin">Finance</span></td><td>Pool totals only</td><td>Always</td></tr>
+</table></div>
+<ul>
+  <li><b>Every look at someone else's pay is logged</b>, with the rule that allowed it as the reason.</li>
+  <li><b>Holds:</b> Compliance puts pay on hold, or lifts it, with a reason, and no approval is needed. Compliance, Rewards, the CPO and the Group CEO can read holds; the person is not told. A hold blocks release, not calculation. <span class="muted">Pay → Holds → Put pay on hold / Lift the hold</span></li>
+  <li><b>Break-glass</b> names exactly what it opens: goals, ratings or pay, for one person, for a limited time.</li>
+  <li><b>Pay data:</b> Rewards loads the market benchmark (P25, P50, P75 per job and grade) and the quarterly commission list as checked Excel files. A <b>second</b> Rewards person approves each file, and the newest approved file is in force. Finance loads the VEON Group scorecard on Scorecards.</li>
+</ul>
+</section>
+
+<!-- =============================================================== -->
+<section id="history">
+<h2><span class="n">15</span>Past years from ENABLE</h2>
+<p class="lead">The newest addition, merged on 2 Nov 2026. Three years of ENABLE history for the P&amp;O demo people: 2024, 2025 and 2026.</p>
+<div class="grid">
+  <div class="card"><h4>What is in it</h4><ul><li>Goals with weight and status.</li><li>Goals a leader linked to team members.</li><li>H1 and H2 reviews, with the manager's level and words on each goal.</li><li>The 2025 competencies, scored 0–8.</li><li>Final ratings for 2024 and 2025.</li></ul></div>
+  <div class="card"><h4>Where it shows</h4><ul><li><b>My performance</b> → Past years: one folding panel per year, the newest open.</li><li><b>Ratings</b> → People → a person: under their rating, for those allowed.</li><li>The <b>Goal Agent</b> uses last year's approved goals as context.</li><li><b>Alex</b>'s <code>past_years</code>.</li></ul></div>
+  <div class="card"><h4>The rules</h4><ul><li>Read only. Kept in its own tables, never mixed with live KPIs or ratings, and never used for pay or access.</li><li>Goals follow the goals rules; reviews and ratings follow the ratings rules, with past years counted as released.</li><li>Every look at someone else's is logged.</li><li>ENABLE's rating words are shown marked as ENABLE's.</li></ul></div>
+</div>
+<p class="muted">2027 goal setting runs on this system, so the history ends with 2026. 2026 is reloaded with its H2 reviews and final ratings before go-live. Details: <code>docs/enable_history.html</code>.</p>
+</section>
+
+<!-- =============================================================== -->
+<section id="alex">
+<h2><span class="n">16</span>Alex, the voice assistant</h2>
+<p class="lead">One assistant for the whole portal. ElevenLabs does the speaking and listening, and Claude, through our backend, does the thinking. It acts as the signed-in person, with no powers of its own.</p>
+<div class="grid two">
+  <div class="card"><h4>How to talk to Alex</h4><ul><li>"Tap to talk". Nothing is heard until you tap.</li><li>It stops after Stop or 3 s of silence, and listens again 3 s after answering.</li><li>The typing box always works, with the same answers.</li><li>Calls end at 19 minutes.</li></ul></div>
+  <div class="card"><h4>What Alex reads</h4><p>Anything you may see on screen, through the screen's own functions: KPIs, scorecards, feedback (the words only when asked), ratings as the Ratings screen shows them, pay, the bonus as the Bonus tab shows it, and Past years. Never anyone's email, phone or address.</p></div>
+</div>
+<div class="tw"><table>
+<tr><th>Level</th><th>What it means</th><th>Example</th></tr>
+<tr><td><b>1. Read and navigate</b></td><td>Answers and moves you to the page</td><td>"How am I doing on my KPIs?"</td></tr>
+<tr><td><b>2. Draft</b></td><td>Opens a form filled with your words</td><td>"Draft a KPI to cut time to hire"</td></tr>
+<tr><td><b>3–4. Change</b></td><td>Only through a <b>signed confirmation card</b> that you tap. A spoken "yes" confirms nothing.</td><td>Send feedback, book or move a check-in, agree a mid-year change, give a team KPI to one person, publish a scorecard</td></tr>
+</table></div>
+<div class="call never"><p><b>Never by voice:</b> ratings, pay (holds, exports, release dates), break-glass, settings, consent to record, and bulk changes. Changes to results, locks, restatements, the underpin, reward rules and the bonus stay on screen.</p></div>
+<div class="call info"><p><b>Checked answers.</b> Every number and name Alex speaks is checked against what the portal returned; a sentence that fails is repaired once. Every call is logged, and it obeys the CPO's off switch. On the local P&amp;O demo, real names and text reach Anthropic and ElevenLabs (A-103). Everywhere else it uses made-up data only.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="oversight">
+<h2><span class="n">17</span>Oversight and settings</h2>
+<div class="grid two">
+  <div class="card"><h4>Break-glass access</h4><p>The HRBP or Compliance asks for time-limited access to one person's records for an investigation, and the CPO approves (never their own request). Every look is logged, and access ends at the end of the end date.</p></div>
+  <div class="card"><h4>AI acceptance</h4><p>Month by month, how often people accept, edit or reject the agents' drafts, per agent and, for the CPO and HRBPs, per manager.</p></div>
+  <div class="card"><h4>Audit log</h4><p>The daily check that no audit entry has been changed or removed. The entries are chained, so tampering shows.</p></div>
+  <div class="card"><h4>Calculation checks</h4><p>The nightly replay of stored pay calculations, which must give the same result.</p></div>
+</div>
+<h3>Run-time settings the CPO controls</h3>
+<div class="tw"><table>
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td><code>goal_setting_window</code></td><td>When people set KPIs; screens open on that plan year</td></tr>
+<tr><td><code>rating_window</code></td><td>When managers propose and skip-levels change ratings</td></tr>
+<tr><td><code>salary_review_window</code></td><td>When managers see their line's pay</td></tr>
+<tr><td><code>rating_dispute_working_days</code></td><td>The dispute deadline (10)</td></tr>
+<tr><td><code>kpi_weight_min</code> / <code>kpi_weight_max</code></td><td>The 5% and 40% per-KPI limits</td></tr>
+<tr><td><code>kpi_nudge_after_working_days</code> / <code>kpi_escalate_after_working_days</code></td><td>Reminders to the manager (5), then the skip-level (10)</td></tr>
+<tr><td><code>checkins_min_per_quarter</code>, <code>checkin_recording_allowed</code>, <code>transcript_keep_days</code></td><td>Check-in rules and the 30-day transcript limit</td></tr>
+<tr><td><code>forecast_first_month</code></td><td>When the Forecast Agent starts (3)</td></tr>
+<tr><td><code>holidays</code>, <code>working_week_weekend_days</code></td><td>Working days for every deadline</td></tr>
+<tr><td><code>long_leave_protection</code></td><td>Off until Legal defines the rule</td></tr>
+<tr><td>Agent switches</td><td>Each AI agent on or off, everywhere or per entity</td></tr>
+</table></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="rules-never">
+<h2><span class="n">18</span>The rules the system never breaks</h2>
+<div class="grid">
+  <div class="card"><h4>Deterministic money</h4><p>Every score, bonus and increment comes from a written, versioned rule, and any past number can be replayed. No AI is in the pay path.</p></div>
+  <div class="card"><h4>A person decides</h4><p>Every rating and pay number has a named approver, and who, when and why are recorded.</p></div>
+  <div class="card"><h4>Agents cite or stay silent</h4><p>Every number an agent shows is copied from the engine. Protected characteristics are never agent inputs.</p></div>
+  <div class="card"><h4>Access from the HR record</h4><p>Worked out daily and never granted by hand. Pay is a separate class from performance.</p></div>
+  <div class="card"><h4>Hidden until released</h4><p>Ratings and pay stay hidden until the CPO's release date.</p></div>
+  <div class="card"><h4>Logged looks</h4><p>Every look at someone else's rating, salary or transcript is logged.</p></div>
+  <div class="card"><h4>Consent to record</h4><p>Both people must agree. The transcript is deleted after the summary, or after 30 days.</p></div>
+  <div class="card"><h4>Tamper-evident audit</h4><p>Every create, change, approval, override, export and sensitive read, kept for 7 years.</p></div>
+  <div class="card"><h4>The pay gate</h4><p>No final pay before the CPO locks ratings and the CFO locks scorecards.</p></div>
+</div>
+</section>
+
+<!-- =============================================================== -->
+<section id="demo">
+<h2><span class="n">19</span>Demo playbook</h2>
+<p class="lead">For when you are asked to show it at short notice. The demo runs on your laptop with the real P&amp;O people. Real names are in <code>backend/local/demo_chain.txt</code>, which is git-ignored; this guide uses roles only.</p>
+
+<h3>Before you start (5 minutes)</h3>
+<ol class="flow">
+  <li><div class="step"><b>Start it</b><p>Ask Claude: <i>"start the entire project locally"</i>, then <i>"start the tunnel"</i> if you want spoken Alex. Claude also warms up the voice brain. To finish, ask: <i>"stop everything"</i>.</p></div></li>
+  <li><div class="step"><b>Open <code>http://localhost:3000</code></b><p>Pick a person on the start page. To switch later, click the name at the top right or press <kbd>Ctrl</kbd>+<kbd>K</kbd> and use Act as.</p></div></li>
+  <li><div class="step"><b>Choose your cast</b><p>The CEO, the CPO, one manager, and one employee with three years of ENABLE history. Claude can pick the employee with the fullest history. Also choose a peer with no right to see that employee's record.</p></div></li>
+</ol>
+
+<h3>The 15-minute story</h3>
+<ol class="flow">
+  <li><div class="step"><b>The goal chain</b> <span class="chip r r-ceo">Act as CEO</span><p>My performance opens on the JazzWorld scorecard. Then open <b>Organisation → Goals</b>: the whole chain from the company to each person, coloured by state.</p><div class="call say"><p>"Every goal hangs from the company scorecard, so everyone can see how their work adds up."</p></div></div></li>
+  <li><div class="step"><b>The Goal Agent</b> <span class="chip r r-emp">Act as the employee</span><p>My performance → Add a KPI. Type a goal in plain words and press Draft. Open <b>Sources and confidence</b>: it read the manager's goals and last year's goals.</p><div class="call warn"><p>Don't press "Use this draft": it writes to the demo database.</p></div></div></li>
+  <li><div class="step"><b>Past years</b> <span class="chip r r-emp">Still the employee</span><p>Scroll to <b>Past years</b>: 2026, 2025 and 2024 from ENABLE. Open 2025 to show the goals, the H1 and H2 reviews, the competencies and the final rating.</p></div></li>
+  <li><div class="step"><b>The manager's view</b> <span class="chip r r-lm">Act as the manager</span><p><b>Team</b>: one row per person, with "Waiting for you" at the top. Then <b>Ratings → People →</b> the employee: the rating card with Past years under it.</p><div class="call say"><p>"Managers rate with three years of evidence in front of them, and every look is logged."</p></div></div></li>
+  <li><div class="step"><b>Access by reporting line</b> <span class="chip r r-emp">Act as the peer</span><p>Ask Alex (type or speak): "What was [the employee]'s rating last year?" Alex says it isn't theirs to see.</p></div></li>
+  <li><div class="step"><b>Alex reads and explains</b> <span class="chip r r-lm">Act as the manager</span><p>Tap to talk: "What rating did [the employee] get in 2025?", then "Compare their 2024 and 2025 ratings."</p><div class="call say"><p>"She answers only from what this person's screen would show, checks every name and number, and can't change anything without a card you tap."</p></div></div></li>
+  <li><div class="step"><b>Pay rules are data</b> <span class="chip r r-cpo">Act as CPO</span><p><b>Reward rules → 2026</b>: the nine rule kinds, the three approvals, and the <b>pay gate</b> showing three failing checks.</p><div class="call warn"><p>Don't click Approve.</p></div></div></li>
+  <li><div class="step"><b>The rating process</b> <span class="chip r r-cpo">Still CPO</span><p><b>Ratings → Cycle</b>: walk through propose, unit, ELT, lock, release, acknowledge and dispute (see section 10).</p></div></li>
+  <li><div class="step"><b>Close</b><p>"Agents draft, people decide, money comes from versioned rules that can be replayed, and every sensitive look is logged."</p></div></li>
+</ol>
+
+<h3>What not to show on the P&amp;O demo, and why</h3>
+<div class="tw"><table>
+<tr><th>Thing</th><th>Why</th><th>Instead</th></tr>
+<tr><td>Pay and the bonus</td><td>The real P&amp;O people have no salary data in the demo</td><td>Explain section 12, or show the test environment</td></tr>
+<tr><td>Ratings lock and release</td><td>All 122 people in one unit would need proposals first</td><td>Walk through the Cycle tab</td></tr>
+<tr><td>Scorecard results and forecast</td><td>None are loaded in the demo</td><td>Explain the slider (section 9)</td></tr>
+<tr><td>Proposing a real rating</td><td>It would stay in the demo database for good</td><td>Show the page, don't save</td></tr>
+<tr><td>Running browser tests while the demo is up</td><td>They would write into <code>perf_demo</code></td><td>Stop the demo first</td></tr>
+</table></div>
+<div class="call tip"><p><b>If speech fails</b>, use Alex's typing box: the answers are the same. <b>If a page errors</b>, switch person and come back, or ask Claude to check the services.</p></div>
+</section>
+
+<!-- =============================================================== -->
+<section id="faq">
+<h2><span class="n">20</span>Questions you may be asked</h2>
+<details><summary>Does AI decide anyone's rating or bonus?</summary><div class="in"><p>No. Agents draft, flag, forecast and explain. Ratings are proposed and changed by named people, each with a reason. Money comes from written, versioned rules with no AI in the path, and every calculation can be replayed.</p></div></details>
+<details><summary>Can a manager see their team's salaries?</summary><div class="in"><p>Only while the salary-review window is open, and only for their own line. Every look is logged.</p></div></details>
+<details><summary>When does an employee see their rating?</summary><div class="in"><p>On the CPO's release date, after the lock. Before that it shows only "in progress". Then they acknowledge, and they may dispute within 10 working days.</p></div></details>
+<details><summary>What happens if someone disputes their rating?</summary><div class="in"><p>The HRBP records a decision. The person can take it to the CPO, who decides. Meanwhile the rating is frozen and their pay is flagged: it can be calculated, but not released.</p></div></details>
+<details><summary>What if scorecard results change after year-end?</summary><div class="in"><p>After the Group CFO's lock, only a formal restatement changes a number: Finance enters it and the Group CFO approves it. It becomes a new version, and the original is kept. Recovering overpaid money is a CPO decision.</p></div></details>
+<details><summary>Where does the data live? Does it leave Jazz?</summary><div class="in"><p>The system and its database run inside Jazz's infrastructure. The AI services are external APIs, so text sent to them leaves Jazz (owner's decision, 5 Oct 2026). Before go-live the owner still decides what real names and pay may reach Anthropic and ElevenLabs.</p></div></details>
+<details><summary>How is access decided? Can someone be given access by hand?</summary><div class="in"><p>It is worked out every night at 02:00 from the HR record: position, reporting line, grade and entity. Nobody is granted access person by person. The only exception is break-glass, which is time-limited, CPO-approved and logged.</p></div></details>
+<details><summary>Is ENABLE going away? What about old data?</summary><div class="in"><p>Yes, ENABLE is replaced. Its 2024–2026 history is loaded read-only, today for P&amp;O. 2027 goal setting runs on the new system.</p></div></details>
+<details><summary>When does it go live?</summary><div class="in"><p>The target is all three releases and a shadow run complete by 31 Dec 2026. Nothing goes to production until all three are done, and pay comes from the system only after the shadow run shows zero unexplained differences against Excel. The go-live date itself is still open (U-09).</p></div></details>
+<details><summary>Can people use it on the phone or in Teams?</summary><div class="in"><p>The web app works on phones, with a bottom tab bar, and is built for touch. Teams comes once Jazz confirms the Teams set-up (T-09).</p></div></details>
+</section>
+
+<!-- =============================================================== -->
+<section id="glossary">
+<h2><span class="n">21</span>Glossary</h2>
+<div class="tw"><table>
+<tr><th>Term</th><th>Meaning here</th></tr>
+<tr><td><b>EE, ME, NI, U</b></td><td>The four ratings. The BRD never expands them, so neither do we.</td></tr>
+<tr><td><b>KPI</b></td><td>A measurable goal, with a parent, a weight, a type and progress.</td></tr>
+<tr><td><b>Scorecard</b> / <b>line</b></td><td>A set of weighted measures for the company, a unit, a function or VEON Group. Its lines are the CEO's or CXO's goals.</td></tr>
+<tr><td><b>Threshold / target / stretch</b></td><td>The 60% / 100% / 150% points on the slider.</td></tr>
+<tr><td><b>Slider</b></td><td>The payout curve that turns a result into a percentage.</td></tr>
+<tr><td><b>Underpin</b></td><td>A penalty of up to 100% on the JazzWorld score.</td></tr>
+<tr><td><b>Provisional / closed / locked / restated</b></td><td>The kinds of scorecard result: daily, monthly with maker-checker, year-end, and a corrected new version.</td></tr>
+<tr><td><b>Maker-checker</b></td><td>One person enters a number or file, and a different person approves it.</td></tr>
+<tr><td><b>Plan year</b></td><td>The year's set of pay rules and approvals.</td></tr>
+<tr><td><b>Pay gate</b></td><td>The three checks before final pay: year approved, scorecards locked, ratings locked.</td></tr>
+<tr><td><b>STI</b></td><td>The bonus, paid in "salaries" (months of base).</td></tr>
+<tr><td><b>ASR</b></td><td>The annual salary review.</td></tr>
+<tr><td><b>CR</b></td><td>Compa-ratio: salary ÷ reference × 100.</td></tr>
+<tr><td><b>Snapshot</b></td><td>The bonus eligibility list at a point in time.</td></tr>
+<tr><td><b>What-if / final run</b></td><td>A bonus run any time that is never released, versus the real run after the gate.</td></tr>
+<tr><td><b>Release date</b></td><td>The day the CPO lets people see their ratings or pay.</td></tr>
+<tr><td><b>Hold</b></td><td>Compliance stops one person's pay from being released.</td></tr>
+<tr><td><b>Break-glass</b></td><td>Emergency, time-limited, CPO-approved access to one person's records.</td></tr>
+<tr><td><b>Calibration</b></td><td>Evening out ratings across a unit, then across the ELT.</td></tr>
+<tr><td><b>ELT</b></td><td>The executive leadership team.</td></tr>
+<tr><td><b>HRBP / CPO / CXO</b></td><td>HR business partner / the head of People (owner of the system's settings) / a unit's chief.</td></tr>
+<tr><td><b>Access map</b></td><td>The nightly copy of each person's position, manager, grade and entity that every access check reads.</td></tr>
+<tr><td><b>Stand-in</b></td><td>A made-up replacement for a real system we can't reach yet: people, Microsoft 365, feeds, or the AI on written rules.</td></tr>
+<tr><td><b>ENABLE</b></td><td>The old system being replaced. Its history is loaded read-only.</td></tr>
+<tr><td><b>P&amp;O</b></td><td>People &amp; Organization, the pilot division on the demo.</td></tr>
+<tr><td><b>Alex</b> / <b>card</b></td><td>The voice assistant / the signed confirmation you tap before Alex changes anything.</td></tr>
+</table></div>
+</section>
+
+<footer>
+  Written from <code>CLAUDE.md</code>, the release roadmaps, <code>docs/open_items.md</code> and the app's own screens, state as of 3 Nov 2026 (<code>main</code> at c17bebb). Figures in the formulas are the BRD's own checks, except the PKR 400,000 monthly base, which is made up. No real person's data is in this file.
+</footer>
+
+</main>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem("nucleus-guide-theme"); } catch (e) {}
+    var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    document.getElementById("theme").addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("nucleus-guide-theme", next); } catch (e) {}
+    });
+
+    var links = Array.prototype.slice.call(document.querySelectorAll("aside.toc a"));
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          links.forEach(function (a) { a.classList.remove("active"); });
+          var a = byId[entry.target.id];
+          if (a) a.classList.add("active");
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll("main section[id]").forEach(function (s) { observer.observe(s); });
+  })();
+</script>
+</body>
+</html>

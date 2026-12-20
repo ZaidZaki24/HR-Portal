@@ -1,0 +1,21 @@
+# Never in an image: settings files (they may hold real keys) and real people
+# data (local/, spreadsheets).
+.env
+.env.*
+local/
+*.xlsx
+*.xls
+*.csv
+
+# Not needed to run.
+.venv/
+tests/
+scripts/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+.pytest_cache/
+.ruff_cache/
+Containerfile
+.dockerignore

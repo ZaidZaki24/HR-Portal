@@ -1,0 +1,59 @@
+[project]
+name = "perf-backend"
+version = "0.1.0"
+description = "JazzWorld Performance & Reward System: backend (FastAPI)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.162.*",
+    "uvicorn[standard]==0.54.*",
+    "sqlalchemy==2.1.*",
+    "alembic==1.20.*",
+    "psycopg[binary]==3.3.*",
+    # Exact pin: migration 0001 applies the schema shipped with this version.
+    # Upgrading Procrastinate needs a new Alembic migration with its upgrade SQL.
+    "procrastinate==3.11.0",
+    # Pinned: web/openapi.json is generated from these models and CI checks it
+    # is up to date. Pydantic 2.14 writes decimal fields without their
+    # "pattern", so an unpinned install in CI made a different file.
+    "pydantic==2.14.*",
+    "pydantic-settings==2.16.*",
+    # Check-in transcripts encrypted with AES-GCM (SEC-08 *; T-15, owner, 9 Oct 2026).
+    "cryptography==50.0.*",
+    # The voice assistant's brain asks Claude (A-86, A-89; owner, 16 Oct 2026).
+    "anthropic==2.8.*",
+    # The checked Excel template for scorecard results, read in memory (T-16, A-120).
+    "openpyxl==3.1.*",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff==0.17.*",
+    "pytest==9.2.*",
+    "httpx2==2.16.*",  # FastAPI's TestClient (Starlette 1.x uses httpx2)
+]
+
+[build-system]
+requires = ["setuptools>=84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+"app.platform.stand_in" = ["*.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "N", "SIM"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/versions/*.py" = ["E501"]
+"tests/*.py" = ["S101"]  # pytest uses assert
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"

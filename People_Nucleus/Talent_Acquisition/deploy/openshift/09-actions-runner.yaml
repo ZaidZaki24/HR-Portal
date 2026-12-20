@@ -1,0 +1,93 @@
+# GitHub Actions self-hosted runner.
+#
+# Why it exists: api.ocpv2.jazz.com.pk is a private address, unreachable from
+# GitHub's hosted runners. This pod sits inside the network and polls GitHub
+# outbound, so CI can build and roll the Nucleus deployments without opening
+# anything inbound.
+#
+# Build the image (from deploy/openshift/runner):
+#   oc start-build github-runner --from-dir=deploy/openshift/runner --follow
+#
+# Registered to the People_Nucleus monorepo with label `nucleus-ta`. It runs
+# .github/workflows/ta-deploy.yml, and ob-deploy.yml too (which signs in as
+# its own jazzmin-deployer service account, not with the Talent token).
+#
+# The registration token expires in an hour and is only read on first boot;
+# after that the credentials on the volume are what keep it attached:
+#   gh api -X POST repos/AI-HR-JAZZWORLD/People_Nucleus/actions/runners/registration-token --jq .token \
+#     | oc create secret generic github-runner --from-file=RUNNER_TOKEN=/dev/stdin -n people-org
+#
+# Moving it to another repository (as from Talent-System to People_Nucleus):
+# the stored registration wins over GITHUB_URL, so remove it first:
+#   1. old repo -> Settings -> Actions -> Runners -> ocpv2-people-org -> Remove
+#   2. oc rsh deploy/github-runner rm -f /runner/.runner /runner/.credentials /runner/.credentials_rsaparams
+#   3. oc delete secret github-runner; create it again with a token (above)
+#   4. oc apply -f this file; oc rollout restart deploy/github-runner
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata: { name: github-runner, namespace: people-org, labels: { app: nucleus, component: ci } }
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata: { name: github-runner, namespace: people-org, labels: { app: nucleus, component: ci } }
+spec:
+  source: { type: Binary, binary: {} }
+  strategy:
+    type: Docker
+    dockerStrategy: { dockerfilePath: Dockerfile }
+  output: { to: { kind: ImageStreamTag, name: "github-runner:latest" } }
+  runPolicy: Serial
+  successfulBuildsHistoryLimit: 3
+  failedBuildsHistoryLimit: 3
+---
+# Holds the runner registration + the workspace. Without it a restart would
+# need a fresh registration token, which nobody is awake to mint at 3am.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: github-runner-data, namespace: people-org, labels: { app: nucleus, component: ci } }
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: kasten-sc
+  resources: { requests: { storage: 15Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-runner
+  namespace: people-org
+  labels: { app: nucleus, component: ci }
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"github-runner:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"runner\")].image"}]'
+spec:
+  replicas: 1
+  # One runner, one volume: never two pods fighting over the same registration.
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: nucleus, component: ci } }
+  template:
+    metadata: { labels: { app: nucleus, component: ci } }
+    spec:
+      # Only worker1 can reach *.actions.githubusercontent.com — on worker2 and
+      # worker3 the TLS handshake is reset, so the runner cannot even register
+      # (verified 2026-09-23). Remove this pin once egress is opened on the
+      # other nodes, otherwise a drain of worker1 leaves CI dead.
+      nodeSelector:
+        kubernetes.io/hostname: worker1.ocpv2.jazz.com.pk
+      containers:
+        - name: runner
+          image: image-registry.openshift-image-registry.svc:5000/people-org/github-runner:latest
+          env:
+            - { name: GITHUB_URL,    value: "https://github.com/AI-HR-JAZZWORLD/People_Nucleus" }
+            - { name: RUNNER_NAME,   value: "ocpv2-people-org" }
+            - { name: RUNNER_LABELS, value: "nucleus-ta,linux,x64" }
+            - name: RUNNER_TOKEN
+              valueFrom:
+                secretKeyRef: { name: github-runner, key: RUNNER_TOKEN, optional: true }
+          volumeMounts:
+            - { name: data, mountPath: /runner }
+          # Builds are bursty: npm and pip want room, the idle poll wants none.
+          resources: { requests: { cpu: 200m, memory: 512Mi }, limits: { cpu: "2", memory: 4Gi } }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: github-runner-data }
+      terminationGracePeriodSeconds: 60

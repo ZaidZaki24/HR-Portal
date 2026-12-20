@@ -1,0 +1,77 @@
+[
+  {
+    "id": "demo-software-engineer",
+    "name": "Software Engineer",
+    "family": "Technology",
+    "description": "Technology \u00b7 Digital platforms",
+    "requirements": [
+      {
+        "competencyId": "demo-debugging",
+        "targetLevel": 3,
+        "critical": true
+      },
+      {
+        "competencyId": "demo-secure-coding",
+        "targetLevel": 3,
+        "critical": true
+      },
+      {
+        "competencyId": "demo-production-ops",
+        "targetLevel": 3,
+        "critical": false
+      }
+    ],
+    "createdAt": "2026-10-30T07:47:05.357Z",
+    "department": "teknosys-software-tsf"
+  },
+  {
+    "id": "demo-sales-executive",
+    "name": "Enterprise Sales Executive",
+    "family": "Enterprise Sales",
+    "description": "Commercial \u00b7 Key accounts",
+    "requirements": [
+      {
+        "competencyId": "demo-consultative-selling",
+        "targetLevel": 3,
+        "critical": true
+      },
+      {
+        "competencyId": "demo-negotiation",
+        "targetLevel": 3,
+        "critical": true
+      },
+      {
+        "competencyId": "demo-prioritisation",
+        "targetLevel": 3,
+        "critical": false
+      }
+    ],
+    "createdAt": "2026-10-30T07:47:05.357Z",
+    "department": "enterprise-solutions-enterprise-sales"
+  },
+  {
+    "id": "ai-data-scientist",
+    "name": "AI / Data Scientist",
+    "family": "Data & AI",
+    "description": "Data & AI \u00b7 Teknosys",
+    "department": "teknosys-data-analytics",
+    "requirements": [
+      {
+        "competencyId": "ai-machine-learning",
+        "targetLevel": 3,
+        "critical": true
+      },
+      {
+        "competencyId": "ai-generative-llm",
+        "targetLevel": 3,
+        "critical": true
+      },
+      {
+        "competencyId": "ai-data-analysis",
+        "targetLevel": 3,
+        "critical": false
+      }
+    ],
+    "createdAt": "2026-10-30T10:15:28.090720Z"
+  }
+]

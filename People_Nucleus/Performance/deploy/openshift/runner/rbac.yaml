@@ -1,0 +1,99 @@
+# What the deploy runner may do in the project, and no more. It is a Role, not
+# the built-in "edit": the project is shared with other applications, and
+# "edit" would let a job read their secrets. Everything below is what
+# deploy.sh and the Deploy workflow use. OpenShift refuses a role that grants
+# more than the person creating it holds, so subresources list only the verbs
+# they have (an import or a build start is a create).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: perf-runner
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: perf-deployer
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps", "services", "persistentvolumeclaims"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+  # The smoke check runs a command in the API and web pods.
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["create"]
+  # Only this system's two secrets can be read. Another application's secrets
+  # are out of reach.
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["perf-db", "perf-app"]
+    verbs: ["get"]
+  # The short-lived pull secret for GitHub's container registry (a create
+  # cannot be limited by name; the rest can).
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["create"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["perf-ghcr-pull"]
+    verbs: ["get", "update", "patch", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "watch", "create", "delete"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["route.openshift.io"]
+    resources: ["routes"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Setting a route's host name.
+  - apiGroups: ["route.openshift.io"]
+    resources: ["routes/custom-host"]
+    verbs: ["create"]
+  - apiGroups: ["image.openshift.io"]
+    resources: ["imagestreams", "imagestreamtags", "imagestreamimages", "imagestreams/secrets"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Importing an image is a create; reading and writing layers is get and update.
+  - apiGroups: ["image.openshift.io"]
+    resources: ["imagestreamimports"]
+    verbs: ["create"]
+  - apiGroups: ["image.openshift.io"]
+    resources: ["imagestreams/layers"]
+    verbs: ["get", "update"]
+  - apiGroups: ["build.openshift.io"]
+    resources: ["buildconfigs"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Starting a build is a create.
+  - apiGroups: ["build.openshift.io"]
+    resources: ["buildconfigs/instantiate", "buildconfigs/instantiatebinary"]
+    verbs: ["create"]
+  - apiGroups: ["build.openshift.io"]
+    resources: ["builds", "builds/log"]
+    verbs: ["get", "list", "watch"]
+  # `oc process` for the two job templates.
+  - apiGroups: ["template.openshift.io"]
+    resources: ["processedtemplates", "templates"]
+    verbs: ["get", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: perf-deployer
+subjects:
+  - kind: ServiceAccount
+    name: perf-runner
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: perf-deployer

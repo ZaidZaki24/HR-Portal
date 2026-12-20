@@ -1,0 +1,39 @@
+# The web app (Next.js), built inside OpenShift by the perf-web BuildConfig
+# (deploy/openshift/build/). Red Hat UBI 9 (A-215): runs as any user ID.
+# The backend's address comes from API_BASE_URL at run time, so one image
+# serves every environment.
+
+# --- Build -----------------------------------------------------------------
+FROM registry.access.redhat.com/ubi9/nodejs-22 AS build
+WORKDIR /opt/app-root/src
+
+ENV NEXT_TELEMETRY_DISABLED=1
+
+COPY --chown=1001:0 package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+COPY --chown=1001:0 . .
+# prebuild copies the microphone's files into public/voice/runtime.
+RUN NEXT_OUTPUT=standalone npm run build \
+    && cp -r public .next/standalone/ \
+    && cp -r .next/static .next/standalone/.next/
+
+# --- Run -------------------------------------------------------------------
+FROM registry.access.redhat.com/ubi9/nodejs-22-minimal
+WORKDIR /opt/app-root/src
+
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+
+COPY --from=build --chown=1001:0 /opt/app-root/src/.next/standalone ./
+
+# next/image writes its cache under .next/cache at run time: writable by
+# group 0, which OpenShift's random user ID belongs to.
+USER 0
+RUN mkdir -p .next/cache && chgrp -R 0 . && chmod -R g=u .
+USER 1001
+
+EXPOSE 3000
+CMD ["node", "server.js"]

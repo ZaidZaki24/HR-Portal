@@ -1,0 +1,1460 @@
+/* ============================================================================
+   "People OS": Tazeen's design for the HR console (her mockups "Exit — one leaver"
+   and "Early warning"). Values copied from the mockups: #FBFBF9 paper, #111827 ink,
+   #5B6472 muted, #E5E7EB hairlines, #2563EB blue, #B45309/#D97706 amber for the
+   window we could have acted in, #C2185B for the Jazzmin assistant. Manrope for numbers and
+   headlines, DM Sans for text.
+
+   Two parts:
+     .pos …            the components her pages are built from (always this look)
+     [data-admin-theme="people-os"] …  the console shell in the same look; switch
+                       back to the glass look from the account menu (her theme
+                       isn't final, so it is one attribute either way)
+   ========================================================================= */
+
+.pos {
+  --pos-paper: #fbfbf9;
+  --pos-card: #ffffff;
+  --pos-ink: #111827;
+  --pos-muted: #5b6472;
+  --pos-hair: #e5e7eb;
+  --pos-track: #eef0f3;
+  --pos-blue: #2563eb;
+  --pos-blue-ink: #1d4ed8;
+  --pos-amber: #b45309;
+  --pos-amber-mark: #d97706;
+  --pos-aqua: #1baf7a;
+  --pos-jazzy: #c2185b;
+  color: var(--pos-ink);
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.pos a,
+.pos .link {
+  color: var(--pos-blue-ink);
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+}
+.pos a:hover,
+.pos .link:hover {
+  text-decoration: underline;
+}
+.pos h1 {
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.pos h2 {
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.pos .num {
+  font-family: "Manrope", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.pos .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pos-muted);
+  font-weight: 600;
+}
+.pos .muted {
+  color: var(--pos-muted);
+}
+.pos .amber {
+  color: var(--pos-amber);
+}
+.pos .hair {
+  border-top: 1px solid var(--pos-hair);
+}
+.pos .tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+.pos .tag.push {
+  background: #dbeafe;
+  color: #1e3a8a;
+  border-color: transparent;
+}
+.pos .tag.pull {
+  background: #e5e7eb;
+  color: #374151;
+  border-color: transparent;
+}
+.pos .tag.reg {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: transparent;
+}
+.pos .tag.ok {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: transparent;
+}
+.pos .tag.alert {
+  background: #fee2e2;
+  color: #7f1d1d;
+  border-color: transparent;
+}
+.pos .bar {
+  height: 10px;
+  background: var(--pos-track);
+  border-radius: 5px;
+  overflow: hidden;
+  width: 160px;
+  flex: 0 0 auto;
+}
+.pos .bar i {
+  display: block;
+  height: 100%;
+  background: var(--pos-blue);
+  border-radius: 5px;
+}
+.pos q {
+  font-style: italic;
+}
+.pos details summary {
+  cursor: pointer;
+  color: var(--pos-blue-ink);
+  font-weight: 500;
+  list-style: none;
+}
+.pos details summary::-webkit-details-marker {
+  display: none;
+}
+.pos details[open] summary {
+  margin-bottom: 10px;
+}
+.pos .btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 9px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--pos-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.pos .btn:hover {
+  background: #f3f4f6;
+}
+.pos .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pos .btn.primary {
+  background: var(--pos-ink);
+  color: #fff;
+  border-color: var(--pos-ink);
+}
+.pos .btn.primary:hover {
+  background: #1f2937;
+}
+.pos .btn.small {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.pos select,
+.pos input.field,
+.pos textarea.field {
+  height: 36px;
+  border: 1px solid #d1d5db;
+  border-radius: 9px;
+  background: #fff;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--pos-ink);
+}
+.pos textarea.field {
+  height: auto;
+  padding: 8px 10px;
+}
+.pos :is(.btn, a, summary, input, select, textarea, button):focus-visible {
+  outline: 2px solid var(--pos-blue-ink);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.pos .ask {
+  position: sticky;
+  bottom: 16px;
+  background: #fff;
+  border: 1px solid var(--pos-hair);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08);
+  padding: 8px 8px 8px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  z-index: 5;
+}
+.pos .ask input {
+  height: 44px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  flex: 1 1 240px;
+  min-width: 0;
+  outline: none;
+  color: var(--pos-ink);
+}
+.pos .jazzy {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--pos-jazzy);
+  box-shadow: 0 0 0 5px rgba(194, 24, 91, 0.14);
+  flex: 0 0 20px;
+}
+.pos .answer {
+  background: #fff;
+  border: 1px solid var(--pos-hair);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+/* "How it happened": points on a line, the window we could have acted in in amber */
+.pos .tl {
+  position: relative;
+  padding-top: 7px;
+}
+.pos .tl-line {
+  position: absolute;
+  top: 13px;
+  height: 2px;
+  background: #d1d5db;
+}
+.pos .tl-window {
+  position: absolute;
+  top: 11px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--pos-amber-mark);
+}
+.pos .tl-grid {
+  display: grid;
+  gap: 8px;
+}
+.pos .tl-m {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.pos .tl-m b {
+  display: block;
+  font-size: 13px;
+}
+.pos .tl-m span {
+  display: block;
+  font-size: 13px;
+  color: var(--pos-muted);
+  line-height: 1.35;
+}
+.pos .pt {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--pos-ink);
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+}
+.pos .pt.hot {
+  border-color: var(--pos-amber-mark);
+  background: var(--pos-amber-mark);
+}
+.pos .pt.interview {
+  border-style: dashed;
+}
+
+/* report charts: thin bars from one baseline, rounded at the data end, values as text */
+.pos .hbar {
+  display: grid;
+  grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+}
+.pos .hbar-track {
+  position: relative;
+  height: 12px;
+}
+.pos .hbar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+  background: var(--pos-blue);
+}
+.pos .hbar-fill.second {
+  background: var(--pos-aqua);
+}
+.pos .hbar-pair .hbar-track {
+  height: 22px;
+}
+.pos .hbar-pair .hbar-fill {
+  height: 10px;
+}
+.pos .hbar-pair .hbar-fill.second {
+  top: 12px;
+}
+.pos .tip {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  background: var(--pos-ink);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.35;
+  padding: 7px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  transform: translate(-50%, -110%);
+}
+.pos .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.pos table.pos-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.pos table.pos-table th {
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pos-muted);
+  font-weight: 600;
+  padding: 0 12px 8px 0;
+  border-bottom: 1px solid var(--pos-hair);
+}
+.pos table.pos-table td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--pos-hair);
+  vertical-align: top;
+}
+.pos table.pos-table td.r,
+.pos table.pos-table th.r {
+  text-align: right;
+}
+
+/* the drawer that opens the transcript at a quote */
+.pos-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(560px, 100vw);
+  background: #fff;
+  border-left: 1px solid #e5e7eb;
+  box-shadow: -20px 0 60px rgba(17, 24, 39, 0.12);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+}
+.pos-drawer .line {
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.pos-drawer .line.hl {
+  background: #fef3c7;
+}
+
+/* ---- the console shell in the People OS look ---------------------------------- */
+[data-admin-theme="people-os"] {
+  background: #fbfbf9;
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+[data-admin-theme="people-os"] .glass-field {
+  display: none;
+}
+[data-admin-theme="people-os"] .glass-shell {
+  background: #fbfbf9;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+[data-admin-theme="people-os"] .glass,
+[data-admin-theme="people-os"] .glass-pop {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+[data-admin-theme="people-os"] .glass-tile {
+  background: #f9fafb;
+  border-color: #eef0f3;
+}
+[data-admin-theme="people-os"] header.console-header {
+  background: rgba(251, 251, 249, 0.92);
+  border-bottom-color: #e5e7eb;
+}
+[data-admin-theme="people-os"] .text-ember-500,
+[data-admin-theme="people-os"] .text-ember-600 {
+  color: #111827;
+}
+[data-admin-theme="people-os"] .bg-ember-500 {
+  background-color: #111827;
+}
+
+/* ---- Jazzmin, the console assistant ---------------------------------------------
+   A living orb, a frosted-glass panel and a soft glow around the screen edge while
+   she listens, thinks or speaks. Colours come from the JazzWorld logo (red through
+   crimson and magenta to dark violet); everything else stays in ink and paper. */
+@property --jm-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.jm-root {
+  --jm-ink: #111827;
+  --jm-muted: #5b6472;
+  --jm-fill: rgba(118, 118, 128, 0.12);
+  /* the JazzWorld logo colours: red, crimson, magenta, plum, dark violet */
+  --jm-hue: conic-gradient(from var(--jm-a), #e02224, #b5122e, #960e42, #760a4e, #56065c, #960e42, #e02224);
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  color: var(--jm-ink);
+}
+.jm-video {
+  position: fixed;
+  width: 2px;
+  height: 2px;
+  right: 0;
+  bottom: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the orb: drawn on a canvas by NucleusOrb.jsx; the canvas is larger than the box so
+   the glow and the membranes can swell past it */
+.jm-nucleus {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.jm-nucleus canvas {
+  display: block;
+  pointer-events: none;
+}
+@keyframes jm-turn {
+  to {
+    --jm-a: 360deg;
+  }
+}
+
+/* the glow around the screen edge */
+.jm-edge {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 69;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.jm-edge::before,
+.jm-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--jm-hue);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: jm-turn 6s linear infinite;
+}
+.jm-edge::before {
+  padding: 3px;
+}
+.jm-edge::after {
+  padding: 16px;
+  filter: blur(14px);
+  opacity: 0.75;
+}
+.jm-edge.on {
+  opacity: 0.85;
+}
+.jm-edge.on.listening {
+  opacity: 1;
+}
+.jm-edge.on.thinking::before,
+.jm-edge.on.thinking::after {
+  animation-duration: 2.2s;
+}
+.jm-edge.on.speaking {
+  animation: jm-breathe 1.6s ease-in-out infinite;
+}
+@keyframes jm-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+/* launcher */
+.jm-launcher {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: jm-rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.jm-launcher:focus-visible {
+  outline: 2px solid #960e42;
+  outline-offset: 5px;
+  border-radius: 999px;
+}
+.jm-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12);
+  font-size: 13.5px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.jm-launcher:hover .jm-hint,
+.jm-launcher:focus-visible .jm-hint {
+  opacity: 1;
+  transform: none;
+}
+.jm-hint kbd {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--jm-muted);
+  background: var(--jm-fill);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+@keyframes jm-rise {
+  from {
+    transform: translateY(12px) scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* panel */
+.jm-panel {
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(660px, calc(100vh - 130px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  background: rgba(251, 251, 253, 0.9);
+  -webkit-backdrop-filter: blur(40px) saturate(190%);
+  backdrop-filter: blur(40px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.06), 0 30px 80px rgba(17, 24, 39, 0.22), 0 8px 24px rgba(17, 24, 39, 0.08);
+  overflow: hidden;
+  transform-origin: bottom right;
+  animation: jm-open 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+@keyframes jm-open {
+  from {
+    transform: translateY(14px) scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.jm-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 14px 12px 18px;
+}
+.jm-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.2;
+}
+.jm-name {
+  font-weight: 700;
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
+}
+.jm-status {
+  font-size: 12.5px;
+  color: var(--jm-muted);
+}
+.jm-status.live {
+  background: linear-gradient(90deg, #e02224, #960e42, #56065c, #e02224);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+  animation: jm-shimmer 2.4s linear infinite;
+}
+.jm-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--jm-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.jm-icon:hover {
+  background: var(--jm-fill);
+  color: var(--jm-ink);
+}
+.jm-icon[aria-pressed="false"] {
+  color: #9ca3af;
+}
+.jm-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px 6px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--jm-fill);
+  color: var(--jm-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+.jm-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+}
+
+/* welcome */
+.jm-welcome {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 12px;
+}
+.jm-hello {
+  margin-top: 8px;
+  font-family: "Manrope", "DM Sans", sans-serif;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.jm-sub {
+  font-size: 14.5px;
+  color: var(--jm-muted);
+  line-height: 1.45;
+  max-width: 330px;
+}
+.jm-starters {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.jm-starter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.06);
+  font: inherit;
+  font-size: 14px;
+  color: var(--jm-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.jm-starter svg {
+  color: #9ca3af;
+  flex: 0 0 auto;
+}
+.jm-starter:hover {
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.1), 0 4px 12px rgba(17, 24, 39, 0.06);
+}
+
+/* conversation */
+.jm-user {
+  align-self: flex-end;
+  max-width: 85%;
+}
+.jm-user span {
+  display: inline-block;
+  padding: 9px 14px;
+  border-radius: 20px;
+  background: var(--jm-fill);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.jm-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: jm-in 0.28s ease both;
+}
+@keyframes jm-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.jm-text {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.jm-detail {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--jm-muted);
+  white-space: pre-wrap;
+}
+.jm-error {
+  font-size: 13.5px;
+  color: #b91c1c;
+}
+.jm-card {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.07), 0 4px 14px rgba(17, 24, 39, 0.05);
+  padding: 12px 14px;
+}
+.jm-table {
+  overflow-x: auto;
+  padding: 6px 4px;
+}
+.jm-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.jm-table th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--jm-muted);
+  padding: 6px 10px;
+}
+.jm-table td {
+  padding: 7px 10px;
+  border-top: 1px solid rgba(17, 24, 39, 0.06);
+}
+.jm-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #960e42;
+  cursor: pointer;
+}
+.jm-action-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.jm-action-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.jm-pill {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--jm-fill);
+  color: var(--jm-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.jm-pill.dark {
+  background: var(--jm-ink);
+  color: #fff;
+}
+.jm-pill:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.jm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jm-chip {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.08);
+  font: inherit;
+  font-size: 13px;
+  color: var(--jm-ink);
+  cursor: pointer;
+}
+.jm-chip:hover {
+  background: #fff;
+}
+.jm-thinking {
+  font-size: 14.5px;
+  font-weight: 600;
+  background: linear-gradient(90deg, #9ca3af 0%, #111827 40%, #9ca3af 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: jm-shimmer 1.6s linear infinite;
+}
+@keyframes jm-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* composer */
+.jm-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 14px 6px;
+  padding: 5px 5px 5px 16px;
+  min-height: 48px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.08), 0 6px 18px rgba(17, 24, 39, 0.06);
+  transition: box-shadow 0.2s;
+}
+.jm-composer:focus-within {
+  box-shadow: 0 0 0 1px rgba(150, 14, 66, 0.45), 0 0 0 4px rgba(150, 14, 66, 0.1), 0 6px 18px rgba(17, 24, 39, 0.06);
+}
+.jm-composer input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: var(--jm-ink);
+}
+.jm-composer input:focus,
+.jm-composer input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.jm-composer input::placeholder {
+  color: #9ca3af;
+}
+.jm-round {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--jm-fill);
+  color: var(--jm-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s;
+}
+.jm-round:hover {
+  transform: scale(1.05);
+}
+.jm-round.dark {
+  background: var(--jm-ink);
+  color: #fff;
+}
+.jm-round:disabled {
+  opacity: 0.5;
+}
+.jm-wave {
+  flex: 1 1 auto;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.jm-wave i {
+  width: 3px;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e02224, #960e42 50%, #56065c);
+  transition: transform 0.08s linear;
+}
+.jm-foot {
+  padding: 2px 20px 12px;
+  font-size: 11px;
+  color: #9ca3af;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jm-edge::before,
+  .jm-edge::after,
+  .jm-edge.on.speaking,
+  .jm-status.live,
+  .jm-thinking,
+  .jm-launcher,
+  .jm-panel,
+  .jm-reply {
+    animation: none !important;
+  }
+}
+@media (max-width: 520px) {
+  .jm-root {
+    right: 12px;
+    bottom: 12px;
+  }
+  .jm-panel {
+    max-height: calc(100vh - 110px);
+  }
+}
+
+/* ---- Console layout (Home, Exits list, switches) ----------------------------
+   One card, one row and one switch style for every page, so the console reads as
+   one system: white cards on paper, hairlines, ink for the active choice. */
+.pos .card {
+  background: var(--pos-card);
+  border: 1px solid var(--pos-hair);
+  border-radius: 16px;
+  padding: 22px 24px;
+}
+.pos button.card {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.pos button.card:hover {
+  border-color: #c7ccd4;
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.06);
+}
+.pos .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+.pos .kpi-value {
+  font-family: "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.pos .kpi-value.word {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+.pos .seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--pos-hair);
+  border-radius: 999px;
+  background: var(--pos-card);
+}
+.pos .seg button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pos-muted);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pos .seg button:hover {
+  color: var(--pos-ink);
+}
+.pos .seg button[aria-pressed="true"] {
+  background: var(--pos-ink);
+  color: #fff;
+}
+.pos .seg .count {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+.pos .search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--pos-hair);
+  border-radius: 999px;
+  background: var(--pos-card);
+  padding: 8px 14px;
+  min-width: 260px;
+}
+.pos .search input {
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  width: 100%;
+  color: var(--pos-ink);
+}
+.pos .xrow {
+  display: grid;
+  grid-template-columns: minmax(190px, 1.1fr) minmax(0, 2.2fr) 150px 190px 16px;
+  gap: 20px;
+  align-items: center;
+  width: 100%;
+  padding: 16px 12px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--pos-hair);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pos .xrow:hover {
+  background: #f4f5f7;
+}
+.pos .xrow .name {
+  font-weight: 600;
+}
+.pos .xrow .meta {
+  font-size: 13px;
+  color: var(--pos-muted);
+}
+.pos .xrow .headline {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pos .xrow .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.pos .xrow .chev {
+  color: #9ca3af;
+}
+.pos .mini-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--pos-hair);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pos .mini-row:first-child {
+  border-top: 0;
+}
+.pos .mini-row:hover .grow {
+  text-decoration: underline;
+}
+.pos .mini-row .grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+@media (max-width: 860px) {
+  .pos .xrow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .pos .xrow .tags {
+    justify-content: flex-start;
+  }
+  .pos .xrow .chev {
+    display: none;
+  }
+  .pos h1 {
+    font-size: 26px;
+  }
+}
+.nav-badge {
+  position: relative;
+  z-index: 10;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #b45309;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================================================
+   "JazzWorld" look (the default): glossy, see-through panels on a soft maroon,
+   red and pink gradient, in the colours of the JazzWorld logo and Jazzmin's orb.
+   Surfaces only: the same data, layout and wording as every other look.
+   ========================================================================= */
+[data-admin-theme="jazzworld"] {
+  --jw-red: #e02224;
+  --jw-crimson: #b5122e;
+  --jw-magenta: #960e42;
+  --jw-plum: #760a4e;
+  --jw-violet: #56065c;
+  --jw-glass: linear-gradient(145deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.5) 100%);
+  --jw-glass-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.66) 100%);
+  --jw-edge: rgba(255, 255, 255, 0.8);
+  --jw-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(118, 10, 78, 0.05), 0 14px 34px -16px rgba(118, 10, 78, 0.3);
+  --jw-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 1), 0 20px 44px -16px rgba(118, 10, 78, 0.42);
+  --jw-active: linear-gradient(135deg, #d0183a 0%, #960e42 52%, #5e0757 100%);
+  background: #fbeef2;
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+/* the backdrop: blush with slow blurred light in the logo colours */
+[data-admin-theme="jazzworld"] .glass-field {
+  background: linear-gradient(160deg, #fff6f8 0%, #fbe8ee 45%, #f4e4f0 100%) !important;
+}
+[data-admin-theme="jazzworld"] .glass-field-blob:nth-child(1) {
+  background: rgba(224, 34, 36, 0.3) !important;
+}
+[data-admin-theme="jazzworld"] .glass-field-blob:nth-child(2) {
+  background: rgba(118, 10, 78, 0.28) !important;
+}
+[data-admin-theme="jazzworld"] .glass-field-blob:nth-child(3) {
+  background: rgba(244, 128, 168, 0.38) !important;
+}
+[data-admin-theme="jazzworld"] .glass-field-blob:nth-child(4) {
+  background: rgba(86, 6, 92, 0.22) !important;
+}
+
+/* the console frame and header */
+[data-admin-theme="jazzworld"] .glass-shell {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.2) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 40px 100px -32px rgba(86, 6, 92, 0.38);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+}
+[data-admin-theme="jazzworld"] header.console-header {
+  background: rgba(255, 255, 255, 0.32);
+  border-bottom-color: rgba(255, 255, 255, 0.6);
+}
+
+/* every glass surface (tabs, menus, the interview-answers pages) */
+[data-admin-theme="jazzworld"] .glass {
+  background: var(--jw-glass);
+  border: 1px solid var(--jw-edge);
+  box-shadow: var(--jw-shadow);
+}
+[data-admin-theme="jazzworld"] .glass-hover:hover {
+  background: var(--jw-glass-strong);
+  box-shadow: var(--jw-shadow-hover);
+}
+[data-admin-theme="jazzworld"] .glass-pop {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--jw-edge);
+  box-shadow: 0 24px 54px -18px rgba(86, 6, 92, 0.35);
+}
+[data-admin-theme="jazzworld"] .glass-tile {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(255, 255, 255, 0.75);
+}
+[data-admin-theme="jazzworld"] .nav-active {
+  background-image: var(--jw-active) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 18px -6px rgba(150, 14, 66, 0.6);
+}
+[data-admin-theme="jazzworld"] .nav-badge {
+  background: linear-gradient(135deg, var(--jw-red), var(--jw-magenta));
+  box-shadow: 0 2px 6px rgba(150, 14, 66, 0.4);
+}
+[data-admin-theme="jazzworld"] [aria-current="page"] .nav-badge {
+  background: #fff;
+  color: var(--jw-magenta);
+}
+[data-admin-theme="jazzworld"] .text-ember-500,
+[data-admin-theme="jazzworld"] .text-ember-600,
+[data-admin-theme="jazzworld"] .text-ember-700 {
+  color: var(--jw-magenta);
+}
+[data-admin-theme="jazzworld"] .bg-ember-500 {
+  background-color: var(--jw-magenta);
+}
+[data-admin-theme="jazzworld"] .bg-ember-50 {
+  background-color: rgba(150, 14, 66, 0.07);
+}
+
+/* the pages: colours used by links, charts and hairlines */
+[data-admin-theme="jazzworld"] .pos {
+  --pos-blue: #a3134a;
+  --pos-blue-ink: #8c0f40;
+  --pos-aqua: #e98aaa;
+  --pos-hair: rgba(118, 10, 78, 0.12);
+  --pos-track: rgba(118, 10, 78, 0.09);
+  --pos-card: rgba(255, 255, 255, 0.6);
+}
+[data-admin-theme="jazzworld"] .pos .eyebrow {
+  color: var(--jw-plum);
+}
+
+/* cards: glossy glass with a soft sheen in the top-left corner */
+[data-admin-theme="jazzworld"] .pos .card,
+[data-admin-theme="jazzworld"] .pos > .hair {
+  position: relative;
+  background: var(--jw-glass);
+  border: 1px solid var(--jw-edge);
+  border-radius: 24px;
+  box-shadow: var(--jw-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+}
+[data-admin-theme="jazzworld"] .pos .card::before,
+[data-admin-theme="jazzworld"] .pos > .hair::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%);
+  pointer-events: none;
+}
+[data-admin-theme="jazzworld"] .pos .card > *,
+[data-admin-theme="jazzworld"] .pos > .hair > * {
+  position: relative;
+}
+[data-admin-theme="jazzworld"] .pos button.card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+[data-admin-theme="jazzworld"] .pos button.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--jw-edge);
+  box-shadow: var(--jw-shadow-hover);
+}
+/* the four key figures carry a small logo-gradient mark */
+[data-admin-theme="jazzworld"] .pos .kpi-grid .card::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 0;
+  width: 44px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, var(--jw-red), var(--jw-plum));
+}
+/* page sections (Insights, the exit record, Alerts, HR data) become glass panels */
+[data-admin-theme="jazzworld"] .pos > .hair {
+  border-top: 1px solid var(--jw-edge);
+  margin-top: 16px;
+  padding-left: 32px !important;
+  padding-right: 32px !important;
+}
+
+/* Exits: each leaver is a glass row */
+[data-admin-theme="jazzworld"] .pos .xrow {
+  border: 1px solid var(--jw-edge);
+  border-radius: 18px;
+  margin-bottom: 10px;
+  background: var(--jw-glass);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 22px -14px rgba(118, 10, 78, 0.28);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+[data-admin-theme="jazzworld"] .pos .xrow:hover {
+  background: var(--jw-glass-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--jw-shadow-hover);
+}
+
+/* switches, search, buttons, selects */
+[data-admin-theme="jazzworld"] .pos .seg,
+[data-admin-theme="jazzworld"] .pos .search,
+[data-admin-theme="jazzworld"] .pos select,
+[data-admin-theme="jazzworld"] .pos input.field,
+[data-admin-theme="jazzworld"] .pos textarea.field {
+  background: var(--jw-glass);
+  border: 1px solid var(--jw-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 16px -10px rgba(118, 10, 78, 0.3);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+[data-admin-theme="jazzworld"] .pos select {
+  border-radius: 999px;
+  padding: 0 14px;
+}
+[data-admin-theme="jazzworld"] .pos .seg button[aria-pressed="true"] {
+  background: var(--jw-active);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 14px -6px rgba(150, 14, 66, 0.6);
+}
+[data-admin-theme="jazzworld"] .pos .btn {
+  border-radius: 999px;
+  background: var(--jw-glass);
+  border: 1px solid var(--jw-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 16px -10px rgba(118, 10, 78, 0.3);
+}
+[data-admin-theme="jazzworld"] .pos .btn:hover {
+  background: var(--jw-glass-strong);
+}
+[data-admin-theme="jazzworld"] .pos .btn.primary {
+  background: var(--jw-active);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 18px -8px rgba(150, 14, 66, 0.65);
+}
+[data-admin-theme="jazzworld"] .pos .btn.primary:hover {
+  filter: brightness(1.08);
+}
+[data-admin-theme="jazzworld"] .pos .tag {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(118, 10, 78, 0.16);
+}
+[data-admin-theme="jazzworld"] .pos .tag.reg {
+  background: rgba(254, 243, 199, 0.9);
+}
+[data-admin-theme="jazzworld"] .pos .tag.alert {
+  background: rgba(254, 226, 226, 0.9);
+}
+[data-admin-theme="jazzworld"] .pos .tag.ok {
+  background: rgba(220, 252, 231, 0.9);
+}
+[data-admin-theme="jazzworld"] .pos .tag.push {
+  background: rgba(150, 14, 66, 0.1);
+  color: var(--jw-magenta);
+}
+
+/* charts: bars in the logo gradient */
+[data-admin-theme="jazzworld"] .pos .hbar-fill,
+[data-admin-theme="jazzworld"] .pos .bar i {
+  background: linear-gradient(90deg, var(--jw-red), var(--jw-magenta) 60%, var(--jw-plum));
+}
+[data-admin-theme="jazzworld"] .pos .hbar-fill.second {
+  background: linear-gradient(90deg, #f7b6ca, #e07599);
+}
+
+/* the transcript drawer */
+[data-admin-theme="jazzworld"] .pos-drawer {
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+}
+
+/* no see-through support: solid, readable surfaces */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-admin-theme="jazzworld"] .pos .card,
+  [data-admin-theme="jazzworld"] .pos > .hair,
+  [data-admin-theme="jazzworld"] .pos .xrow,
+  [data-admin-theme="jazzworld"] .glass {
+    background: rgba(255, 255, 255, 0.95);
+  }
+}
+
+/* solid dark buttons on the Access and disclosure pages take the logo gradient too */
+[data-admin-theme="jazzworld"] button.bg-zinc-900 {
+  background-image: var(--jw-active);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 18px -8px rgba(150, 14, 66, 0.6);
+}

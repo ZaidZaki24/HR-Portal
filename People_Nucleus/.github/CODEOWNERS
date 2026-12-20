@@ -1,0 +1,23 @@
+# Who reviews what. GitHub requests a review from the owners of every path a PR
+# touches; with "Require review from Code Owners" on main, their approval is needed.
+#
+# TODO: replace the commented lines with real GitHub users or org teams
+# (e.g. @AI-HR-JAZZWORLD/talent-team) and uncomment them. A handle that does not
+# exist makes GitHub ignore the line, so fill these in before enabling the rule.
+
+# Shared: workflows orchestration, repo-wide config
+# /.github/                                   @AI-HR-JAZZWORLD/platform
+# /.gitleaks.toml                             @AI-HR-JAZZWORLD/platform
+# /.gitleaksignore                            @AI-HR-JAZZWORLD/platform
+
+# Talent Acquisition (Talent System / Nucleus)
+# /Talent_Acquisition/                        @AI-HR-JAZZWORLD/talent-team
+# /.github/workflows/ta-*.yml                 @AI-HR-JAZZWORLD/talent-team
+
+# Offboarding Buddy (Jazzmin)
+# /Offboarding_Buddy/                         @AI-HR-JAZZWORLD/offboarding-team
+# /.github/workflows/ob-*.yml                 @AI-HR-JAZZWORLD/offboarding-team
+
+# Performance
+# /Performance/                               @AI-HR-JAZZWORLD/performance-team
+# /.github/workflows/perf-*.yml               @AI-HR-JAZZWORLD/performance-team

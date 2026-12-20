@@ -1,0 +1,94 @@
+name: Deploy to OpenShift
+
+# Runs on the self-hosted runner inside the Jazz network (deploy/openshift/
+# 09-actions-runner.yaml) — the cluster API is on a private address that
+# GitHub-hosted runners cannot reach.
+#
+# The images are built by OpenShift itself from a binary build context, so the
+# runner never needs registry push credentials. The Dockerfiles are the
+# air-gapped ones: dependencies must already be vendored into the context,
+# which is what the two vendor steps below produce.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-openshift
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, ocpv2]
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to the cluster
+        run: |
+          oc login --token="${{ secrets.OPENSHIFT_TOKEN }}" \
+                   --server="${{ secrets.OPENSHIFT_SERVER }}" \
+                   --certificate-authority=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          oc project "${{ secrets.OPENSHIFT_NAMESPACE }}"
+
+      # Keep the route headers (CSP) in sync with the repo.
+      - name: Apply route config
+        run: oc apply -f deploy/openshift/08-routes.yaml
+
+      # ── vendor the dependencies the offline Dockerfiles expect ───────────
+      - name: Vendor backend wheels
+        working-directory: backend
+        run: |
+          rm -rf wheels && mkdir -p wheels
+          python3.12 -m pip download -r requirements.txt -d wheels \
+            --only-binary=:all: \
+            --platform manylinux2014_x86_64 \
+            --python-version 3.12
+
+      - name: Vendor frontend node_modules
+        working-directory: frontend
+        run: |
+          rm -rf vendor node_modules
+          npm ci --no-audit --no-fund
+          mkdir -p vendor && mv node_modules vendor/node_modules
+
+      # ── build in-cluster, then roll ──────────────────────────────────────
+      # The worker shares the API image, so only two builds are needed.
+      - name: Build API image
+        run: oc start-build nucleus-api --from-dir=backend --follow --wait
+
+      - name: Build web image
+        run: oc start-build nucleus-web --from-dir=frontend --follow --wait
+
+      # api and web roll themselves on the new image tag; the worker points at
+      # the api image and needs telling.
+      - name: Restart worker
+        run: oc rollout restart deployment/nucleus-worker
+
+      - name: Wait for rollouts
+        run: |
+          for d in nucleus-api nucleus-web nucleus-worker; do
+            oc rollout status "deployment/$d" --timeout=6m
+          done
+
+      # Populate the demo pipeline + marketplace (idempotent; never fails the deploy).
+      # Pipe the script from the checkout into the pod's Python over stdin, so it
+      # does not matter whether the image includes scripts/ (the api BuildConfig
+      # only ships app/). The script finds the app root itself.
+      - name: Seed demo data
+        run: oc rsh deployment/nucleus-api python - < backend/scripts/seed_pipeline_demo.py || true
+
+      # Hit the Services, not the public routes: the routes terminate on the
+      # cluster's own self-signed wildcard cert, which curl rightly refuses —
+      # and this checks the pods rather than the ingress in front of them.
+      - name: Smoke test
+        run: |
+          curl -fsS --max-time 20 http://nucleus-api:8000/health >/dev/null
+          curl -fsS --max-time 20 -o /dev/null http://nucleus-web:3000/
+          echo "api and web are answering"
+
+      - name: Sign out
+        if: always()
+        run: oc logout || true

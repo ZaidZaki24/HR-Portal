@@ -1,0 +1,22 @@
+# Settings for the backend's three processes (API, worker, voice brain); keys
+# and passwords come from the secrets perf-db and perf-app (README).
+#
+# "test" (A-213): the made-up organisation only, and the person chooser open
+# to everyone. The backend refuses to start if a real-data file is set here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: perf-config
+data:
+  PERF_ENVIRONMENT: test
+  PERF_DEV_SIGN_IN: "true"
+  PERF_PEOPLE_SOURCE: stand_in
+  PERF_M365_SOURCE: stand_in
+  # Replaced by deploy.sh with the web app's https address.
+  PERF_CORS_ORIGINS: '["https://web-host-set-by-deploy"]'
+  # The Goal Agent asks Claude with Alex's key (made-up data only; 4 Nov
+  # 2026); deploy.sh falls back to written rules without the key. The
+  # Feedback Agent's tasks are always written rules (A-65).
+  PERF_AI_PROVIDER: anthropic
+  # Alex asks Claude (made-up data only; A-89, A-213).
+  PERF_VOICE_PROVIDER: anthropic

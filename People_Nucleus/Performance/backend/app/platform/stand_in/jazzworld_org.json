@@ -1,0 +1,68 @@
+{
+  "_about": "Made-up JazzWorld organisation for development and tests (plan 1B). Every person is fictional. Replaced by the real people source in plan 4A (X-04, X-05). role_mapping stands in for X-21 (which positions identify each role).",
+  "units": [
+    { "ref": "FN-CEO-OFFICE", "name": "Office of the Group CEO", "kind": "function" },
+    { "ref": "FN-HR", "name": "People & Organisation", "kind": "function" },
+    { "ref": "FN-FINANCE", "name": "Finance", "kind": "function" },
+    { "ref": "FN-COMPLIANCE", "name": "Compliance", "kind": "function" },
+    { "ref": "SBU-JAZZCASH", "name": "JazzCash", "kind": "sbu" },
+    { "ref": "SBU-CONSUMER", "name": "Jazz Mobile (Consumer)", "kind": "sbu" },
+    { "ref": "BOARD", "name": "Board committees", "kind": "function" }
+  ],
+  "entities": [
+    { "ref": "JAZZWORLD", "name": "JazzWorld" },
+    { "ref": "JAZZ-MOBILE", "name": "Jazz Mobile" },
+    { "ref": "JAZZCASH", "name": "JazzCash" }
+  ],
+  "people": [
+    { "ref": "P001", "display_name": "Ayesha Rahman", "position_ref": "POS-GROUP-CEO", "position_title": "Group CEO", "grade": "ELT", "manager_ref": null, "entity_ref": "JAZZWORLD", "unit_ref": "FN-CEO-OFFICE" },
+    { "ref": "P002", "display_name": "Bilal Siddiqui", "position_ref": "POS-CPO", "position_title": "Chief People Officer", "grade": "ELT", "manager_ref": "P001", "entity_ref": "JAZZWORLD", "unit_ref": "FN-HR" },
+    { "ref": "P003", "display_name": "Sana Qureshi", "position_ref": "POS-GROUP-CFO", "position_title": "Group CFO", "grade": "ELT", "manager_ref": "P001", "entity_ref": "JAZZWORLD", "unit_ref": "FN-FINANCE" },
+    { "ref": "P004", "display_name": "Omar Farooq", "position_ref": "POS-PRES-JAZZCASH", "position_title": "President, JazzCash", "grade": "ELT", "manager_ref": "P001", "entity_ref": "JAZZCASH", "unit_ref": "SBU-JAZZCASH" },
+    { "ref": "P005", "display_name": "Hina Malik", "position_ref": "POS-PRES-CONSUMER", "position_title": "President, Consumer", "grade": "ELT", "manager_ref": "P001", "entity_ref": "JAZZ-MOBILE", "unit_ref": "SBU-CONSUMER" },
+    { "ref": "P006", "display_name": "Kamran Akhtar", "position_ref": "POS-CHIEF-OF-STAFF", "position_title": "Chief of Staff", "grade": "L4", "manager_ref": "P001", "entity_ref": "JAZZWORLD", "unit_ref": "FN-CEO-OFFICE" },
+
+    { "ref": "P010", "display_name": "Usman Tariq", "position_ref": "POS-JC-HEAD-MERCHANT", "position_title": "Head of Merchant Acquisition", "grade": "L5", "manager_ref": "P004", "entity_ref": "JAZZCASH", "unit_ref": "SBU-JAZZCASH" },
+    { "ref": "P011", "display_name": "Fatima Zaidi", "position_ref": "POS-JC-MERCHANT-LEAD-NORTH", "position_title": "Merchant Lead, North", "grade": "L4", "manager_ref": "P010", "entity_ref": "JAZZCASH", "unit_ref": "SBU-JAZZCASH" },
+    { "ref": "P012", "display_name": "Ali Raza", "position_ref": "POS-JC-MERCHANT-OFFICER-1", "position_title": "Merchant Officer", "grade": "L2", "manager_ref": "P011", "entity_ref": "JAZZCASH", "unit_ref": "SBU-JAZZCASH" },
+    { "ref": "P013", "display_name": "زینب حسین", "position_ref": "POS-JC-MERCHANT-OFFICER-2", "position_title": "Merchant Officer", "grade": "L2", "manager_ref": "P011", "entity_ref": "JAZZCASH", "unit_ref": "SBU-JAZZCASH" },
+    { "ref": "P014", "display_name": "Hamza Iqbal", "position_ref": "POS-JC-MERCHANT-ANALYST", "position_title": "Merchant Analyst", "grade": "L3", "manager_ref": "P010", "entity_ref": "JAZZCASH", "unit_ref": "SBU-JAZZCASH" },
+    { "ref": "P015", "display_name": "Mariam Shah", "position_ref": "POS-JC-HEAD-LENDING", "position_title": "Head of Lending", "grade": "L5", "manager_ref": "P004", "entity_ref": "JAZZCASH", "unit_ref": "SBU-JAZZCASH" },
+    { "ref": "P016", "display_name": "Saad Ahmed", "position_ref": "POS-JC-CREDIT-ANALYST", "position_title": "Credit Analyst", "grade": "L3", "manager_ref": "P015", "entity_ref": "JAZZCASH", "unit_ref": "SBU-JAZZCASH" },
+
+    { "ref": "P020", "display_name": "Imran Chaudhry", "position_ref": "POS-CON-HEAD-SALES", "position_title": "Head of Sales", "grade": "L5", "manager_ref": "P005", "entity_ref": "JAZZ-MOBILE", "unit_ref": "SBU-CONSUMER" },
+    { "ref": "P021", "display_name": "Nadia Hussain", "position_ref": "POS-CON-REGIONAL-MGR-CENTRAL", "position_title": "Regional Sales Manager, Central", "grade": "L4", "manager_ref": "P020", "entity_ref": "JAZZ-MOBILE", "unit_ref": "SBU-CONSUMER" },
+    { "ref": "P022", "display_name": "Muhammad Abdul Rehman Khan Niazi-Durrani", "position_ref": "POS-CON-TERRITORY-MGR-1", "position_title": "Territory Sales Manager", "grade": "L2", "manager_ref": "P021", "entity_ref": "JAZZ-MOBILE", "unit_ref": "SBU-CONSUMER" },
+    { "ref": "P023", "display_name": "Ayesha Noor", "position_ref": "POS-CON-TERRITORY-MGR-2", "position_title": "Territory Sales Manager", "grade": "L1", "manager_ref": "P021", "entity_ref": "JAZZ-MOBILE", "unit_ref": "SBU-CONSUMER" },
+    { "ref": "P024", "display_name": "Zain Abbas", "position_ref": "POS-CON-SALES-ANALYST", "position_title": "Sales Analyst", "grade": "L3", "manager_ref": "P020", "entity_ref": "JAZZ-MOBILE", "unit_ref": "SBU-CONSUMER" },
+
+    { "ref": "P030", "display_name": "Rabia Anwar", "position_ref": "POS-HRBP-JAZZCASH", "position_title": "HR Business Partner, JazzCash", "grade": "L4", "manager_ref": "P002", "entity_ref": "JAZZWORLD", "unit_ref": "FN-HR" },
+    { "ref": "P031", "display_name": "Faisal Mehmood", "position_ref": "POS-HRBP-CONSUMER", "position_title": "HR Business Partner, Consumer", "grade": "L4", "manager_ref": "P002", "entity_ref": "JAZZWORLD", "unit_ref": "FN-HR" },
+    { "ref": "P032", "display_name": "Sadia Javed", "position_ref": "POS-HEAD-REWARDS", "position_title": "Head of Rewards", "grade": "L5", "manager_ref": "P002", "entity_ref": "JAZZWORLD", "unit_ref": "FN-HR" },
+    { "ref": "P033", "display_name": "Waqas Ali", "position_ref": "POS-REWARDS-ANALYST", "position_title": "Rewards Analyst", "grade": "L3", "manager_ref": "P032", "entity_ref": "JAZZWORLD", "unit_ref": "FN-HR" },
+
+    { "ref": "P040", "display_name": "Asad Kazmi", "position_ref": "POS-FIN-CONTROLLER", "position_title": "Financial Controller", "grade": "L5", "manager_ref": "P003", "entity_ref": "JAZZWORLD", "unit_ref": "FN-FINANCE" },
+    { "ref": "P041", "display_name": "Mehwish Saleem", "position_ref": "POS-FIN-ANALYST", "position_title": "FP&A Analyst", "grade": "L3", "manager_ref": "P040", "entity_ref": "JAZZWORLD", "unit_ref": "FN-FINANCE" },
+
+    { "ref": "P050", "display_name": "Tahir Butt", "position_ref": "POS-COMPLIANCE-OFFICER", "position_title": "Compliance Officer", "grade": "L4", "manager_ref": "P001", "entity_ref": "JAZZWORLD", "unit_ref": "FN-COMPLIANCE" },
+
+    { "ref": "P060", "display_name": "Shazia Karim", "position_ref": "POS-PC-MEMBER", "position_title": "People Committee member", "grade": "BOARD", "manager_ref": null, "entity_ref": "JAZZWORLD", "unit_ref": "BOARD" }
+  ],
+  "role_mapping": [
+    { "position_ref": "POS-GROUP-CEO", "role": "group_ceo", "covers_unit_ref": null },
+    { "position_ref": "POS-CPO", "role": "cpo", "covers_unit_ref": null },
+    { "position_ref": "POS-GROUP-CFO", "role": "finance", "covers_unit_ref": null },
+    { "position_ref": "POS-GROUP-CFO", "role": "group_cfo", "covers_unit_ref": null },
+    { "position_ref": "POS-GROUP-CFO", "role": "unit_cxo", "covers_unit_ref": "FN-FINANCE" },
+    { "position_ref": "POS-PRES-JAZZCASH", "role": "unit_cxo", "covers_unit_ref": "SBU-JAZZCASH" },
+    { "position_ref": "POS-PRES-CONSUMER", "role": "unit_cxo", "covers_unit_ref": "SBU-CONSUMER" },
+    { "position_ref": "POS-HRBP-JAZZCASH", "role": "hrbp", "covers_unit_ref": "SBU-JAZZCASH" },
+    { "position_ref": "POS-HRBP-CONSUMER", "role": "hrbp", "covers_unit_ref": "SBU-CONSUMER" },
+    { "position_ref": "POS-HEAD-REWARDS", "role": "rewards", "covers_unit_ref": null },
+    { "position_ref": "POS-REWARDS-ANALYST", "role": "rewards", "covers_unit_ref": null },
+    { "position_ref": "POS-FIN-CONTROLLER", "role": "finance", "covers_unit_ref": null },
+    { "position_ref": "POS-FIN-ANALYST", "role": "finance", "covers_unit_ref": null },
+    { "position_ref": "POS-COMPLIANCE-OFFICER", "role": "compliance", "covers_unit_ref": null },
+    { "position_ref": "POS-PC-MEMBER", "role": "people_committee", "covers_unit_ref": null }
+  ]
+}

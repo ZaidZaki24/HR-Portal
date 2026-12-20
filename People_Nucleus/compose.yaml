@@ -1,0 +1,133 @@
+# Local development for the whole platform. Not used by CI or OpenShift.
+#
+#   docker compose up -d                  the three databases only (start here)
+#   docker compose --profile ta up        + Talent Acquisition: API :8100, web :3100
+#   docker compose --profile ob up        + Offboarding Buddy:  API :4000, web :5173
+#   docker compose --profile voice up     + Performance's voice demo (Performance/compose.yaml)
+#
+# Every port is bound to 127.0.0.1 only. Passwords here are local throwaways.
+# Real keys (Anthropic, Anam, ...) stay in each module's own backend/.env, which
+# git ignores; the API containers read it when it exists, and the settings below
+# override only what has to point at these containers.
+#
+# Performance's databases and voice demo come from its own file, unchanged,
+# so the Performance team keeps owning it (its db: 127.0.0.1:5432).
+
+include:
+  - Performance/compose.yaml
+
+services:
+  # ── Talent Acquisition (Nucleus) ─────────────────────────────────────
+  ta-db:
+    image: postgres:15 # the version nucleus-db runs on OpenShift
+    environment:
+      POSTGRES_USER: nucleus
+      POSTGRES_PASSWORD: nucleus-local
+      POSTGRES_DB: nucleus
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [ta-pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nucleus -d nucleus"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  ta-api:
+    profiles: ["ta"]
+    image: python:3.12-slim
+    depends_on:
+      ta-db: { condition: service_healthy }
+    working_dir: /src
+    volumes: ["./Talent_Acquisition/backend:/src:ro"]
+    env_file:
+      - path: ./Talent_Acquisition/backend/.env
+        required: false
+    environment:
+      APP_ENV: development
+      DB_BACKEND: postgres
+      DATABASE_URL: postgresql://nucleus:nucleus-local@ta-db:5432/nucleus
+      PIP_ROOT_USER_ACTION: ignore
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    ports: ["127.0.0.1:8100:8000"]
+    command: >-
+      sh -c "pip install -q -r requirements.txt
+      && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  ta-web:
+    profiles: ["ta"]
+    image: node:22
+    depends_on: [ta-api]
+    working_dir: /src
+    volumes:
+      - ./Talent_Acquisition/frontend:/src
+      - /src/node_modules # the container's own, never the host's
+      - /src/.next
+    environment:
+      # The app calls /api on its own origin; Next forwards it here
+      # (next.config.mjs rewrites; on OpenShift: http://nucleus-api:8000).
+      API_PROXY_TARGET: http://ta-api:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports: ["127.0.0.1:3100:3000"]
+    command: sh -c "npm ci --no-audit --no-fund && exec npx next dev -H 0.0.0.0 -p 3000"
+
+  # ── Offboarding Buddy (Jazzmin) ──────────────────────────────────────
+  ob-db:
+    image: postgres:15 # the version jazzmin-db runs on OpenShift
+    environment:
+      POSTGRES_USER: jazzmin
+      POSTGRES_PASSWORD: jazzmin-local
+      POSTGRES_DB: jazzmin
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: [ob-pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jazzmin -d jazzmin"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  ob-api:
+    profiles: ["ob"]
+    image: node:22
+    depends_on:
+      ob-db: { condition: service_healthy }
+    working_dir: /src
+    volumes:
+      - ./Offboarding_Buddy/backend:/src
+      - /src/node_modules
+    env_file:
+      - path: ./Offboarding_Buddy/backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://jazzmin:jazzmin-local@ob-db:5432/jazzmin
+      DIRECT_URL: postgresql://jazzmin:jazzmin-local@ob-db:5432/jazzmin
+      PORT: "4000"
+      # Local stand-ins, as in CI: anonymous interviews (no Entra), a local
+      # signing secret, and no sentiment model download.
+      EMPLOYEE_SIGN_IN: "off"
+      SKIP_SENTIMENT_MODEL: "true"
+      ADMIN_TOKEN_SECRET: local-only-token-secret-0123456789abcdef
+      ADMIN_EMAILS: ${OB_ADMIN_EMAILS:-hr.admin@example.com}
+      INTERVIEW_LANGUAGES: en,ur
+    ports: ["127.0.0.1:4000:4000"]
+    command: >-
+      sh -c "npm ci --omit=optional --no-audit --no-fund
+      && npx prisma migrate deploy
+      && exec node src/index.js"
+
+  ob-web:
+    profiles: ["ob"]
+    image: node:22
+    depends_on: [ob-api]
+    working_dir: /src
+    volumes:
+      - ./Offboarding_Buddy/frontend:/src
+      - /src/node_modules
+    environment:
+      API_PROXY_TARGET: http://ob-api:4000
+    ports: ["127.0.0.1:5173:5173"]
+    command: sh -c "npm ci --no-audit --no-fund && exec npx vite --host 0.0.0.0 --port 5173"
+
+volumes:
+  ta-pgdata:
+  ob-pgdata:

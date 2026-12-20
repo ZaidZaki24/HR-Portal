@@ -1,0 +1,37 @@
+# ── secrets / env (NEVER commit) ──────────────────────────────────────────
+.env
+.env.local
+.env*.local
+*.pem
+*.key
+
+# ── app data: database, CVs, recordings ───────────────────────────────────
+backend/data/
+
+# ── packages fetched for an offline build (deploy/openshift/deploy.sh) ────
+backend/wheels/
+frontend/vendor/
+
+# ── python ────────────────────────────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ── node / next ───────────────────────────────────────────────────────────
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+
+# ── os / editor ───────────────────────────────────────────────────────────
+.DS_Store
+*.log
+.vscode/
+.idea/
+*.db-wal
+*.db-shm

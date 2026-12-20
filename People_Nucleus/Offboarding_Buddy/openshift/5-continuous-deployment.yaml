@@ -1,0 +1,101 @@
+# Continuous deployment: GitHub -> OpenShift.
+#
+# GitHub Actions (.github/workflows/ci.yml) tests every push to main, builds both
+# images and publishes them to GitHub's registry:
+#   ghcr.io/ai-hr-jazzworld/jazzmin-api:latest
+#   ghcr.io/ai-hr-jazzworld/jazzmin-web:latest
+# GitHub can't reach this cluster, so the cluster fetches instead: the small pod
+# below checks GitHub's registry every minute. When an image changed, the
+# ImageStream updates and the Deployment rolls out on its own (the API runs its
+# database migrations first). An unchanged image changes nothing.
+#
+# Needs first: an image pull secret named "ghcr-pull" for ghcr.io
+#   (console: Secrets -> Create -> Image pull secret; server ghcr.io, a GitHub
+#   username and a token with read:packages, SSO-authorised for AI-HR-JAZZWORLD).
+#
+# While this runs it is the source of truth: a laptop deploy
+# (deploy-from-laptop.sh) is replaced by the next GitHub image. To deploy from a
+# laptop instead, scale this to 0 first.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: jazzmin-deployer
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+---
+# Only what importing an image needs, and only in this project.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: jazzmin-image-sync
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+rules:
+  - apiGroups: [image.openshift.io]
+    resources: [imagestreams, imagestreamtags]
+    verbs: [get, list, update, patch, create]
+  - apiGroups: [image.openshift.io]
+    resources: [imagestreamimports]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jazzmin-image-sync
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: jazzmin-image-sync
+subjects:
+  - kind: ServiceAccount
+    name: jazzmin-deployer
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jazzmin-image-sync
+  labels:
+    app: jazzmin-image-sync
+    app.kubernetes.io/part-of: jazzmin
+    app.openshift.io/runtime: openshift
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jazzmin-image-sync
+  template:
+    metadata:
+      labels:
+        app: jazzmin-image-sync
+    spec:
+      serviceAccountName: jazzmin-deployer
+      containers:
+        - name: sync
+          image: image-registry.openshift-image-registry.svc:5000/openshift/cli:latest
+          env:
+            - name: REGISTRY
+              value: ghcr.io/ai-hr-jazzworld
+            - name: INTERVAL_SECONDS
+              value: "60"
+          command:
+            - /bin/bash
+            - -c
+            - |
+              ns=$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace)
+              echo "watching $REGISTRY/jazzmin-{api,web}:latest every ${INTERVAL_SECONDS}s"
+              while true; do
+                for app in jazzmin-api jazzmin-web; do
+                  before=$(oc get istag "$app:latest" -n "$ns" -o jsonpath='{.image.metadata.name}' 2>/dev/null)
+                  oc import-image "$app:latest" -n "$ns" --from="$REGISTRY/$app:latest" \
+                    --confirm --reference-policy=local >/dev/null 2>/tmp/err \
+                    || { echo "$(date -u +%FT%TZ) $app: import failed: $(tail -1 /tmp/err)"; continue; }
+                  after=$(oc get istag "$app:latest" -n "$ns" -o jsonpath='{.image.metadata.name}' 2>/dev/null)
+                  [ "$before" != "$after" ] && echo "$(date -u +%FT%TZ) $app: new image $after -> rolling out"
+                done
+                sleep "$INTERVAL_SECONDS"
+              done
+          resources:
+            requests: { cpu: 5m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 128Mi }

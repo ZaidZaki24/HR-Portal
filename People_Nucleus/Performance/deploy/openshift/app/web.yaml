@@ -1,0 +1,82 @@
+# The web app. Its Route is the address people open (inside Jazz). https is
+# required: the browser allows the microphone only on a secure page.
+apiVersion: v1
+kind: Service
+metadata:
+  name: perf-web
+  labels:
+    app.kubernetes.io/name: perf-web
+spec:
+  selector:
+    app.kubernetes.io/name: perf-web
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: perf-web
+  labels:
+    app.kubernetes.io/name: perf-web
+  annotations:
+    haproxy.router.openshift.io/timeout: 60s
+spec:
+  # host: set by deploy.sh from WEB_HOST
+  to:
+    kind: Service
+    name: perf-web
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perf-web
+  labels:
+    app.kubernetes.io/name: perf-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: perf-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: perf-web
+    spec:
+      containers:
+        - name: web
+          image: perf-web
+          env:
+            - name: API_BASE_URL
+              value: http://perf-api:8000
+          ports:
+            - name: http
+              containerPort: 3000
+          # /status answers 200 whether or not the backend is up (it shows
+          # its state), so it says only that the web app itself is ready.
+          readinessProbe:
+            httpGet:
+              path: /status
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

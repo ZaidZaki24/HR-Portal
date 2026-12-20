@@ -1,0 +1,43 @@
+# Non-secret, cluster-specific config. Secrets live in the (uncommitted) nucleus-secret.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: nucleus-config, namespace: people-org, labels: { app: nucleus } }
+data:
+  APP_ENV: "production"
+  DB_BACKEND: "postgres"
+  STORAGE_BACKEND: "postgres"
+  LLM_PROVIDER: "groq"
+  # Alex (voice commands + requisition chat) uses Claude when nucleus-secret has
+  # ANTHROPIC_API_KEY, else falls back to LLM_PROVIDER. "default" keeps it on Groq.
+  ALEX_LLM_PROVIDER: "auto"
+  OCR_BACKEND: "local"
+  ENABLE_API_DOCS: "false"
+  RATE_LIMIT_ENABLED: "true"
+  # Candidate SMS via the PeopleHub gateway. ON here; the three PEOPLEHUB_SMS_*
+  # credentials live in nucleus-secret. Each stage SMS is best-effort and logged
+  # on the candidate's communication timeline.
+  SMS_ENABLED: "true"
+  # Line-manager / HOD sign-in by work email. Safe because MANAGER_LOGIN_OTP
+  # defaults ON: a one-time code is emailed and must be entered, so the email
+  # alone is not enough. (OPEN on + OTP off is refused by preflight.)
+  MANAGER_EMAIL_LOGIN_OPEN: "true"
+  POSTGRES_HOST: "nucleus-db"
+  POSTGRES_PORT: "5432"
+  POSTGRES_SSLMODE: "disable"
+  # Internal-use phase: the product is used on the internal OpenShift route, so all
+  # candidate-facing links (apply, the self-schedule page, Moxiv / Culture Quotient
+  # invites, status emails, the LinkedIn feed's apply URL) are generated on
+  # nucleus-people-org.apps.ocpv2.jazz.com.pk — the host staff actually reach.
+  # CAREERS_PUBLIC_BASE is the one that WINS for apply/schedule/feed links, so it is
+  # pinned here too (it was previously set to people-nucleus directly in the cluster).
+  # The public WAF domain stays in CORS; when the whole app is live there, switch all
+  # three of CAREERS_PUBLIC_BASE / PUBLIC_APP_BASE_URL / PUBLIC_API_BASE_URL back to
+  # https://people-nucleus.jazz.com.pk.
+  CORS_ORIGINS: "https://people-nucleus.jazz.com.pk,https://nucleus-people-org.apps.ocpv2.jazz.com.pk"
+  CAREERS_PUBLIC_BASE: "https://nucleus-people-org.apps.ocpv2.jazz.com.pk"
+  PUBLIC_APP_BASE_URL: "https://nucleus-people-org.apps.ocpv2.jazz.com.pk"
+  PUBLIC_API_BASE_URL: "https://nucleus-people-org.apps.ocpv2.jazz.com.pk/api"
+  CQ_PORTAL_URL: "https://culture-quotient.jazzworld.com.pk"
+  # Pod to pod inside the namespace: no router, no TLS, no dependency on the
+  # malformed apps wildcard certificate.
+  MOXIV_API_BASE: "http://ai-interview-api:8000"

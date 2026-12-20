@@ -1,0 +1,28 @@
+# Nucleus decisions
+
+Decisions that cover more than one module, made by the repository owner. A module's own decisions stay in that module (Performance's are `A-`, `T-` and `X-` numbers in `Performance/docs/open_items.md`; the ones that touch Performance are repeated there as A-323 to A-326).
+
+How to use this file: each decision has a fixed ID. Never renumber. To change one, add a new row that says which it replaces, and mark the old row "Replaced by N-x". Open questions are at the end.
+
+| ID | Decision | Date |
+|---|---|---|
+| N-1 | **One product, one assistant.** The product is called **Nucleus**. There is one assistant, called **Alex**. Performance's "Athena" and Performance's shell name "Nexus" are retired. The name is changed in the code, the screens, the spoken greeting, the ElevenLabs agent and the docs, and stray "Jazzy" mentions are removed. "Jazzmin" stays as Offboarding Buddy's own persona, inside Offboarding only. | 18 Nov 2026 |
+| N-2 | **A hub in front.** The Nucleus hub is at `/`, with Alex as its single entry point. Talent Acquisition moves to `/ta` and Performance to `/performance`. Alex at the hub works out which module a request belongs to and sends it there. Offboarding Buddy is out of scope for now. | 18 Nov 2026 |
+| N-3 | **Modules stay isolated.** Each module keeps its own backend, its own API, its own access control and its own data. Nothing is shared at runtime. The hub never reads a module's data tables, never calls a module's data API and never acts for a module. Each module's Alex keeps exactly the powers, access checks and confirmations it has today. | 18 Nov 2026 |
+| N-4 | **Two paths.** **A question** (information only) is put to each relevant module's Alex separately. Each answers on its own, as the signed-in person, under its own access rules. The hub's Alex joins the answers into one reply in proper, grammatical English. Sensitive figures are shown word for word, never paraphrased, labelled by the module using its own data classes. **An action** (anything that changes data) is not done by the hub: it opens the right page in the right module, and that module's Alex does it with its own confirmation steps. | 18 Nov 2026 |
+| N-5 | **Declared flows between modules.** One module's answer may feed another's (for example: "recommend someone from my team whose goals are X for open post Y" uses Performance, then Talent Acquisition). Each flow is declared in advance and names its modules, its direction and the fields it moves. It moves only the fields the task needs, the data is used once and not kept, it is recorded in both modules, and the employee concerned is not notified. A flow may run in either direction if the task needs it. | 18 Nov 2026 |
+| N-6 | **Tap to talk only.** There is no wake word, in any module. Alex starts listening only when the person taps, and stops on Stop or after silence. Alex speaks English only (Talent Acquisition's Urdu interviews stay a Talent-Acquisition-only feature and are out of this decision). One voice for every module: Talent Acquisition's ElevenLabs voice, with the browser's own voice if ElevenLabs is down. | 18 Nov 2026 |
+| N-7 | **Addresses.** Both pages and APIs are reorganised per module. APIs are `/<module>/api/v1/<resource>` (rules in `docs/api-conventions.md`). Performance's API keeps `/api/v1` inside the app, so its routes and tests do not change. The cut-over is hard: old addresses stop working and callers are fixed afterwards. Talent Acquisition's error format moves to Performance's (`application/problem+json`) as a second step. | 18 Nov 2026 |
+| N-8 | **The hub's AI.** The hub's Alex calls Anthropic's API, as Performance does, with the same key as Performance. Talent Acquisition may keep its own provider (Bedrock). | 18 Nov 2026 |
+| N-9 | **The hub's stack.** The hub is a new module, `Hub/`, with the same stack as Talent Acquisition (Next.js 15 and FastAPI), so the hub page and Alex's orb move over as they are. | 18 Nov 2026 |
+| N-10 | **Who decides.** The repository owner decides for every module, Performance's "owner's decisions" included. Claude Code sessions started at the repository root make changes across the whole repository. The integration comes before Performance's remaining release work. Commits, pushes and pull requests wait for the owner's word. | 18 Nov 2026 |
+| N-11 | **Rules for Claude Code in this repository** (also at the top of the root `CLAUDE.md`): no Claude attribution anywhere; never touch cluster credentials; no direct pushes to `main`; never see sensitive or personal data; ask the owner before important decisions. | 18 Nov 2026 |
+| N-12 | **Talent Acquisition's rules stay as they are.** Its data rules are unchanged (no new restricted list). Its tenancy is its own team's concern. The integration assumes it is fine. | 18 Nov 2026 |
+| N-13 | **ElevenLabs.** The owner runs the ElevenLabs agent update for Alex himself, because it needs the API key. Claude Code prepares the exact command and never sees the key. | 18 Nov 2026 |
+| N-14 | **Folder layout.** Whether to make the three module folders follow one layout is asked again after the rest is reviewed (the integration does not wait for it). | 18 Nov 2026 |
+
+## Open
+
+- Where the candidate pages (links sent to external candidates) live once Talent Acquisition moves to `/ta`.
+- Whether the emailed one-time code for sign-in is retired once Microsoft sign-in covers everyone.
+- **The Technology request** (Entra app registrations for the hub, OpenShift routes by path for `/`, `/ta`, `/performance`). Until it is answered, sign-in at the hub uses a development person picker (see `docs/nucleus-architecture.md`).

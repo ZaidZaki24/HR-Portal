@@ -1,0 +1,420 @@
+generator client {
+  provider = "prisma-client-js"
+  // "native" for wherever it's generated; rhel-openssl-3.0.x for the Red Hat
+  // (UBI 9) image on OpenShift, so a client generated elsewhere still runs there.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Interview {
+  id                  String    @id @default(uuid())
+  status              String    @default("in_progress") // in_progress | completed
+  startedAt           DateTime  @default(now())
+  completedAt         DateTime?
+  isFlagged           Boolean   @default(false)
+  flagReason          String?
+  activeDurationSeconds Int?
+  employeeName        String?
+  employeeTenure      String?
+  // From their Microsoft sign-in (src/entraAuth.js): the work email, and the
+  // account's permanent object id, which allows one completed interview per person
+  employeeEmail       String?
+  employeeOid         String?
+  // Chosen once on the welcome screen: en | ur | tr (src/languages.js)
+  language            String    @default("en")
+  // Which JazzWorld entity the leaver belongs to (JAZZCASH, JAZZ_MOBILE, ...), set
+  // once the interview is matched to an HR record. HRBPs only see their entities'
+  // interviews (src/access.js); unmatched ones are visible to Group P&O only.
+  entityCode          String?
+  // The HR record this interview was matched to (by work email), from an HR upload
+  hrEmployeeNo        String?
+  // The AI coding of a finished interview (src/insights/coding.js): pending | running | done | failed
+  codingStatus        String?
+  codingError         String?
+
+  // Stage 1 coverage tracking: { primaryReason, job, manager, team, growth, env } — stored as JSON text (sqlite has no native Json type)
+  coverage            String?
+
+  // HR context pulled from Nucleus at /start to personalise the interview — JSON text
+  // { division, grade, region, tenure_years, line_manager:{name,email}, hrbp:[{name,email}] }
+  hrContext           String?
+
+  // Resolved primary reason (taxonomy: PRIMARY_REASONS)
+  primaryCategory     String?
+  primarySubs         String? // JSON array text
+  biggestFactor       String?
+  // working scratch area used mid-conversation before final consolidation
+  primaryReasonSignal String? // JSON text
+
+  // Decision timeline (form step 2)
+  timelineWindow      String?
+  tippingPoint        String?
+  exploredInternal    String?
+  exploredWhyNot      String?
+  couldChangeDetail   String?
+
+  // Employer recommendation
+  nps                 Int?
+  npsReasons          String? // JSON array text
+
+  // Engagement signals
+  engagementTrend     String?
+  referFriend         String?
+  boomerang           String?
+  candor              String?
+
+  // Destination (form step 10)
+  destMoveType        String?
+  destIndustry        String?
+  destCompRange       String?
+  destCompany         String?
+  destJobTitle        String?
+  destAttracted       String?
+  raisedWithHR        String?
+  raisedResponse      String?
+
+  // Closing reflections (form step 11)
+  valued              String?
+  likedLeast          String?
+  recommendManager    String?
+  doBetter            String?
+  additional          String?
+  wouldReturn         String?
+  closingEmoji        String?
+  couldChangeMind     String? // "anything JazzWorld could've done differently?" — free text
+
+  messages            Message[]
+  deepdiveRatings     DeepdiveRating[]
+  rankedReasons       RankedReason[]
+  farewellNote        FarewellNote?
+  incidents           Incident[]
+  consentNotes        ConsentNote[]
+  codings             ExitCoding[]
+
+  @@index([employeeOid])
+  @@index([status, completedAt])
+  @@index([entityCode])
+  @@index([hrEmployeeNo])
+}
+
+// ---- HR data -----------------------------------------------------------------
+// Context HR already has and the interview never asks: grade, ratings, promotions,
+// manager, pay moves, separations. Filled from an Excel upload today (src/hr/excel.js);
+// Nucleus will fill the same tables later through src/hr/source.js.
+
+model HrEmployee {
+  employeeNo        String    @id
+  workEmail         String?   @unique
+  name              String
+  entityCode        String
+  department        String?
+  team              String?
+  teamSize          Int?
+  jobTitle          String?
+  grade             String?
+  skillFamily       String?
+  criticalRole      Boolean   @default(false)
+  hireDate          DateTime?
+  managerNo         String?
+  managerName       String?
+  managerEmail      String?
+  managerSince      DateTime?
+  lastPromotionDate DateTime?
+  // [{cycle: "FY25", rating: "Exceeds"}], latest first
+  ratings           Json?
+  lastPayChangeDate DateTime?
+  lastPayChangePct  Float?
+  lastPayChangeType String?
+  batchId           String?
+  updatedAt         DateTime  @updatedAt
+
+  @@index([entityCode])
+  @@index([managerNo])
+  @@index([team])
+}
+
+// promotion | manager_change | internal_application_declined | pay_change | stay_conversation | counter_offer
+model HrEvent {
+  id         String   @id @default(uuid())
+  employeeNo String
+  type       String
+  date       DateTime
+  detail     String?
+  batchId    String?
+
+  @@index([employeeNo, date])
+  @@index([batchId])
+}
+
+model HrSeparation {
+  employeeNo         String    @id
+  resignationDate    DateTime
+  lastDay            DateTime?
+  voluntary          Boolean   @default(true)
+  regrettable        Boolean?
+  regrettableReason  String?
+  counterOfferDate   DateTime?
+  counterOfferPct    Float?
+  counterOfferResult String?   // accepted | declined
+  batchId            String?
+
+  @@index([resignationDate])
+}
+
+// Company-wide dates the analysis times exits against: ASR outcome letters, bonus payout
+model CompCycle {
+  id         String   @id @default(uuid())
+  kind       String   // asr_outcome | bonus_payout | promotion_cycle
+  name       String
+  date       DateTime
+  entityCode String?  // null = all of JazzWorld
+  batchId    String?
+
+  @@index([kind, date])
+}
+
+// One Excel upload: checked first (preview), then committed or thrown away, and a
+// committed one can be rolled back (before-values are kept for that).
+model HrImportBatch {
+  id           String    @id @default(uuid())
+  fileName     String
+  uploadedBy   String
+  status       String    @default("preview") // preview | committed | rolled_back | discarded
+  summary      Json
+  problems     Json
+  rows         Json      // the parsed, valid rows, applied on commit
+  before       Json?     // what the commit replaced, for rollback
+  createdAt    DateTime  @default(now())
+  committedAt  DateTime?
+  rolledBackAt DateTime?
+}
+
+// ---- Insight layer -----------------------------------------------------------
+// The AI's reading of one finished interview (src/insights/coding.js). Versions are
+// kept: a re-run adds a row, and an HR correction is a "human" row the AI never
+// overwrites. The newest row is the current one.
+model ExitCoding {
+  id            String    @id @default(uuid())
+  interviewId   String
+  version       Int
+  source        String    // ai | human
+  model         String?
+  promptVersion String
+  data          Json      // coding (drivers, evidence, events...) + diagnosis
+  createdBy     String?
+  createdAt     DateTime  @default(now())
+  interview     Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@unique([interviewId, version])
+}
+
+// One alert from the rules in src/insights/alerts.js, de-duplicated by key, so a
+// rule that keeps firing updates the same alert instead of raising new ones.
+model Alert {
+  id         String    @id @default(uuid())
+  rule       String
+  key        String    @unique
+  entityCode String?
+  title      String
+  severity   String    @default("watch") // watch | act
+  detail     Json
+  status     String    @default("open") // open | acknowledged | actioned | dismissed | cleared
+  emailedAt  DateTime?
+  firstSeen  DateTime  @default(now())
+  lastSeen   DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([status, entityCode])
+}
+
+model Message {
+  id             String    @id @default(uuid())
+  interviewId    String
+  role           String    // 'ai' | 'employee'
+  text           String
+  // English translation for HR when the interview ran in another language
+  textEn         String?
+  categoryTag    String?
+  subcategoryTag String?
+  sentimentTag   String?   // 'positive' | 'neutral' | 'difficult'
+  createdAt      DateTime  @default(now())
+  // Stable, ever-increasing number: insight evidence and transcript links point at it
+  seq            Int       @unique @default(autoincrement())
+  // record = part of the HR record; er_only = part of a disclosure (harassment,
+  // ethics, safety...), seen only by Employee Relations and never in the record
+  visibility     String    @default("record")
+  interview      Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@index([interviewId, createdAt])
+}
+
+model DeepdiveRating {
+  id            String    @id @default(uuid())
+  interviewId   String
+  categoryKey   String    // job | manager | team | growth | env
+  rating        Int       // 1-10
+  direction     String?
+  drivingFactor String?   // the single strongest factor (kept for the existing dashboard)
+  factors       String?   // JSON array text — the form allows several factors per category
+  note          String?   // what they actually said about it, in their words
+  interview     Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@unique([interviewId, categoryKey])
+}
+
+model RankedReason {
+  id          String    @id @default(uuid())
+  interviewId String
+  reasonText  String
+  rank        Int
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+}
+
+model FarewellNote {
+  id          String    @id @default(uuid())
+  interviewId String    @unique
+  text        String
+  // English for HR when the note was written in another language
+  textEn      String?
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+}
+
+model AdminUser {
+  id             String @id @default(uuid())
+  email          String @unique
+  hashedPassword String
+  role           String @default("admin")
+}
+
+// One-time codes for the admin console (src/routes/admin.js), emailed to an
+// address on ADMIN_EMAILS. Only a keyed hash is stored; a code works once, for
+// ten minutes, and stops after five wrong tries.
+model AdminCode {
+  id        String    @id @default(uuid())
+  email     String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email, createdAt])
+}
+
+// A console session ended on purpose (Sign out). Jazzmin's bearer tokens are
+// stateless, so without this a captured token would stay valid until it expired
+// on its own. We keep the token's jti here until the moment it would have
+// expired and refuse it in between (src/revocation.js); expired rows are useless
+// and purged opportunistically.
+model RevokedToken {
+  jti       String   @id
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+// A live admin console session (src/sessions.js), opened at sign-in and keyed by the
+// token's jti. Lets the server expire a session on inactivity (60 min) as well as at
+// the token's 8h absolute expiry — not only in the browser. lastSeenAt slides forward
+// as the session is used; rows are purged after their absolute expiry.
+model AdminSession {
+  jti        String   @id
+  email      String?
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([lastSeenAt])
+  @@index([expiresAt])
+}
+
+// People who can open the console, added from its Access tab (src/routes/admin.js).
+//   group_po: sees every interview (the addresses in ADMIN_EMAILS are built-in group_po)
+//   hrbp:     sees only interviews of the entities in entityCodes
+//   er:       Employee Relations; sees disclosures (Incident) only
+// (AdminUser above is from the password era and is no longer used.)
+model ConsoleUser {
+  email       String   @id
+  role        String   // group_po | hrbp | er
+  entityCodes String[] @default([])
+  addedBy     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// A disclosure made during an interview (harassment, ethics, safety...). It goes to
+// Employee Relations the same day and never appears in the HR record.
+model Incident {
+  id          String    @id @default(uuid())
+  interviewId String
+  type        String    // harassment | sexual_misconduct | violence_or_threats | bullying | discrimination | retaliation | safety_or_ethics | other | unclassified
+  summary     String
+  messageIds  String[]  @default([])
+  status      String    @default("open") // open | acknowledged | closed
+  emailedTo   String[]  @default([])
+  emailedAt   DateTime?
+  erNotes     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@index([interviewId])
+  @@index([status, createdAt])
+}
+
+// The consent gate: the two closing questions ("anything for your manager?",
+// "anything for leadership?"). Only a note the employee chose to share is ever
+// shown outside HR, and only its exact text.
+model ConsentNote {
+  id           String    @id @default(uuid())
+  interviewId  String
+  audience     String    // manager | leadership
+  messageId    String?   // the employee's answer
+  textOriginal String    // what they said
+  text         String?   // the line to share, tidied, in their language
+  textEn       String?   // English for HR
+  status       String    @default("pending") // pending | shared | declined | nothing | routed_er
+  decidedAt    DateTime?
+  deliveredAt  DateTime?
+  deliveredBy  String?
+  createdAt    DateTime  @default(now())
+  interview    Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@unique([interviewId, audience])
+}
+
+// Who did what in the console: record views, restricted reveals, access changes,
+// incident handling. Never holds interview text.
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorEmail String
+  action     String
+  targetType String?
+  targetId   String?
+  meta       Json?
+  at         DateTime @default(now())
+
+  @@index([targetType, targetId])
+  @@index([actorEmail, at])
+}
+
+// Every email Jazzmin sends besides sign-in codes goes through here, so a mail
+// outage delays it instead of losing it (src/outbox.js retries).
+model Outbox {
+  id        String    @id @default(uuid())
+  kind      String    // incident | ...
+  to        String[]
+  payload   Json
+  attempts  Int       @default(0)
+  sentAt    DateTime?
+  lastError String?
+  createdAt DateTime  @default(now())
+
+  @@index([sentAt, createdAt])
+}

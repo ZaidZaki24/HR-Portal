@@ -1,0 +1,111 @@
+name: Deploy Offboarding Buddy
+
+# Puts an Offboarding_Buddy (Jazzmin) release live in OpenShift project
+# people-org, or rolls it back. Called by ci.yml after a push to main that
+# changed Offboarding_Buddy/ and passed ob-ci.yml (which published
+# ghcr.io/<owner>/jazzmin-{api,web}:sha-<commit>); or run by hand from the
+# Actions tab with a commit to deploy, or "rollback".
+#
+# Runs on the self-hosted runner inside the Jazz network (label nucleus-ta,
+# shared with Talent Acquisition) but signs in with Jazzmin's own service
+# account (Offboarding_Buddy/openshift/6-deployer.yaml), which can only touch
+# Jazzmin's image streams and deployments. The deploy itself is
+# Offboarding_Buddy/openshift/deploy-from-ghcr.sh: API first (it migrates the
+# database), then the site, recording the images it replaces for a rollback.
+#
+# While this workflow deploys Jazzmin, a laptop deploy (deploy-from-laptop.sh)
+# is replaced by the next push to main.
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: Full commit SHA to deploy
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Commit SHA to deploy (empty = the latest commit on main), or "rollback"
+        type: string
+        required: false
+
+concurrency:
+  group: deploy-ob
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to OpenShift
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, nucleus-ta]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    # Secret JAZZMIN_OPENSHIFT_TOKEN lives here.
+    environment:
+      name: ob-prod
+      url: https://jazzmin-people-org.apps.ocpv2.jazz.com.pk
+    env:
+      TARGET: ${{ inputs.target || github.sha }}
+      PROJECT: people-org
+      PULL_SECRET: jazzmin-ghcr-pull
+      REFERENCE_POLICY: local
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sign in to the cluster as jazzmin-deployer
+        env:
+          TOKEN: ${{ secrets.JAZZMIN_OPENSHIFT_TOKEN }}
+        run: |
+          set -euo pipefail
+          # This job's own sign-in file, removed with the job's temp folder, so
+          # other modules' jobs on this runner never see this login.
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          oc login --token="$TOKEN" --server=https://kubernetes.default.svc:443 \
+            --certificate-authority=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          # Not `oc project`: the deployer's narrow role cannot read the project.
+          oc config set-context --current --namespace="$PROJECT"
+
+      # Also for a rollback: the previous image may be a GHCR one to re-import.
+      - name: Pull secret for this run (the job's own GitHub token)
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          auth="$(printf '%s:%s' "$REGISTRY_USER" "$REGISTRY_TOKEN" | base64 | tr -d '\n')"
+          # On standard input, not on a command line.
+          oc apply -f - >/dev/null <<EOSECRET
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: $PULL_SECRET
+            labels:
+              app.kubernetes.io/part-of: jazzmin
+          type: kubernetes.io/dockerconfigjson
+          stringData:
+            .dockerconfigjson: '{"auths":{"ghcr.io":{"auth":"$auth"}}}'
+          EOSECRET
+          echo "created $PULL_SECRET"
+
+      - name: Deploy
+        run: |
+          set -euo pipefail
+          if [ "$TARGET" = rollback ]; then
+            bash Offboarding_Buddy/openshift/deploy-from-ghcr.sh rollback
+          else
+            bash Offboarding_Buddy/openshift/deploy-from-ghcr.sh "sha-${TARGET:0:7}"
+          fi
+
+      - name: Remove the pull secret
+        if: always()
+        run: oc delete secret "$PULL_SECRET" --ignore-not-found || true
+
+      - name: Sign out
+        if: always()
+        run: oc logout || true

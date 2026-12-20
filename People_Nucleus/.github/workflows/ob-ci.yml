@@ -1,0 +1,200 @@
+name: Offboarding Buddy checks
+
+# Offboarding_Buddy (Jazzmin) CI, moved from the Jazzmin repo's ci.yml. Called
+# by ci.yml when Offboarding_Buddy/ changes. Publishes images to ghcr.io after
+# the smoke test passes on a push (main, feat/**) or a manual run; ob-deploy.yml
+# then puts main's images live.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test-build:
+    name: Test Build & Integrity
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: |
+            Offboarding_Buddy/backend/package-lock.json
+            Offboarding_Buddy/frontend/package-lock.json
+
+      - name: Test Backend Install & Prisma Generate
+        working-directory: Offboarding_Buddy/backend
+        run: |
+          npm ci --omit=optional
+          npx prisma generate
+
+      # Report only for now (backend/eslint.config.js): a handful of findings to
+      # clear first, then drop the `|| echo` to make it blocking.
+      - name: Lint backend (report only)
+        working-directory: Offboarding_Buddy/backend
+        run: npm run lint || echo "::warning title=ESLint::Offboarding_Buddy/backend has lint errors (report only for now); see this step's log"
+
+      # node:test against a throwaway Postgres: access scoping, the disclosure
+      # canary, the consent gate, disclosure routing (backend/test)
+      - name: Backend tests
+        working-directory: Offboarding_Buddy/backend
+        env:
+          DATABASE_URL: postgresql://jazzmin:ci-test@localhost:5432/jazzmin_test
+        run: |
+          docker run -d --name testdb -p 5432:5432 -e POSTGRES_USER=jazzmin -e POSTGRES_PASSWORD=ci-test -e POSTGRES_DB=jazzmin_test postgres:15
+          for i in $(seq 1 30); do docker exec testdb pg_isready -U jazzmin && break; sleep 2; done
+          DIRECT_URL=$DATABASE_URL npx prisma migrate deploy
+          npm test
+
+      - name: Test Frontend Build
+        working-directory: Offboarding_Buddy/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Lint frontend (report only)
+        working-directory: Offboarding_Buddy/frontend
+        run: npm run lint || echo "::warning title=ESLint::Offboarding_Buddy/frontend has lint errors (report only for now); see this step's log"
+
+  # Builds the same images OpenShift runs (backend/Dockerfile, frontend/Dockerfile)
+  # and runs the three pods together the way the cluster does, so a broken recipe
+  # or nginx config shows up here instead of in a deploy.
+  container-images:
+    name: OpenShift Images Smoke Test & Publish
+    runs-on: ubuntu-latest
+
+    # publishing to ghcr.io (only on pushes / manual runs, after the smoke test passes)
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      DB_URL: postgresql://jazzmin:ci-db-pass@jazzmin-db:5432/jazzmin
+      # OpenShift runs containers as a random non-root user in group 0
+      RUN_AS: "1000680000:0"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Build backend image
+        run: docker build -t jazzmin-api Offboarding_Buddy/backend
+
+      - name: Build frontend image
+        run: docker build -t jazzmin-web Offboarding_Buddy/frontend
+
+      - name: Start database, mail, API and web
+        run: |
+          docker network create jz
+          docker run -d --name jazzmin-db --network jz \
+            -e POSTGRES_USER=jazzmin -e POSTGRES_PASSWORD=ci-db-pass -e POSTGRES_DB=jazzmin postgres:15
+          # a test mail server: receives the admin sign-in code emails (web API on 8025)
+          docker run -d --name mail --network jz -p 8025:8025 axllent/mailpit:v1.21.0
+          for i in $(seq 1 30); do docker exec jazzmin-db pg_isready -U jazzmin && break; sleep 2; done
+          # the init step the OpenShift Deployment runs before the API
+          docker run --rm --network jz --user "$RUN_AS" -e DATABASE_URL="$DB_URL" -e DIRECT_URL="$DB_URL" \
+            jazzmin-api node node_modules/prisma/build/index.js migrate deploy
+          COMMON="-e DATABASE_URL=$DB_URL -e DIRECT_URL=$DB_URL -e ADMIN_TOKEN_SECRET=ci-token-secret-0123456789abcdef0123456789 \
+            -e ADMIN_EMAILS=hr.admin@jazz.com.pk -e SMTP_HOST=mail -e SMTP_PORT=1025 -e MAIL_FROM=jazzmin@ci.local \
+            -e INTERVIEW_LANGUAGES=en,ur"
+          # as on the cluster: employees sign in with Microsoft
+          docker run -d --name jazzmin-api --network jz --user "$RUN_AS" $COMMON \
+            -e ENTRA_TENANT_ID=5764b349-a60c-4df1-8cf5-62d06dd5b2c3 -e ENTRA_CLIENT_ID=326356d3-09a4-41f5-bafe-fa5839337930 \
+            jazzmin-api
+          # sign-in off, so CI can run interviews without a Microsoft account
+          docker run -d --name jazzmin-api-open --network jz --user "$RUN_AS" -p 8081:8080 $COMMON \
+            -e EMPLOYEE_SIGN_IN=off jazzmin-api
+          docker run -d --name jazzmin-web --network jz --user "$RUN_AS" -p 8080:8080 jazzmin-web
+
+      - name: Smoke test through nginx
+        run: |
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/api/health && break; sleep 2; done
+          for i in $(seq 1 30); do curl -sf http://localhost:8081/api/health && break; sleep 2; done
+          echo; echo "health:";  curl -sf http://localhost:8080/api/health | grep -q '"ok":true'
+          echo "admin page (SPA fallback):"; curl -sf http://localhost:8080/admin | grep -q 'id="root"'
+
+          echo "employees: Sign in with Microsoft is offered, and required to start:"
+          curl -sf http://localhost:8080/api/interview/auth-config | jq -e '.microsoft.clientId and (.microsoft.scope | endswith("/access_as_user"))'
+          test "$(code -X POST http://localhost:8080/api/interview/start -H 'Content-Type: application/json' -d '{"employeeName":"CI"}')" = "401"
+          echo "a self-made Microsoft-style token is refused:"
+          FORGED="$(printf '{"alg":"RS256","kid":"x"}' | base64 -w0 | tr '+/' '-_' | tr -d '=').$(printf '{"tid":"5764b349-a60c-4df1-8cf5-62d06dd5b2c3","oid":"x","scp":"access_as_user"}' | base64 -w0 | tr '+/' '-_' | tr -d '=').c2ln"
+          test "$(code -X POST http://localhost:8080/api/interview/start -H 'Content-Type: application/json' -H "Authorization: Bearer $FORGED" -d '{}')" = "401"
+          echo "speech-to-text and the avatar need a sign-in:"
+          test "$(code -X POST http://localhost:8080/api/interview/transcribe -H 'Content-Type: audio/webm' --data-binary 'x')" = "401"
+          test "$(code -X POST http://localhost:8080/api/avatar/session-token -H 'Content-Type: application/json' -d '{}')" = "401"
+
+          echo "start interview (writes to Postgres), sign-in off:"
+          S=$(curl -sf -X POST http://localhost:8081/api/interview/start -H 'Content-Type: application/json' -d '{"employeeName":"CI"}')
+          echo "$S" | jq -e '.sessionId and .questionId and .interviewToken'
+          SID=$(echo "$S" | jq -r .sessionId); ITOKEN=$(echo "$S" | jq -r .interviewToken)
+          echo "an interview needs its own token:"
+          test "$(code http://localhost:8081/api/interview/$SID/consent)" = "401"
+          test "$(code http://localhost:8081/api/interview/$SID/consent -H "Authorization: Bearer $ITOKEN")" = "200"
+          echo "languages: Urdu switched on starts in Urdu, Turkish switched off falls back to English:"
+          curl -sf http://localhost:8081/api/interview/languages | jq -e '[.languages[].code] == ["en","ur"]'
+          curl -sf -X POST http://localhost:8081/api/interview/start -H 'Content-Type: application/json' \
+            -d '{"employeeName":"CI","language":"ur"}' | jq -e '.language == "ur" and (.firstQuestion | test("[؀-ۿ]"))'
+          curl -sf -X POST http://localhost:8081/api/interview/start -H 'Content-Type: application/json' \
+            -d '{"employeeName":"CI","language":"tr"}' | jq -e '.language == "en"'
+
+          echo "admin: emailed one-time code, no password:"
+          curl -sf http://localhost:8080/api/admin/auth-config | jq -e '.emailCode and .emailReady'
+          test "$(code -X POST http://localhost:8080/api/admin/login -H 'Content-Type: application/json' -d '{"password":"x"}')" = "404"
+          echo "a non-admin address gets the same answer, but no email:"
+          curl -sf -X POST http://localhost:8080/api/admin/code -H 'Content-Type: application/json' -d '{"email":"someone@jazz.com.pk"}' | jq -e '.sent'
+          sleep 2; curl -sf http://localhost:8025/api/v1/messages | jq -e '.total == 0'
+          curl -sf -X POST http://localhost:8080/api/admin/code -H 'Content-Type: application/json' -d '{"email":"HR.Admin@jazz.com.pk"}' | jq -e '.sent'
+          for i in $(seq 1 10); do curl -sf http://localhost:8025/api/v1/messages | jq -e '.total == 1' && break; sleep 1; done
+          OTP=$(curl -sf http://localhost:8025/api/v1/message/latest | jq -r .Text | grep -o '[0-9]\{6\}' | head -1)
+          test "$(code -X POST http://localhost:8080/api/admin/verify -H 'Content-Type: application/json' -d '{"email":"hr.admin@jazz.com.pk","code":"000000"}')" != "200"
+          TOKEN=$(curl -sf -X POST http://localhost:8080/api/admin/verify -H 'Content-Type: application/json' \
+            -d "{\"email\":\"hr.admin@jazz.com.pk\",\"code\":\"$OTP\"}" | jq -er .token)
+          curl -sf http://localhost:8080/api/admin/interviews -H "Authorization: Bearer $TOKEN" | jq -e '.interviews'
+          echo "an admin can add another admin with an official address, not any address:"
+          test "$(code -X POST http://localhost:8080/api/admin/access -H 'Content-Type: application/json' -H "Authorization: Bearer $TOKEN" -d '{"email":"someone@gmail.com","role":"hrbp","entityCodes":["JAZZCASH"]}')" = "400"
+          curl -sf -X POST http://localhost:8080/api/admin/access -H 'Content-Type: application/json' -H "Authorization: Bearer $TOKEN" \
+            -d '{"email":"new.hrbp@jazz.com.pk","role":"hrbp","entityCodes":["JAZZCASH"]}' | jq -e '.user.role == "hrbp" and .user.addedBy == "hr.admin@jazz.com.pk"'
+          curl -sf http://localhost:8080/api/admin/access -H "Authorization: Bearer $TOKEN" | jq -e '[.users[].email] == ["hr.admin@jazz.com.pk","new.hrbp@jazz.com.pk"]'
+          test "$(code -X DELETE http://localhost:8080/api/admin/access/hr.admin%40jazz.com.pk -H "Authorization: Bearer $TOKEN")" = "400"
+          echo "an HRBP sees only their entity (no interview is matched to one yet, so none):"
+          HRBP_CODE_SENT=$(curl -sf -X POST http://localhost:8080/api/admin/code -H 'Content-Type: application/json' -d '{"email":"new.hrbp@jazz.com.pk"}' | jq -r .sent)
+          test "$HRBP_CODE_SENT" = "true"
+          echo "the code works only once:"
+          test "$(code -X POST http://localhost:8080/api/admin/verify -H 'Content-Type: application/json' -d "{\"email\":\"hr.admin@jazz.com.pk\",\"code\":\"$OTP\"}")" = "401"
+          echo "old fixed token, interview tokens and Microsoft tokens can't open the console:"
+          test "$(code http://localhost:8080/api/admin/interviews -H 'Authorization: Bearer jazzworld-admin-token')" = "401"
+          test "$(code http://localhost:8080/api/admin/interviews -H "Authorization: Bearer $ITOKEN")" = "401"
+          test "$(code http://localhost:8080/api/admin/interviews -H "Authorization: Bearer $FORGED")" = "401"
+
+      # Published only after the smoke test passes. Every push (main, feat/**) and
+      # the Run workflow button publish ghcr.io/<owner>/jazzmin-{api,web}:sha-<commit>;
+      # main also moves :latest. ob-deploy.yml puts main's sha-<commit> live; a
+      # feat/** image goes live only when someone points the cluster at it
+      # (Offboarding_Buddy/openshift/README.md, "Deploying an image from GitHub").
+      - name: Publish images to ghcr.io
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          tags="sha-${GITHUB_SHA::7}"
+          [ "$GITHUB_REF" = "refs/heads/main" ] && tags="latest $tags"
+          for app in api web; do
+            for tag in $tags; do
+              docker tag "jazzmin-$app" "ghcr.io/$owner/jazzmin-$app:$tag"
+              docker push "ghcr.io/$owner/jazzmin-$app:$tag"
+            done
+          done
+
+      - name: Container logs
+        if: always()
+        run: |
+          for c in jazzmin-db jazzmin-api jazzmin-api-open jazzmin-web; do echo "===== $c"; docker logs --tail 80 $c || true; done

@@ -1,0 +1,38 @@
+# One command runs the whole product:
+#
+#   cp backend/.env.example backend/.env    # then set ANTHROPIC_API_KEY
+#   docker compose up --build
+#
+# Candidate page: http://localhost:3000    Admin API: http://localhost:8000/api/admin (API key)
+#
+# On a server: set PUBLIC_API_URL (the API's public https address, used by the
+# browser) when building, and CORS_ORIGINS in backend/.env to the site's https
+# address. Browsers only allow camera and microphone on https (or localhost).
+# WEB_PORT / API_PORT change the host ports if 3000 / 8000 are taken.
+services:
+  api:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - interview-data:/data
+    ports:
+      - "${API_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE: ${PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  interview-data:

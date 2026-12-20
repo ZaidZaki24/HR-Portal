@@ -1,0 +1,111 @@
+# Automated dependency monitoring for every module (OWASP A03:2025).
+# Two PRs per folder per month at most: one with the minor and patch bumps,
+# one with the major versions. Majors are kept apart because they usually
+# need code changes (Prisma 7, Tailwind 4, TypeScript 7 each broke a whole
+# group in Nov 2026) and must not hold back the routine updates; they are
+# grouped because one PR per package meant ~30 PRs at once. The module team
+# takes from the majors PR what it wants (or asks Dependabot to split it).
+# Security fixes are separate PRs as soon as an advisory is published.
+version: 2
+updates:
+  # ── Talent_Acquisition ────────────────────────────────────────────────
+  - package-ecosystem: npm
+    directory: /Talent_Acquisition/frontend
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 10
+    groups:
+      ta-frontend:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      ta-frontend-majors:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [major]
+  - package-ecosystem: pip
+    directory: /Talent_Acquisition/backend
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 10
+    groups:
+      ta-backend:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      ta-backend-majors:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [major]
+
+  # ── Offboarding_Buddy ─────────────────────────────────────────────────
+  - package-ecosystem: npm
+    directory: /Offboarding_Buddy/backend
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 10
+    groups:
+      ob-backend:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      ob-backend-majors:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [major]
+  - package-ecosystem: npm
+    directory: /Offboarding_Buddy/frontend
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 10
+    groups:
+      ob-frontend:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      ob-frontend-majors:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [major]
+  # Base images are pinned by digest (tag:1@sha256:...); this moves the digest
+  # when Red Hat ships a patched build, so pinning never means going stale.
+  - package-ecosystem: docker
+    directories: [/Offboarding_Buddy/backend, /Offboarding_Buddy/frontend]
+    schedule: { interval: monthly }
+    groups:
+      ob-images:
+        patterns: ["*"]
+
+  # ── Performance ───────────────────────────────────────────────────────
+  - package-ecosystem: npm
+    directory: /Performance/web
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 10
+    groups:
+      perf-web:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      perf-web-majors:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [major]
+  - package-ecosystem: pip
+    directory: /Performance/backend
+    schedule: { interval: monthly }
+    # Keep Performance's exact pins (==2.15.* becomes ==2.16.*), not open ranges.
+    versioning-strategy: increase
+    open-pull-requests-limit: 10
+    groups:
+      perf-backend:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      perf-backend-majors:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [major]
+
+  # ── Workflows (root .github only) ─────────────────────────────────────
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions:
+        patterns: ["*"]

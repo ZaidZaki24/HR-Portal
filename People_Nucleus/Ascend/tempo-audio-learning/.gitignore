@@ -1,0 +1,30 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+backend/venv/
+__pycache__/
+*.pyc
+
+# Local databases (recreated and re-seeded on startup)
+*.db
+*.db-journal
+
+# Scratch test output
+backend/test_voice.mp3
+
+# Node
+node_modules/
+frontend/dist/
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json

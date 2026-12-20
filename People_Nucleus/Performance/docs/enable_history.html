@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENABLE history: the database and how it is used</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #f6f7f9;
+    --panel: #ffffff;
+    --panel-2: #f1f3f6;
+    --ink: #1c2127;
+    --muted: #5b6573;
+    --line: #d9dee5;
+    --brand: #d71920;
+    --brand-tint: #fdebec;
+    --ok: #2f6b3a;
+    --ok-tint: #e8f2ea;
+    --code: #eef1f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #14171b;
+      --panel: #1c2026;
+      --panel-2: #232830;
+      --ink: #e8ebef;
+      --muted: #9aa4b1;
+      --line: #343b45;
+      --brand: #ff5a5f;
+      --brand-tint: #3a1d20;
+      --ok: #8fd19e;
+      --ok-tint: #1d3324;
+      --code: #262c35;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2 { font-size: 21px; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 28px 0 8px; }
+  p, li { max-width: 78ch; }
+  .muted { color: var(--muted); }
+  .lead { font-size: 16px; color: var(--muted); margin: 0 0 20px; }
+  code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; }
+  nav.toc ol { margin: 6px 0 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc a { color: var(--ink); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 16px 0; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .tile b { display: block; font-size: 20px; }
+  .tile span { color: var(--muted); font-size: 13px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 14px 0; }
+  .note { border-left: 3px solid var(--brand); background: var(--brand-tint); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .good { border-left: 3px solid var(--ok); background: var(--ok-tint); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; background: var(--panel); }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); font-size: 12.5px; background: var(--panel-2); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .table-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 10px 0 18px; }
+  .tag { display: inline-block; font-size: 11.5px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); margin: 1px 2px 1px 0; white-space: nowrap; }
+  .tag.screen { border-color: #7aa7d6; }
+  .tag.api { border-color: #9a8ad6; }
+  .tag.agent { border-color: #d6a35a; }
+  .tag.voice { border-color: #5fb08a; }
+  .tag.audit { border-color: var(--brand); }
+  figure { margin: 18px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  figcaption { color: var(--muted); font-size: 13px; padding: 8px 6px 2px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg .box { fill: var(--panel-2); stroke: var(--line); stroke-width: 1.2; }
+  svg .box.key { stroke: var(--brand); }
+  svg .box.never { fill: var(--brand-tint); stroke: var(--brand); }
+  svg .box.soft { fill: none; stroke: var(--muted); stroke-dasharray: 5 4; }
+  svg .head { fill: var(--ink); font: 600 12.5px ui-monospace, Consolas, monospace; }
+  svg .title { fill: var(--ink); font: 600 13px system-ui, sans-serif; }
+  svg .line { fill: var(--ink); font: 11.5px ui-monospace, Consolas, monospace; white-space: pre; }
+  svg .text { fill: var(--muted); font: 11.5px system-ui, sans-serif; }
+  svg .pk { fill: var(--brand); }
+  svg .wire { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  svg .wire.soft { stroke-dasharray: 5 4; }
+  svg .wire.audit { stroke: var(--brand); stroke-dasharray: 4 3; }
+  svg .arrowhead { fill: var(--muted); }
+  svg .arrowhead.red { fill: var(--brand); }
+  footer { margin-top: 56px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>ENABLE history: the database and how it is used</h1>
+<p class="lead">State as of 2 Nov 2026, branch <code>enable-history</code>, migration <code>0026</code>. ENABLE's goals, reviews and final ratings for 2024 to 2026, loaded for the People &amp; Organization pilot. Sources: plain BRD sections 5, 8 and 12; Developer BRD INT-09, RAT-11 <code>*</code>; open item I-12; owner's answers A-218 to A-227 (Project decisions).</p>
+
+<nav class="toc" aria-label="Contents">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#glance">At a glance</a></li>
+    <li><a href="#flow">How the data flows</a></li>
+    <li><a href="#links">The tables and their links</a></li>
+    <li><a href="#tables">Each table, column by column</a></li>
+    <li><a href="#reports">Which ENABLE report fills what</a></li>
+    <li><a href="#used">Where each piece of data is used</a></li>
+    <li><a href="#access">Who may read it</a></li>
+    <li><a href="#code">In the code</a></li>
+    <li><a href="#safety">Safety: append-only, reloads, audit, boundaries</a></li>
+    <li><a href="#loaded">What was loaded on the demo</a></li>
+    <li><a href="#decisions">Decisions and what is left</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="glance">1. At a glance</h2>
+<div class="tiles">
+  <div class="tile"><b>8 tables</b><span>migration 0026, all named <code>enable_*</code></span></div>
+  <div class="tile"><b>2024 to 2026</b><span>three plan years (A-219)</span></div>
+  <div class="tile"><b>P&amp;O people only</b><span>the 123 in today's demo organisation (A-218)</span></div>
+  <div class="tile"><b>Read only</b><span>no screen, API or voice action changes it</span></div>
+  <div class="tile"><b>Never pay, never access</b><span>checked by the boundary tests</span></div>
+</div>
+<ul>
+  <li><b>Kept apart from the live tables.</b> ENABLE goals have no parents, their weights do not total 100% and the reviews use ENABLE's own scales, so none of it is written into <code>kpi</code> or <code>rating</code>. It is history beside them, as ordinary rows with plain text and no embeddings (A-225).</li>
+  <li><b>Where it ends.</b> 2027 goal setting runs on the system, so ENABLE's history ends with 2026 and no year is held in both (A-226).</li>
+  <li><b>Who it belongs to.</b> Every row refers to a person by <code>person_ref</code> only. No names, emails, regions, cities or employee numbers are stored (A-218).</li>
+  <li><b>Who reads it.</b> Past goals as goals (P1), reviews and final ratings as ratings (P3), past years counted as released; every look at someone else's is logged (A-221).</li>
+  <li><b>Where it shows.</b> A "Past years" section on My performance and on a person's rating; the Goal Agent's context for last year; Alex's <code>past_years</code> action (A-220).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="flow">2. How the data flows</h2>
+<figure>
+<svg viewBox="0 0 1000 410" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">From ENABLE's reports to the screens, the Goal Agent and Alex</title>
+  <desc id="flow-desc">The ENABLE export goes through the importer into the eight tables. Everything that reads them goes through reading.py, which checks access and logs looks. The REST API feeds the Past years screen; the Goal Agent and Alex read through the same module. Loads and looks are written to the audit log. Pay code and access checks never read the history.</desc>
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="a1r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead red" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+
+  <!-- ENABLE export -->
+  <rect class="box" x="10" y="40" width="190" height="150" rx="10"/>
+  <text class="title" x="22" y="64">ENABLE export</text>
+  <text class="text" x="22" y="88">18 Excel reports</text>
+  <text class="text" x="22" y="106">plan years 2024, 2025, 2026</text>
+  <text class="text" x="22" y="130">historical_goals/</text>
+  <text class="text" x="22" y="148">git-ignored; real people,</text>
+  <text class="text" x="22" y="166">demo machine only</text>
+
+  <!-- Importer -->
+  <rect class="box key" x="230" y="20" width="210" height="190" rx="10"/>
+  <text class="title" x="242" y="44">Importer</text>
+  <text class="line" x="242" y="64">importer.load_year</text>
+  <text class="text" x="242" y="86">load-enable-history, as the CPO,</text>
+  <text class="text" x="242" y="104">a developer's machine only</text>
+  <text class="text" x="242" y="126">finds reports by name, columns</text>
+  <text class="text" x="242" y="144">by heading; cleans text, dates</text>
+  <text class="text" x="242" y="166">employee number to "PO-" ref;</text>
+  <text class="text" x="242" y="184">kept only if in the access map</text>
+
+  <!-- Tables -->
+  <rect class="box" x="470" y="40" width="180" height="150" rx="10"/>
+  <text class="title" x="482" y="64">8 ENABLE tables</text>
+  <text class="text" x="482" y="88">migration 0026</text>
+  <text class="text" x="482" y="112">append-only: UPDATE and</text>
+  <text class="text" x="482" y="130">TRUNCATE refused</text>
+  <text class="text" x="482" y="154">a reload replaces the</text>
+  <text class="text" x="482" y="172">year's load</text>
+
+  <!-- reading.py -->
+  <rect class="box key" x="680" y="40" width="140" height="150" rx="10"/>
+  <text class="title" x="692" y="64">reading.py</text>
+  <text class="text" x="692" y="88">AccessMapPolicy:</text>
+  <text class="text" x="692" y="106">goals as P1,</text>
+  <text class="text" x="692" y="124">reviews as P3</text>
+  <text class="text" x="692" y="148">logs every look at</text>
+  <text class="text" x="692" y="166">someone else's</text>
+
+  <!-- consumers -->
+  <rect class="box" x="850" y="10" width="140" height="60" rx="10"/>
+  <text class="title" x="862" y="32">REST API</text>
+  <text class="line" x="862" y="52">/history/...</text>
+  <rect class="box" x="850" y="90" width="140" height="60" rx="10"/>
+  <text class="title" x="862" y="108">Past years</text>
+  <text class="text" x="862" y="126">My performance</text>
+  <text class="text" x="862" y="142">and Ratings</text>
+  <rect class="box" x="850" y="170" width="140" height="50" rx="10"/>
+  <text class="title" x="862" y="192">Goal Agent</text>
+  <text class="text" x="862" y="210">last year's goals</text>
+  <rect class="box" x="850" y="240" width="140" height="50" rx="10"/>
+  <text class="title" x="862" y="262">Alex</text>
+  <text class="line" x="862" y="280">past_years</text>
+
+  <!-- main arrows -->
+  <path class="wire" d="M200,115 H228" marker-end="url(#a1)"/>
+  <path class="wire" d="M440,115 H468" marker-end="url(#a1)"/>
+  <path class="wire" d="M650,115 H678" marker-end="url(#a1)"/>
+  <path class="wire" d="M820,55 H848" marker-end="url(#a1)"/>
+  <path class="wire" d="M920,70 V88" marker-end="url(#a1)"/>
+  <path class="wire" d="M820,140 H838 V195 H848" marker-end="url(#a1)"/>
+  <path class="wire" d="M820,170 H832 V265 H848" marker-end="url(#a1)"/>
+
+  <!-- audit -->
+  <rect class="box" x="470" y="300" width="350" height="70" rx="10"/>
+  <text class="title" x="482" y="322">Audit log (hash-chained)</text>
+  <text class="text" x="482" y="342">a load: one "create" entry, counts only</text>
+  <text class="text" x="482" y="360">a look at someone else's: one "read" entry per page</text>
+  <path class="wire audit" d="M335,210 V330 H468" marker-end="url(#a1r)"/>
+  <path class="wire audit" d="M750,190 V298" marker-end="url(#a1r)"/>
+
+  <!-- never -->
+  <rect class="box never" x="10" y="250" width="290" height="140" rx="10"/>
+  <text class="title" x="22" y="274">Never read by</text>
+  <text class="text" x="22" y="296">the reward engine and the pay gate</text>
+  <text class="text" x="22" y="314">ratings and the bonus</text>
+  <text class="text" x="22" y="332">pay access</text>
+  <text class="text" x="22" y="350">access checks (A-222)</text>
+  <text class="text" x="22" y="374">tests/test_data_boundaries.py</text>
+</svg>
+<figcaption>Solid arrows: data. Red dashed arrows: audit entries. Everything that reads the history goes through <code>app/history/reading.py</code>; the Goal Agent reads only the drafting person's own goals (<code>own_goals</code>).</figcaption>
+</figure>
+
+<ol>
+  <li><b>Export.</b> The company's 18 ENABLE reports sit in <code>historical_goals/</code> on the demo machine. They hold real people, so they are git-ignored (<code>*.xlsx</code> and <code>historical_goals/</code>) and never committed.</li>
+  <li><b>Import.</b> <code>python -m app.platform.stand_in load-enable-history ../historical_goals [PLAN_YEAR ...]</code> loads 2024, 2025 and 2026 by default, one transaction per run, acting as the person who holds the CPO role. It prints counts only. It is refused anywhere but a developer's machine.</li>
+  <li><b>Filter.</b> Each employee number becomes the demo's person ref (<code>"PO-" + sha256(number)[:8]</code>, the same rule as <code>scripts/org/people_org_from_excel.py</code>). A row is kept only if that ref is in the access map; everyone else (leavers, vendors, other divisions, the old numbers of rehired people) is left out and counted.</li>
+  <li><b>Store.</b> Eight append-only tables, one load per plan year.</li>
+  <li><b>Read.</b> <code>reading.py</code> asks <code>AccessMapPolicy</code> who may see what, builds the years, and logs every look at someone else's history.</li>
+  <li><b>Use.</b> The REST API (and through it the Past years section), the Goal Agent, and Alex.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="links">3. The tables and their links</h2>
+<figure>
+<svg viewBox="0 0 1000 600" role="img" aria-labelledby="er-title er-desc">
+  <title id="er-title">The eight ENABLE tables and their foreign keys</title>
+  <desc id="er-desc">enable_import is the parent of enable_person_year, enable_goal_link, enable_goal, enable_review and enable_rating through import_id, with cascade. enable_goal_link and enable_review_goal may point at an enable_goal. enable_review_goal and enable_review_competency belong to an enable_review. Person references are matched against the access map by value at load time, never as a foreign key.</desc>
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+
+  <!-- enable_import -->
+  <rect class="box key" x="400" y="16" width="200" height="102" rx="8"/>
+  <text class="head" x="410" y="36">enable_import</text>
+  <text class="line" x="410" y="58"><tspan class="pk">PK</tspan> id</text>
+  <text class="line" x="410" y="74">UQ plan_year</text>
+  <text class="line" x="410" y="90">files, counts (jsonb)</text>
+  <text class="line" x="410" y="106">loaded_by, loaded_at</text>
+
+  <!-- bus -->
+  <path class="wire" d="M500,146 V120" marker-end="url(#a2)"/>
+  <path class="wire" d="M100,146 H900"/>
+  <path class="wire" d="M100,146 V170 M300,146 V170 M500,146 V170 M700,146 V170 M900,146 V170"/>
+  <text class="text" x="110" y="140">import_id → enable_import.id, ON DELETE CASCADE</text>
+
+  <!-- row 2 -->
+  <rect class="box" x="10" y="170" width="180" height="182" rx="8"/>
+  <text class="head" x="18" y="190">enable_person_year</text>
+  <text class="line" x="18" y="212"><tspan class="pk">PK</tspan> plan_year,</text>
+  <text class="line" x="18" y="228">   person_ref</text>
+  <text class="line" x="18" y="244">FK import_id</text>
+  <text class="line" x="18" y="260">grade, division</text>
+  <text class="line" x="18" y="276">department</text>
+  <text class="line" x="18" y="292">designation</text>
+  <text class="line" x="18" y="308">manager_ref (then)</text>
+
+  <rect class="box" x="210" y="170" width="180" height="182" rx="8"/>
+  <text class="head" x="218" y="190">enable_goal_link</text>
+  <text class="line" x="218" y="212"><tspan class="pk">PK</tspan> id</text>
+  <text class="line" x="218" y="228">FK import_id</text>
+  <text class="line" x="218" y="244">FK goal_id → goal</text>
+  <text class="line" x="218" y="260">leader_person_ref</text>
+  <text class="line" x="218" y="276">member_person_ref</text>
+  <text class="line" x="218" y="292">title, description</text>
+  <text class="line" x="218" y="308">member_weight</text>
+  <text class="line" x="218" y="324">member_kpi</text>
+  <text class="line" x="218" y="340">target_date, status</text>
+
+  <rect class="box key" x="410" y="170" width="180" height="182" rx="8"/>
+  <text class="head" x="418" y="190">enable_goal</text>
+  <text class="line" x="418" y="212"><tspan class="pk">PK</tspan> id</text>
+  <text class="line" x="418" y="228">FK import_id</text>
+  <text class="line" x="418" y="244">person_ref, position</text>
+  <text class="line" x="418" y="260">title, description</text>
+  <text class="line" x="418" y="276">excellence, weight</text>
+  <text class="line" x="418" y="292">status, three dates</text>
+  <text class="line" x="418" y="308">manager_comment</text>
+  <text class="line" x="418" y="324">due_date, milestones</text>
+  <text class="line" x="418" y="340">cascade, sources</text>
+
+  <rect class="box key" x="610" y="170" width="180" height="182" rx="8"/>
+  <text class="head" x="618" y="190">enable_review</text>
+  <text class="line" x="618" y="212"><tspan class="pk">PK</tspan> id</text>
+  <text class="line" x="618" y="228">FK import_id</text>
+  <text class="line" x="618" y="244">UQ year, half,</text>
+  <text class="line" x="618" y="260">   person_ref</text>
+  <text class="line" x="618" y="276">half: H1 or H2</text>
+  <text class="line" x="618" y="292">manager_ref (then)</text>
+  <text class="line" x="618" y="308">status, two dates</text>
+  <text class="line" x="618" y="324">values feedback</text>
+  <text class="line" x="618" y="340">values level, label</text>
+
+  <rect class="box" x="810" y="170" width="180" height="182" rx="8"/>
+  <text class="head" x="818" y="190">enable_rating</text>
+  <text class="line" x="818" y="212"><tspan class="pk">PK</tspan> plan_year,</text>
+  <text class="line" x="818" y="228">   person_ref</text>
+  <text class="line" x="818" y="244">FK import_id</text>
+  <text class="line" x="818" y="260">code: EE ME NI U</text>
+  <text class="line" x="818" y="276">label (ENABLE's</text>
+  <text class="line" x="818" y="292">   words, A-223)</text>
+
+  <!-- goal_link → goal -->
+  <path class="wire" d="M390,252 H408" marker-end="url(#a2)"/>
+
+  <!-- row 3 -->
+  <rect class="box soft" x="10" y="410" width="300" height="104" rx="8"/>
+  <text class="head" x="20" y="432">access_map (not ENABLE)</text>
+  <text class="text" x="20" y="454">today's people, refreshed daily</text>
+  <text class="text" x="20" y="474">every *_ref above is matched by value</text>
+  <text class="text" x="20" y="494">at load; never a foreign key (A-222)</text>
+  <path class="wire soft" d="M100,352 V408"/>
+
+  <rect class="box" x="510" y="410" width="180" height="134" rx="8"/>
+  <text class="head" x="518" y="430">enable_review_goal</text>
+  <text class="line" x="518" y="452"><tspan class="pk">PK</tspan> id</text>
+  <text class="line" x="518" y="468">FK review_id</text>
+  <text class="line" x="518" y="484">FK goal_id → goal</text>
+  <text class="line" x="518" y="500">position, title</text>
+  <text class="line" x="518" y="516">employee/manager</text>
+  <text class="line" x="518" y="532">feedback, level</text>
+  <path class="wire" d="M540,410 V354" marker-end="url(#a2)"/>
+  <path class="wire" d="M660,410 V354" marker-end="url(#a2)"/>
+
+  <rect class="box" x="800" y="410" width="190" height="134" rx="8"/>
+  <text class="head" x="808" y="430">enable_review_competency</text>
+  <text class="line" x="808" y="452"><tspan class="pk">PK</tspan> id</text>
+  <text class="line" x="808" y="468">FK review_id</text>
+  <text class="line" x="808" y="484">UQ review_id,</text>
+  <text class="line" x="808" y="500">   competency</text>
+  <text class="line" x="808" y="516">competency_set</text>
+  <text class="line" x="808" y="532">scores 0 to 8</text>
+  <path class="wire" d="M800,470 H760 V354" marker-end="url(#a2)"/>
+
+  <!-- legend -->
+  <path class="wire" d="M20,575 H60" marker-end="url(#a2)"/>
+  <text class="text" x="68" y="579">foreign key, from the row that holds it to the row it points at</text>
+  <path class="wire soft" d="M520,575 H560"/>
+  <text class="text" x="568" y="579">matched by value when loading</text>
+</svg>
+<figcaption>Every foreign key cascades on delete, so deleting a year's <code>enable_import</code> removes everything loaded with it. Red-edged tables are the ones the other tables point at. Indexes: by person, then year on <code>enable_person_year</code>, <code>enable_goal</code>, <code>enable_review</code> and <code>enable_rating</code> (A-225); team links by member and by leader; review lines by review.</figcaption>
+</figure>
+
+<h3>How the links are made</h3>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Link</th><th>Kind</th><th>How the importer makes it</th><th>If it cannot</th></tr></thead>
+  <tbody>
+    <tr><td><code>*.import_id</code> → <code>enable_import</code></td><td>Foreign key, cascade</td><td>Every row of a load carries the id of that load. One load per plan year (<code>UQ plan_year</code>).</td><td>Not possible: always set.</td></tr>
+    <tr><td><code>enable_review_goal.review_id</code> → <code>enable_review</code></td><td>Foreign key, cascade</td><td>A goal line belongs to the review of the same person, year and half.</td><td>The review is made from the goal-detail report when the status report lacks it.</td></tr>
+    <tr><td><code>enable_review_competency.review_id</code> → <code>enable_review</code></td><td>Foreign key, cascade</td><td>As above, from the competency report (2025 only).</td><td>As above.</td></tr>
+    <tr><td><code>enable_review_goal.goal_id</code> → <code>enable_goal</code></td><td>Foreign key, nullable, cascade</td><td>The person's goal of that year whose title matches, case and spacing aside, when exactly one goal has it.</td><td>Left empty; the line keeps its own title (counted as <code>review_goals_without_goal</code>).</td></tr>
+    <tr><td><code>enable_goal_link.goal_id</code> → <code>enable_goal</code></td><td>Foreign key, nullable, cascade</td><td>The leader's goal of that year with the same title, when exactly one has it.</td><td>Left empty; the link keeps its own title and description.</td></tr>
+    <tr><td><code>enable_goal</code> (goals report) ↔ (submit report)</td><td>Merged into one row</td><td>Same person and same title (case and spacing aside). The submit report adds the cascade flag, due date and milestones; a goal only it holds is kept too; its blank saved drafts are skipped.</td><td>Kept as separate goals. A person's two goals with the same title are both kept.</td></tr>
+    <tr><td><code>enable_goal_link</code> (links report) ↔ (assignment report)</td><td>Merged into one row</td><td>Same leader, title and member; the assignment report adds the member's KPI text and target date.</td><td>Kept without them.</td></tr>
+    <tr><td><code>person_ref</code>, <code>manager_ref</code>, <code>leader_person_ref</code>, <code>member_person_ref</code> → access map</td><td>By value, not a foreign key</td><td>The employee number becomes the demo's ref; the row is kept only if the ref is in the access map. A team link is kept only if both people are; a manager outside it is stored as empty.</td><td>Row left out and counted (<code>rows_of_people_not_kept</code>, <code>links_to_people_not_kept</code>).</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="tables">4. Each table, column by column</h2>
+<p>"From" names the ENABLE report and its column heading. "Used by" names where the value appears: <span class="tag screen">Screen</span> the Past years section, <span class="tag api">API</span> the <code>/history</code> response, <span class="tag agent">Goal Agent</span>, <span class="tag voice">Alex</span>, <span class="tag audit">Audit</span>.</p>
+
+<h3 id="t-import"><code>enable_import</code>: one load of one plan year</h3>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Column</th><th>Type and rules</th><th>From</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>uuid, primary key</td><td>made here</td><td>every row of the load points at it</td></tr>
+    <tr><td><code>plan_year</code></td><td>integer, unique</td><td>the year asked for</td><td>a reload of the year deletes the earlier load</td></tr>
+    <tr><td><code>files</code></td><td>jsonb: each report's kind, file name, SHA-256, rows read and rows kept</td><td>the report files</td><td><span class="tag audit">Audit</span> the load's entry (name, SHA-256, rows, kept)</td></tr>
+    <tr><td><code>counts</code></td><td>jsonb: people, goals, links, reviews, review goals, competencies, ratings, and what was skipped</td><td>counted while loading</td><td><span class="tag audit">Audit</span>; printed by the command</td></tr>
+    <tr><td><code>loaded_by</code></td><td>person ref</td><td>the person holding the CPO role</td><td><span class="tag audit">Audit</span></td></tr>
+    <tr><td><code>loaded_at</code></td><td>timestamp, <code>clock_timestamp()</code></td><td>made here</td><td><span class="tag screen">Screen</span> "From ENABLE, loaded ..."; <span class="tag api">API</span> <code>loaded_at</code></td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="t-person-year"><code>enable_person_year</code>: a person's job that year</h3>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Column</th><th>Type and rules</th><th>From</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>plan_year</code>, <code>person_ref</code></td><td>primary key together; index <code>(person_ref, plan_year)</code></td><td>every report the person appears in</td><td>joins the year together</td></tr>
+    <tr><td><code>import_id</code></td><td>foreign key, cascade</td><td>the load</td><td></td></tr>
+    <tr><td><code>grade</code>, <code>division</code>, <code>department</code>, <code>designation</code></td><td>text, as ENABLE wrote them</td><td>the latest report that has them: year-end review, then mid-year review, then goals ("Grade", "Division", "Department", "Designation")</td><td><span class="tag screen">Screen</span> the year's line "designation, grade, department"; <span class="tag api">API</span>; <span class="tag voice">Alex</span> <code>job_then</code></td></tr>
+    <tr><td><code>manager_ref</code></td><td>person ref or empty</td><td>the year-end review's "Manager Emp #", else the mid-year's</td><td><span class="tag screen">Screen</span> "Manager then"; <span class="tag api">API</span> <code>manager</code>; <span class="tag voice">Alex</span> <code>manager_then</code>. Never read for access (A-222)</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="t-goal"><code>enable_goal</code>: a goal as set in ENABLE</h3>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Column</th><th>Type and rules</th><th>From</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>uuid, primary key</td><td>made here</td><td>review goal lines and team links point at it</td></tr>
+    <tr><td><code>import_id</code>, <code>plan_year</code></td><td>foreign key, cascade; year</td><td>the load</td><td>index <code>(person_ref, plan_year)</code></td></tr>
+    <tr><td><code>person_ref</code></td><td>person ref</td><td>"Emp. #"</td><td>whose goal it is</td></tr>
+    <tr><td><code>position</code></td><td>integer</td><td>the order in the report</td><td>the order on screen</td></tr>
+    <tr><td><code>title</code></td><td>text, never blank (check)</td><td>EmployeeGoals "Title"</td><td><span class="tag screen">Screen</span>; <span class="tag api">API</span>; <span class="tag agent">Goal Agent</span>; <span class="tag voice">Alex</span> <code>goal</code></td></tr>
+    <tr><td><code>description</code></td><td>text</td><td>EmployeeGoals "Achievement", else the submit report's "Description"</td><td><span class="tag screen">Screen</span> Details, "Achievement"; <span class="tag agent">Goal Agent</span> "title: description"; <span class="tag voice">Alex</span> only when asked for the words</td></tr>
+    <tr><td><code>excellence</code></td><td>text</td><td>"Excellence"</td><td><span class="tag screen">Screen</span> Details</td></tr>
+    <tr><td><code>weight</code></td><td>numeric(5,2), percent, as ENABLE had it, never checked</td><td>"Weightage"</td><td><span class="tag screen">Screen</span> "40%"; <span class="tag api">API</span>; <span class="tag voice">Alex</span> <code>weight</code></td></tr>
+    <tr><td><code>status</code></td><td><code>approved</code>, <code>submitted</code>, <code>saved</code>, <code>rejected</code> (check)</td><td>"Status"</td><td><span class="tag screen">Screen</span> in words ("Submitted, not approved"); <span class="tag agent">Goal Agent</span> reads <code>approved</code> only; <span class="tag voice">Alex</span></td></tr>
+    <tr><td><code>created_on</code>, <code>submitted_on</code>, <code>manager_action_on</code></td><td>timestamps, Pakistan time</td><td>"Date", "Submit Date", "Manager Action Date" (text like <code>May 21 2024 9:13PM</code>, or real dates)</td><td><span class="tag api">API</span></td></tr>
+    <tr><td><code>manager_comment</code></td><td>text</td><td>"Manager Comments"</td><td><span class="tag screen">Screen</span> Details, "Manager's comment"</td></tr>
+    <tr><td><code>due_date</code>, <code>milestones</code>, <code>cascade</code></td><td>date, text, true or false</td><td>GoalSubmitToManager "Due Date", "Milestones", "Do You Want To Cascade (or Assign) This Goal?"</td><td><span class="tag screen">Screen</span> Details (due date, milestones); <span class="tag api">API</span></td></tr>
+    <tr><td><code>sources</code></td><td>jsonb list: <code>goals</code>, <code>submit</code></td><td>which reports held it</td><td>tracing a goal back to its reports</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="t-link"><code>enable_goal_link</code>: a leader's goal given to one team member</h3>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Column</th><th>Type and rules</th><th>From</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code>, <code>import_id</code>, <code>plan_year</code></td><td>primary key; foreign key, cascade; year</td><td>made here; the load</td><td>indexes on <code>(member_person_ref, plan_year)</code> and <code>(leader_person_ref, plan_year)</code></td></tr>
+    <tr><td><code>goal_id</code></td><td>foreign key to <code>enable_goal</code>, nullable</td><td>the leader's goal with the same title</td><td>ties the link to the leader's own goal</td></tr>
+    <tr><td><code>leader_person_ref</code>, <code>member_person_ref</code></td><td>person refs; both must be in the access map</td><td>GoalsLinkWithTeam "Emp. #", "Member Emp. #"</td><td><span class="tag screen">Screen</span> "From (leader)" on the member's page, "To (member)" on the leader's</td></tr>
+    <tr><td><code>title</code>, <code>description</code>, <code>status</code></td><td>text; text; as for goals</td><td>"Title", "Achievement", "Status"</td><td><span class="tag screen">Screen</span>; <span class="tag api">API</span>; <span class="tag voice">Alex</span> <code>team_goals_received</code></td></tr>
+    <tr><td><code>member_weight</code></td><td>numeric(5,2), percent</td><td>"Weightage"</td><td><span class="tag screen">Screen</span>; <span class="tag voice">Alex</span></td></tr>
+    <tr><td><code>member_kpi</code>, <code>target_date</code></td><td>text; date</td><td>GoalAssignmentReport "KPI", "Target Date"</td><td><span class="tag screen">Screen</span> "Their KPI"; <span class="tag api">API</span></td></tr>
+    <tr><td><code>added_on</code>, <code>member_action_on</code></td><td>timestamps</td><td>"Add in Goal Date", "Member Action Date"</td><td><span class="tag api">API</span></td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="t-review"><code>enable_review</code>: one self-evaluation per person, year and half</h3>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Column</th><th>Type and rules</th><th>From</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code>, <code>import_id</code>, <code>plan_year</code></td><td>primary key; foreign key, cascade; unique <code>(plan_year, half, person_ref)</code>; index <code>(person_ref, plan_year)</code></td><td>made here; the load</td><td>goal lines and competencies belong to it</td></tr>
+    <tr><td><code>half</code></td><td><code>H1</code> or <code>H2</code> (check)</td><td>Self-EvaluationStatusReport "Review Type"</td><td><span class="tag screen">Screen</span> "Mid-year review (H1)", "Year-end review (H2)"; <span class="tag voice">Alex</span></td></tr>
+    <tr><td><code>person_ref</code>, <code>manager_ref</code></td><td>person refs; the manager at the time, or empty</td><td>"Emp #", "Manager Emp #"</td><td><span class="tag screen">Screen</span> "manager ..."; <span class="tag voice">Alex</span>. Never read for access (A-222)</td></tr>
+    <tr><td><code>status</code></td><td><code>closed</code>, <code>submitted_by_employee</code>, <code>saved_by_employee</code> or empty</td><td>"Status"</td><td><span class="tag screen">Screen</span> in words; <span class="tag voice">Alex</span></td></tr>
+    <tr><td><code>submitted_on</code>, <code>manager_action_on</code></td><td>timestamps</td><td>"Submit Date", "Manager Action Date"</td><td><span class="tag screen">Screen</span> "finished ..."; <span class="tag api">API</span></td></tr>
+    <tr><td><code>manager_values_level</code>, <code>manager_values_label</code></td><td><code>embodies</code>, <code>demonstrates</code>, <code>compromises</code>, with ENABLE's full words</td><td>"Manager Overall Rating on Values" (2024)</td><td><span class="tag screen">Screen</span> "Values: ..."; <span class="tag voice">Alex</span> <code>values</code></td></tr>
+    <tr><td><code>employee_values_feedback</code>, <code>manager_values_feedback</code></td><td>text</td><td>"Enployee Overall Feedback on Values" (ENABLE's spelling), "Manager Overall Feedback on Values"</td><td><span class="tag screen">Screen</span> folded under "What was written"; <span class="tag voice">Alex</span> only when asked</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="t-review-goal"><code>enable_review_goal</code>: one goal's line within a review</h3>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Column</th><th>Type and rules</th><th>From</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code>, <code>review_id</code>, <code>position</code></td><td>primary key; foreign key, cascade (index); order</td><td>Self-EvaluationGoalDetailReport</td><td></td></tr>
+    <tr><td><code>goal_id</code></td><td>foreign key to <code>enable_goal</code>, nullable</td><td>matched by title</td><td><span class="tag api">API</span> <code>goal_id</code></td></tr>
+    <tr><td><code>title</code>, <code>description</code></td><td>text</td><td>"Goal", "Goal Description"</td><td><span class="tag screen">Screen</span>; <span class="tag voice">Alex</span></td></tr>
+    <tr><td><code>manager_level</code>, <code>manager_level_label</code></td><td><code>over</code>, <code>performing</code>, <code>somewhat</code>, <code>under</code>, <code>not_initiated</code>, with ENABLE's words</td><td>"Manager Rating-Goals"</td><td><span class="tag screen">Screen</span> beside each goal; <span class="tag voice">Alex</span> <code>manager_level</code></td></tr>
+    <tr><td><code>employee_feedback</code>, <code>manager_feedback</code></td><td>text</td><td>"Employee Feedback-Goals", "Manager Feedback-Goals"</td><td><span class="tag screen">Screen</span> folded under "What was written"; <span class="tag voice">Alex</span> only when asked</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="t-competency"><code>enable_review_competency</code>: one competency within a review (2025)</h3>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Column</th><th>Type and rules</th><th>From</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code>, <code>review_id</code></td><td>primary key; foreign key, cascade; unique <code>(review_id, competency)</code></td><td>Self-EvaluationCompetencyDetailReport</td><td></td></tr>
+    <tr><td><code>competency_set</code></td><td><code>individual</code>, <code>people_manager</code>, <code>flt</code> (check)</td><td>"Competency Type"</td><td><span class="tag screen">Screen</span> "Core", "People manager", "FLT"</td></tr>
+    <tr><td><code>competency</code></td><td>text</td><td>"Competency"</td><td><span class="tag screen">Screen</span>; <span class="tag voice">Alex</span></td></tr>
+    <tr><td><code>employee_score</code>, <code>manager_score</code></td><td>smallint, 0 to 8 (check); a score outside is left empty and counted</td><td>"Employee Rating", "Manager Rating"</td><td><span class="tag screen">Screen</span> "Self", "Manager"; <span class="tag voice">Alex</span></td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="t-rating"><code>enable_rating</code>: the final rating of a year</h3>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Column</th><th>Type and rules</th><th>From</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td><code>plan_year</code>, <code>person_ref</code></td><td>primary key together; index <code>(person_ref, plan_year)</code></td><td>FinalPerformanceRating-2024-25 "Year", "Emp. #"</td><td></td></tr>
+    <tr><td><code>import_id</code></td><td>foreign key, cascade</td><td>the load</td><td></td></tr>
+    <tr><td><code>code</code></td><td><code>EE</code>, <code>ME</code>, <code>NI</code>, <code>U</code> (check)</td><td>from "Performance Rating"</td><td><span class="tag screen">Screen</span> "Final rating EE" in the year's heading; <span class="tag api">API</span>; <span class="tag voice">Alex</span> <code>rating</code></td></tr>
+    <tr><td><code>label</code></td><td>ENABLE's words, as written</td><td>"Performance Rating" ("Exceeds Expectation" ...)</td><td><span class="tag screen">Screen</span> "ENABLE: Exceeds Expectation" (A-223); <span class="tag voice">Alex</span> <code>enable_words</code></td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="reports">5. Which ENABLE report fills what</h2>
+<p>Reports are found by file name for each plan year; columns by their heading, case and spacing aside. A missing report is skipped and counted. Names, emails, region and city columns are read past and never stored.</p>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Report (file name)</th><th>One row is</th><th>Goes into</th><th>Years</th></tr></thead>
+  <tbody>
+    <tr><td><code>EmployeeGoals-YYYY</code></td><td>A person's goal</td><td><code>enable_goal</code>; <code>enable_person_year</code> (job, lowest rank)</td><td>2024, 2025, 2026</td></tr>
+    <tr><td><code>GoalSubmitToManagerReportYYYY*</code></td><td>The same goals as submitted, with cascade flag, due date, milestones</td><td>merged into <code>enable_goal</code></td><td>2024, 2025</td></tr>
+    <tr><td><code>GoalsLinkWithTeam-YYYY</code></td><td>A leader's goal given to one member</td><td><code>enable_goal_link</code></td><td>2024, 2025, 2026</td></tr>
+    <tr><td><code>GoalAssignmentReportYYYY*</code></td><td>The same, with the member's KPI and target date</td><td>merged into <code>enable_goal_link</code></td><td>2024, 2025</td></tr>
+    <tr><td><code>Self-EvaluationStatusReport-YYYY</code></td><td>A review: person, half, status, manager, values</td><td><code>enable_review</code>; <code>enable_person_year</code> (job and manager)</td><td>2024, 2025, 2026 (H1)</td></tr>
+    <tr><td><code>Self-EvaluationGoalDetailReport-YYYY</code></td><td>One goal within a review</td><td><code>enable_review_goal</code></td><td>2024, 2025, 2026</td></tr>
+    <tr><td><code>Self-EvaluationCompetencyDetailReport*YYYY</code></td><td>One competency within a review</td><td><code>enable_review_competency</code></td><td>2025</td></tr>
+    <tr><td><code>FinalPerformanceRating*</code></td><td>One final rating per person and year (several years in one file, chosen by "Year")</td><td><code>enable_rating</code></td><td>2024, 2025</td></tr>
+  </tbody>
+</table></div>
+<p><b>Cleaning.</b> <code>&lt;br /&gt;</code> becomes a new line; text that was UTF-8 read as Windows-1252 (<code>â€™</code>) is repaired; <code>-</code>, <code>NULL</code> and blank are empty; Excel's <code>#NAME?</code> is empty and counted as <code>excel_errors</code>; dates in text or as real dates are Pakistan time; weights are kept as ENABLE had them.</p>
+
+<!-- ============================================================ -->
+<h2 id="used">6. Where each piece of data is used</h2>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Data</th><th>Past years section</th><th>API (<code>HistoryYearOut</code>)</th><th>Goal Agent</th><th>Alex (<code>past_years</code>)</th></tr></thead>
+  <tbody>
+    <tr><td>Job and manager that year (<code>enable_person_year</code>)</td><td>Line under the year; "Manager then"</td><td><code>grade</code>, <code>division</code>, <code>department</code>, <code>designation</code>, <code>manager</code></td><td>No</td><td><code>job_then</code>, <code>manager_then</code></td></tr>
+    <tr><td>Goals (<code>enable_goal</code>)</td><td>"Goals": title, weight, state; Details: achievement, excellence, milestones, due date, manager's comment</td><td><code>goals</code> (null without P1)</td><td>Approved goals of the year before, when the person has no agreed KPIs that year: "title: description", up to 10 goals of 600 characters (A-220)</td><td><code>goals</code>: goal, weight, status (up to 12); description only when asked</td></tr>
+    <tr><td>Team goals (<code>enable_goal_link</code>)</td><td>"Team goals given to them" and "Team goals they gave"; "Their KPI"</td><td><code>links_received</code>, <code>links_given</code></td><td>No</td><td><code>team_goals_received</code></td></tr>
+    <tr><td>Reviews (<code>enable_review</code>)</td><td>"Mid-year review (H1)", "Year-end review (H2)": state, manager, finished date, values</td><td><code>reviews</code> (null without P3)</td><td>No</td><td><code>reviews</code>: review, status, manager, values</td></tr>
+    <tr><td>Goal levels (<code>enable_review_goal</code>)</td><td>Each goal with the manager's level</td><td><code>reviews[].goals</code></td><td>No</td><td>goal and <code>manager_level</code></td></tr>
+    <tr><td>What people wrote (feedback columns)</td><td>Folded under "What was written"</td><td>In the same fields</td><td>No</td><td>Only when the speaker asks for the words</td></tr>
+    <tr><td>Competencies (<code>enable_review_competency</code>)</td><td>Table: competency, set, self, manager</td><td><code>reviews[].competencies</code></td><td>No</td><td>competency, self, manager</td></tr>
+    <tr><td>Final rating (<code>enable_rating</code>)</td><td>"Final rating EE" and "ENABLE: Exceeds Expectation" in the year's heading</td><td><code>rating</code>: <code>code</code>, <code>label</code></td><td>No</td><td><code>final_rating</code>: <code>rating</code>, <code>enable_words</code></td></tr>
+    <tr><td>The load (<code>enable_import</code>)</td><td>"From ENABLE, loaded ..."</td><td><code>loaded_at</code></td><td>No</td><td>No</td></tr>
+  </tbody>
+</table></div>
+<div class="good"><b>Not used by:</b> the reward engine, the pay gate, the rating machine of this system, the bonus, pay access, access checks, the Forecast Agent and the Feedback Agent. Nothing in this system writes to the history after it is loaded.</div>
+
+<!-- ============================================================ -->
+<h2 id="access">7. Who may read it</h2>
+<p>Decided by <code>AccessMapPolicy</code> from the access map, never filtered anywhere else (A-221). A section the reader may not see is left out of the answer (<code>null</code>); if they may see neither, the API answers <code>404</code>.</p>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Part</th><th>Treated as</th><th>Who may read</th><th>Change</th></tr></thead>
+  <tbody>
+    <tr><td>Goals and team goals</td><td>Goals, P1 (<code>KIND_ENABLE_GOALS</code>)</td><td>The person; their line of managers; the HRBP and CXO of their unit; the roles that see everyone's goals; a break-glass grant</td><td>Never (refused: <code>enable_history_read_only</code>)</td></tr>
+    <tr><td>Reviews, competencies, final rating, job and manager that year</td><td>Ratings, P3 (<code>KIND_ENABLE_REVIEWS</code>), past years counted as released</td><td>The person (always: A-221); their line; the HRBP and CXO of their unit; Rewards, the CPO and the Group CEO; the People Committee for the ELT by name</td><td>Never</td></tr>
+  </tbody>
+</table></div>
+<p><b>Logged looks.</b> Each look at someone else's history writes one audit entry per viewer, person and page in a request: action <code>read</code>, subject <code>enable_history</code>, the rules that allowed it in words, and the page (<code>/api/v1/history/people/...</code>, or <code>voice:past_years</code> for Alex). A person's look at their own is not logged; a look under break-glass is logged against the grant.</p>
+
+<!-- ============================================================ -->
+<h2 id="code">8. In the code</h2>
+<h3>Backend</h3>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>File</th><th>What it does with the history</th></tr></thead>
+  <tbody>
+    <tr><td><code>backend/migrations/versions/0026_enable_history.py</code></td><td>Creates the 8 tables, their checks, indexes and the triggers that refuse UPDATE and TRUNCATE; the downgrade drops them.</td></tr>
+    <tr><td><code>backend/app/history/models.py</code></td><td>The SQLAlchemy models (<code>EnableImport</code> ... <code>EnableRating</code>) and the allowed values. Registered in <code>app/models.py</code>.</td></tr>
+    <tr><td><code>backend/app/history/importer.py</code></td><td><code>load_year(session, folder, year, ref_for, loaded_by)</code>: finds the reports, cleans and merges rows, keeps the people in the access map, deletes the year's earlier load, inserts, writes the audit entry. <code>demo_ref</code> and <code>refs_in_access_map</code> turn employee numbers into refs.</td></tr>
+    <tr><td><code>backend/app/history/reading.py</code></td><td><code>access</code> (P1 and P3 decisions), <code>view</code> (the history a reader may see, logged), <code>history_of</code> (builds the years), <code>own_goals</code> (a person's approved goals of a year, for the Goal Agent).</td></tr>
+    <tr><td><code>backend/app/history/routes.py</code></td><td><code>GET /api/v1/history/me</code> and <code>GET /api/v1/history/people/{person_ref}</code>; response models named <code>History*</code>; <code>person_out</code> shared with Alex.</td></tr>
+    <tr><td><code>backend/app/platform/access_policy.py</code></td><td>The two kinds <code>enable_goals</code> (in the goals check) and <code>enable_reviews</code> (in the ratings check): read only; one's own reviews always.</td></tr>
+    <tr><td><code>backend/app/agents/goal_agent.py</code></td><td><code>history_for</code>: this system's agreed KPIs of the year before first; with none, <code>own_goals</code> from ENABLE. The draft's sources then list "Last year's goals". "Not easier than last year" stays not available: ENABLE's goals carry no figures.</td></tr>
+    <tr><td><code>backend/app/voice/actions.py</code></td><td>The level-1 action <code>past_years</code> (person, plan year, words); opens <code>#past-years</code> on My performance or Ratings.</td></tr>
+    <tr><td><code>backend/app/voice/brain.py</code>, <code>backend/app/agents/stand_in_voice.py</code></td><td>The action in Alex's read list and prompt (prompt version <code>2026-11-02.enable-history</code>); the written-rules stand-in's words and reply.</td></tr>
+    <tr><td><code>backend/app/platform/stand_in/__main__.py</code></td><td>Commands <code>load-enable-history</code> (real reports) and <code>try-enable-history</code> (made-up ones); both refused outside a developer's machine.</td></tr>
+    <tr><td><code>backend/app/platform/stand_in/enable_try.py</code></td><td>Made-up ENABLE reports for the made-up organisation (Zain Abbas P024, Imran Chaudhry P020, Nadia Hussain P021), used by the tests, the browser test and the voice scenarios.</td></tr>
+  </tbody>
+</table></div>
+<h3>Web</h3>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>File</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>web/src/lib/api/schema.d.ts</code>, <code>web/openapi.json</code></td><td>Generated types for the two routes; never edited by hand.</td></tr>
+    <tr><td><code>web/src/lib/history.ts</code></td><td>Words for states, halves and sets; a weight's trailing zeros dropped as text; the job line. Display only, no calculation.</td></tr>
+    <tr><td><code>web/src/components/history/past-years.tsx</code></td><td>The Past years section: one folding panel per year, the newest open (A-224); only the sections the API sent.</td></tr>
+    <tr><td><code>web/src/app/(app)/page.tsx</code></td><td>My performance: <code>/history/me</code>, or <code>/history/people/{owner}</code> with <code>?owner=</code>; the section under the KPIs.</td></tr>
+    <tr><td><code>web/src/app/(app)/ratings/page.tsx</code></td><td>Ratings, People tab: the section under the person's rating.</td></tr>
+    <tr><td><code>web/src/lib/voice/client-tools.ts</code></td><td>Lets Alex open <code>#past-years</code> on <code>/</code> and <code>/ratings</code> only.</td></tr>
+  </tbody>
+</table></div>
+<h3>Tests</h3>
+<ul>
+  <li><code>backend/tests/test_enable_history.py</code>: cleaning, the people filter, merging, links, reloads, UPDATE refused, the commands refused when deployed, who reads what and the logged looks, the Goal Agent's fallback.</li>
+  <li><code>backend/tests/test_voice_history.py</code> and scenarios Q-20 to Q-22 (set version 10): Alex reads as on screen, words only when asked, a peer hears nothing, nothing changes.</li>
+  <li><code>backend/tests/test_data_boundaries.py</code>: pay code never reads the history; access never reads it; the two past-year tables are the listed exception (A-222).</li>
+  <li><code>web/src/lib/history.test.ts</code>, <code>web/e2e/history.spec.ts</code> (desktop and phone, with axe).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="safety">9. Safety: append-only, reloads, audit, boundaries</h2>
+<ul>
+  <li><b>Append-only.</b> Every ENABLE table refuses UPDATE and TRUNCATE (trigger <code>reject_change_append_only</code>). Rows are only inserted by a load or deleted by the next load of the same year.</li>
+  <li><b>Reloads.</b> One transaction: the year's earlier <code>enable_import</code> is deleted, its rows go with it (cascade), the new rows are inserted, and the audit entry says it replaced one. 2026 will be reloaded when its year-end reviews and final ratings arrive (A-219).</li>
+  <li><b>Audit.</b> A load writes one <code>create</code> entry (subject <code>enable_history</code>, the plan year; files with SHA-256, rows and counts; no names). Looks write <code>read</code> entries (section 7).</li>
+  <li><b>Boundaries.</b> The history never reaches pay or access, and the real reports never reach git. The importer and the try command run on a developer's machine only.</li>
+  <li><b>What reaches outside.</b> On the local P&amp;O demo, Alex's answers from the history (names, goal titles, review comments when asked) go to Anthropic and ElevenLabs, as A-103 allows for that demo only.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="loaded">10. What was loaded on the demo</h2>
+<p>Database <code>perf_demo</code>, 2 Nov 2026, after a backup and the upgrade from 0024 to 0026. Counts only.</p>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Plan year</th><th class="num">People</th><th class="num">Goals</th><th class="num">Team links</th><th class="num">Reviews</th><th class="num">Review goal lines</th><th class="num">Competencies</th><th class="num">Final ratings</th></tr></thead>
+  <tbody>
+    <tr><td>2024</td><td class="num">74</td><td class="num">338</td><td class="num">50</td><td class="num">131</td><td class="num">770</td><td class="num">0</td><td class="num">70</td></tr>
+    <tr><td>2025</td><td class="num">92</td><td class="num">514</td><td class="num">113</td><td class="num">154</td><td class="num">984</td><td class="num">1,568</td><td class="num">84</td></tr>
+    <tr><td>2026</td><td class="num">115</td><td class="num">560</td><td class="num">153</td><td class="num">82</td><td class="num">552</td><td class="num">0</td><td class="num">0</td></tr>
+  </tbody>
+</table></div>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>Left out or not linked</th><th class="num">2024</th><th class="num">2025</th><th class="num">2026</th></tr></thead>
+  <tbody>
+    <tr><td>Review goal lines with no goal of the same title</td><td class="num">173</td><td class="num">110</td><td class="num">141</td></tr>
+    <tr><td>Team links to someone not in the demo</td><td class="num">7</td><td class="num">25</td><td class="num">18</td></tr>
+    <tr><td>Blank saved drafts skipped</td><td class="num">88</td><td class="num">171</td><td class="num">0</td></tr>
+    <tr><td>Excel errors (<code>#NAME?</code>) stored as empty</td><td class="num">5</td><td class="num">3</td><td class="num">7</td></tr>
+    <tr><td>Reports not in the export for that year</td><td class="num">1</td><td class="num">0</td><td class="num">3</td></tr>
+  </tbody>
+</table></div>
+<p>The Goal Agent now has last year's goals as context for 91 of the 123 demo people, about 4 goals each (at most 10).</p>
+
+<!-- ============================================================ -->
+<h2 id="decisions">11. Decisions and what is left</h2>
+<div class="table-wrap scroll"><table>
+  <thead><tr><th>ID</th><th>Project decision (2 Nov 2026)</th></tr></thead>
+  <tbody>
+    <tr><td>A-218</td><td>Only the people in today's P&amp;O demo organisation, with all their history.</td></tr>
+    <tr><td>A-219</td><td>Plan years 2024, 2025 and 2026; 2026 as ENABLE holds it now, reloaded when its H2 reviews and final ratings arrive.</td></tr>
+    <tr><td>A-220</td><td>Tables, import command, read-only Past years screens, the Goal Agent's last-year context, Alex reading as on screen.</td></tr>
+    <tr><td>A-221</td><td>Goals and team links as goals (P1); reviews, competencies and final ratings as ratings (P3), past years released; every look at someone else's logged.</td></tr>
+    <tr><td>A-222</td><td>The person's grade, job and manager as ENABLE recorded them that year may be kept, as history only, never for access.</td></tr>
+    <tr><td>A-223</td><td>ENABLE's rating words are shown beside the code, marked as ENABLE's; EE, ME, NI and U are still not expanded (I-9).</td></tr>
+    <tr><td>A-224</td><td>Past years shows one folding panel per year, the newest open.</td></tr>
+    <tr><td>A-225</td><td>The history stays in its own tables, apart from the system's own, as ordinary PostgreSQL rows with plain text and no embeddings; the tables read one person at a time have an index by person, then year.</td></tr>
+    <tr><td>A-226</td><td>2027 goal setting runs on the system: the history ends with 2026, no fallback load of 2027 goals from ENABLE, and 2026 is loaded again before go-live once complete. The go-live date stays open.</td></tr>
+    <tr><td>A-227</td><td>A vector database and embeddings: decided when that work starts (4C, T-12); nothing built for it now.</td></tr>
+  </tbody>
+</table></div>
+<div class="note">
+  <b>Still open or later</b>
+  <ul>
+    <li>2026's year-end reviews and final ratings: loaded again when ENABLE has them, before go-live (A-219, A-226).</li>
+    <li>A vector database for the Goal Agent: decided when that work starts (A-227, T-12).</li>
+    <li>Everyone beyond P&amp;O: needs Oracle HCM's employee numbers to map people (4A; X-04, X-05).</li>
+    <li>The history in the calibration room (plan R3-2B).</li>
+    <li>The 2025 competencies and 2024 values levels may be the Manifesto criteria (I-9).</li>
+    <li>8 rehired people have two employee numbers in ENABLE; only the current one maps.</li>
+    <li>ENABLE's managers at the time give a past reporting line the people source does not keep (X-05).</li>
+  </ul>
+</div>
+
+<footer>Made from the code on branch <code>enable-history</code> (migration 0026) and <code>docs/domain_model.md</code>, "ENABLE history". Counts are totals only; no person is named except the made-up people of the test organisation.</footer>
+</main>
+</body>
+</html>

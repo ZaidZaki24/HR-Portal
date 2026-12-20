@@ -1,0 +1,74 @@
+# The backend API. Reached only by the web app (the browser never calls it
+# directly), so it has no Route.
+apiVersion: v1
+kind: Service
+metadata:
+  name: perf-api
+  labels:
+    app.kubernetes.io/name: perf-api
+spec:
+  selector:
+    app.kubernetes.io/name: perf-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perf-api
+  labels:
+    app.kubernetes.io/name: perf-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: perf-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: perf-api
+        perf.jazz/db-client: "true"
+    spec:
+      containers:
+        - name: api
+          image: perf-backend
+          command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+          envFrom:
+            - configMapRef:
+                name: perf-config
+            - secretRef:
+                name: perf-app
+          env:
+            - name: DB_APP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: perf-db
+                  key: app-password
+            - name: PERF_DATABASE_URL
+              value: postgresql+psycopg://perf_app:$(DB_APP_PASSWORD)@perf-db:5432/perf
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health/ready
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health/live
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

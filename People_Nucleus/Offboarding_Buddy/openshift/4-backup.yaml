@@ -1,0 +1,67 @@
+# Nightly database backup (02:00 Pakistan time), kept for 14 days.
+# Paste into OpenShift: top bar "+" (Import YAML) -> Create.
+# Test it right away: Search -> CronJob -> jazzmin-db-backup -> Actions -> Start Job.
+# Creates:
+#   - jazzmin-db-backups  a separate 5 GB disk that holds the dump files
+#   - jazzmin-db-backup   the scheduled job (pg_dump of the whole database)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jazzmin-db-backups
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+spec:
+  accessModes: [ReadWriteOnce]
+  # the storage class every other disk in people-org uses (the cluster has no default)
+  storageClassName: kasten-sc
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: jazzmin-db-backup
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Asia/Karachi
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: image-registry.openshift-image-registry.svc:5000/openshift/postgresql:15-el9
+              command:
+                - /bin/bash
+                - -c
+                - |
+                  set -euo pipefail
+                  file=/backups/jazzmin-$(date +%Y-%m-%d-%H%M).dump
+                  pg_dump -h jazzmin-db -U "$PGUSER" -d "$PGDATABASE" -Fc -f "$file"
+                  echo "wrote $file ($(du -h "$file" | cut -f1))"
+                  find /backups -name 'jazzmin-*.dump' -mtime +14 -print -delete
+              env:
+                - name: PGUSER
+                  valueFrom: { secretKeyRef: { name: jazzmin-db, key: database-user } }
+                - name: PGPASSWORD
+                  valueFrom: { secretKeyRef: { name: jazzmin-db, key: database-password } }
+                - name: PGDATABASE
+                  valueFrom: { secretKeyRef: { name: jazzmin-db, key: database-name } }
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { cpu: 500m, memory: 256Mi }
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: jazzmin-db-backups

@@ -1,0 +1,62 @@
+name: Performance browser tests (full)
+
+# Every browser test, desktop and phone, including the microphone and
+# reminders tests (A-214). Nightly on main and from the "Run workflow" button;
+# it does not block pull requests or deploys. A failure shows on the Actions tab.
+#
+# The nightly run is skipped when nothing under Performance/ (or these two
+# workflows) reached main in the last 30 hours: the suite takes ~35 minutes
+# of hosted Actions time, and re-testing unchanged code finds nothing new.
+# 30 rather than 24 hours because scheduled runs often start hours late; a
+# change near the edge may be tested twice, never zero times. "Run workflow"
+# always runs.
+on:
+  schedule:
+    - cron: "17 21 * * *" # 02:17 Pakistan time (off the hour: fewer delays)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-e2e-full
+  cancel-in-progress: false
+
+jobs:
+  changed:
+    name: Anything new in Performance?
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'schedule'
+        with:
+          fetch-depth: 0
+      - id: check
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != schedule ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # --first-parent: a merged PR counts at the time it was merged (its
+          # merge commit), not when its own commits were written.
+          new=$(git log --first-parent --since="30 hours ago" --format='%h %s' HEAD -- \
+            Performance .github/workflows/perf-e2e.yml .github/workflows/perf-e2e-full.yml)
+          if [ -n "$new" ]; then
+            echo "Changed since the last nightly run:"; echo "$new"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing new in Performance in the last 30 hours; skipping the full suite."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  full:
+    name: Browser tests (full)
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    uses: ./.github/workflows/perf-e2e.yml
+    with:
+      script: test:e2e
+      timeout-minutes: 120

@@ -1,0 +1,21 @@
+# Unpinned minimums so pip resolves prebuilt wheels for your Python (incl. 3.14).
+# pydantic is pulled in transitively by fastapi — no need to pin it here.
+fastapi>=0.162.5
+uvicorn[standard]>=0.54.0
+boto3>=1.44.2
+python-dotenv>=1.2.4
+PyJWT>=2.15.1   # replaces python-jose (drops vulnerable transitive 'ecdsa'; app uses HS256)
+python-multipart>=0.0.33
+requests>=2.34.2
+# SQL Server (HR's AI_Hiring warehouse). pymssql, not pyodbc — pyodbc needs
+# Microsoft's msodbcsql18 installed at OS level, which the deploy box cannot
+# fetch. pymssql ships self-contained manylinux wheels.
+pymssql>=2.3
+
+# Local OCR (OCR_BACKEND=local) — embedded-text extraction. Scanned-page OCR
+# additionally needs the tesseract + poppler binaries and pytesseract/pdf2image.
+pypdf>=7.1.0
+
+# PostgreSQL backend (shared DB for multi-pod / HA)
+psycopg[binary]>=3.3.9
+psycopg-pool>=3.3.3

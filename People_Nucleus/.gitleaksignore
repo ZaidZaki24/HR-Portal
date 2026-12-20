@@ -1,0 +1,14 @@
+# Reviewed false positives in the import commits (gitleaks fingerprints).
+# Performance: development-only key in examples/tests (also covered by .gitleaks.toml)
+4ade53efa8432897e103739eb0a6b5d15a28f2cf:Performance/backend/.env.example:generic-api-key:50
+4ade53efa8432897e103739eb0a6b5d15a28f2cf:Performance/backend/tests/test_deployment_safety.py:generic-api-key:17
+# Performance: a settings key name ("upward_pulse_h1"), not a credential
+4ade53efa8432897e103739eb0a6b5d15a28f2cf:Performance/backend/tests/test_feedback.py:generic-api-key:362
+# Offboarding Buddy: empty ANAM_API_KEY followed by a non-secret avatar id
+fc6b7445770531b1d1af91839b5a65cb47689b49:Offboarding_Buddy/backend/.env.example:generic-api-key:39
+# Offboarding Buddy: CI smoke test using $TOKEN from an earlier step
+fc6b7445770531b1d1af91839b5a65cb47689b49:Offboarding_Buddy/.github/workflows/ci.yml:curl-auth-header:157
+# Talent Acquisition: set_cookie(..., token, ...) call, no literal
+a5d0e6447025c08959091a57c62e673dd888c24f:Talent_Acquisition/backend/app/core/auth.py:generic-api-key:190
+# Performance: decision text naming the API field older_than_18_months, no secret
+c92876fc49ab20eb4665a7ae635625e75bbbf20c:Performance/docs/open_items.md:generic-api-key:568

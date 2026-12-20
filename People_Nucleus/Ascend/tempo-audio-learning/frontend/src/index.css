@@ -1,0 +1,591 @@
+@import "tailwindcss";
+
+/*
+  Tempo "Signal" design system
+  - Near-black navy ground with a faint grid, concentric signal rings and soft teal
+    rain (AmbientBackdrop) behind frosted-glass panels.
+  - Teal accent for actions and data; the teal -> aqua -> sky gradient is reserved
+    for progress, the main Play buttons and brand moments.
+  - Geist for UI and display, Geist Mono (wide-tracked, uppercase) for small labels.
+  - slate-* and zinc-* are remapped onto one cool-neutral ramp so every component
+    shares the same greys.
+  - The JW logo keeps its own colours: it is the brand mark, not part of the palette.
+*/
+@theme {
+  /* Semantic surfaces */
+  --color-ground: #05070c;
+  --color-panel: #0b1018;
+  --color-raised: #111826;
+  --color-hover: #18212f;
+  --color-line: #1b2433;
+  /* Frosted glass over the ambient backdrop */
+  --color-glass: rgb(9 13 21 / 0.5);
+  --color-glass-strong: rgb(13 19 30 / 0.9);
+  --color-glass-edge: rgb(255 255 255 / 0.07);
+  --color-glass-highlight: rgb(255 255 255 / 0.05);
+
+  /* Ink */
+  --color-fg: #eaf0f7;
+  --color-fg-muted: #95a3b5;
+  --color-fg-subtle: #66758a;
+
+  /* Accent + signal gradient stops */
+  --color-accent: #2fe0c4;
+  --color-accent-press: #1fc7ad;
+  --color-on-accent: #03130f;
+  /* Text and icons over cover art or a dark scrim: white in both themes */
+  --color-on-media: #ffffff;
+  --color-brand-a: #6ff5dc;
+  --color-brand-b: #2fe0c4;
+  --color-brand-c: #38bdf8;
+  --color-warn: #fbbf24;
+
+  /* Legacy brand aliases (older classes resolve to the Signal palette) */
+  --color-brand-orange: #6ff5dc;
+  --color-brand-magenta: #2fe0c4;
+  --color-brand-purple: #38bdf8;
+  --color-brand-cyan: #2fe0c4;
+  --color-brand-cyan-hover: #1fc7ad;
+  --color-brand-blue: #38bdf8;
+  --color-brand-black: #05070c;
+  --color-brand-dark: #0b1018;
+  --color-brand-surface: #111826;
+  --color-brand-gray: #95a3b5;
+  --color-brand-light: #eaf0f7;
+
+  /* One cool-neutral ramp for slate + zinc */
+  --color-slate-50: #f5f8fb;
+  --color-slate-100: #e8eef5;
+  --color-slate-200: #cfd8e3;
+  --color-slate-300: #b4c0ce;
+  --color-slate-400: #95a3b5;
+  --color-slate-500: #66758a;
+  --color-slate-600: #4a5668;
+  --color-slate-700: #334050;
+  --color-slate-800: #1c2635;
+  --color-slate-900: #111826;
+  --color-slate-950: #070b12;
+
+  --color-zinc-50: #f5f8fb;
+  --color-zinc-100: #e8eef5;
+  --color-zinc-200: #cfd8e3;
+  --color-zinc-300: #b4c0ce;
+  --color-zinc-400: #95a3b5;
+  --color-zinc-500: #66758a;
+  --color-zinc-600: #4a5668;
+  --color-zinc-700: #334050;
+  --color-zinc-800: #1c2635;
+  --color-zinc-900: #111826;
+  --color-zinc-950: #070b12;
+
+  /* Type */
+  --font-sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Geist", "Inter", -apple-system, sans-serif;
+  --font-condensed: "Geist", -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ---------- Light theme ----------
+  Switched by data-theme="light" on <html> (set before first paint in index.html).
+  Tailwind's white is the "ink" the dark UI draws with (text-white, bg-white/10 tints,
+  border-white/10 hairlines), so in light mode it becomes dark ink and all of those flip
+  with it. black stays black, so modal scrims and shadows still read on a light page.
+  .theme-dark keeps a surface dark (intro, login, drive mode, full-screen player). */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *):not(:where(.theme-dark, .theme-dark *)));
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ground: #e9eef4;
+  --color-panel: #f8fafc;
+  --color-raised: #eef2f7;
+  --color-hover: #e3e9f0;
+  --color-line: #d9e0e9;
+  --color-glass: rgb(255 255 255 / 0.7);
+  --color-glass-strong: rgb(255 255 255 / 0.94);
+  --color-glass-edge: rgb(10 18 32 / 0.08);
+  --color-glass-highlight: rgb(255 255 255 / 0.8);
+
+  --color-fg: #0a1220;
+  --color-fg-muted: #475467;
+  --color-fg-subtle: #5b697c;
+
+  --color-accent: #0f766e;
+  --color-accent-press: #115e59;
+  --color-on-accent: #ffffff;
+  --color-brand-a: #0f766e;
+  --color-brand-b: #0e7490;
+  --color-brand-c: #1d4ed8;
+  --color-brand-orange: #0f766e;
+  --color-brand-magenta: #0e7490;
+  --color-brand-purple: #1d4ed8;
+  --color-warn: #a16207;
+  --color-white: #0a1220;
+
+  --color-brand-cyan: #0f766e;
+  --color-brand-cyan-hover: #115e59;
+  --color-brand-black: #e9eef4;
+  --color-brand-dark: #f8fafc;
+  --color-brand-surface: #eef2f7;
+  --color-brand-gray: #475467;
+  --color-brand-light: #0a1220;
+
+  --color-slate-50: #0a1220;
+  --color-slate-100: #172133;
+  --color-slate-200: #263246;
+  --color-slate-300: #344054;
+  --color-slate-400: #475467;
+  --color-slate-500: #5b697c;
+  --color-slate-600: #98a4b5;
+  --color-slate-700: #c9d2dd;
+  --color-slate-800: #dde4ec;
+  --color-slate-900: #e9eef4;
+  --color-slate-950: #f4f7fa;
+
+  --color-zinc-50: #0a1220;
+  --color-zinc-100: #172133;
+  --color-zinc-200: #263246;
+  --color-zinc-300: #344054;
+  --color-zinc-400: #475467;
+  --color-zinc-500: #5b697c;
+  --color-zinc-600: #98a4b5;
+  --color-zinc-700: #c9d2dd;
+  --color-zinc-800: #dde4ec;
+  --color-zinc-900: #e9eef4;
+  --color-zinc-950: #f4f7fa;
+}
+
+:root:not([data-theme="light"]) {
+  color-scheme: dark;
+}
+
+/* Surfaces that stay dark in light mode (same values as @theme above). */
+:root[data-theme="light"] .theme-dark {
+  color-scheme: dark;
+  --color-ground: #05070c;
+  --color-panel: #0b1018;
+  --color-raised: #111826;
+  --color-hover: #18212f;
+  --color-line: #1b2433;
+  --color-glass: rgb(9 13 21 / 0.5);
+  --color-glass-strong: rgb(13 19 30 / 0.9);
+  --color-glass-edge: rgb(255 255 255 / 0.07);
+  --color-glass-highlight: rgb(255 255 255 / 0.05);
+  --color-fg: #eaf0f7;
+  --color-fg-muted: #95a3b5;
+  --color-fg-subtle: #66758a;
+  --color-accent: #2fe0c4;
+  --color-accent-press: #1fc7ad;
+  --color-on-accent: #03130f;
+  --color-brand-a: #6ff5dc; --color-brand-b: #2fe0c4; --color-brand-c: #38bdf8;
+  --color-brand-orange: #6ff5dc; --color-brand-magenta: #2fe0c4; --color-brand-purple: #38bdf8;
+  --color-warn: #fbbf24;
+  --color-white: #ffffff;
+  --color-slate-50: #f5f8fb; --color-slate-100: #e8eef5; --color-slate-200: #cfd8e3; --color-slate-300: #b4c0ce;
+  --color-slate-400: #95a3b5; --color-slate-500: #66758a; --color-slate-600: #4a5668; --color-slate-700: #334050;
+  --color-slate-800: #1c2635; --color-slate-900: #111826; --color-slate-950: #070b12;
+  --color-zinc-50: #f5f8fb; --color-zinc-100: #e8eef5; --color-zinc-200: #cfd8e3; --color-zinc-300: #b4c0ce;
+  --color-zinc-400: #95a3b5; --color-zinc-500: #66758a; --color-zinc-600: #4a5668; --color-zinc-700: #334050;
+  --color-zinc-800: #1c2635; --color-zinc-900: #111826; --color-zinc-950: #070b12;
+}
+
+/* Brief colour crossfade while the theme switches (never on load). */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: background-color 240ms ease, color 240ms ease, border-color 240ms ease, fill 240ms ease !important;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  h1, h2, h3, .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+/* ---------- Motion primitives ---------- */
+
+@keyframes tempo-enter {
+  from {
+    opacity: var(--enter-opacity, 1);
+    transform: translate3d(0, var(--enter-ty, 0), 0) scale(var(--enter-scale, 1));
+  }
+}
+
+@keyframes tempo-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+}
+
+/* Replaces the tailwindcss-animate classes the components already use. */
+@utility animate-in {
+  animation: tempo-enter 240ms var(--ease-out) both;
+}
+@utility fade-in {
+  --enter-opacity: 0;
+}
+@utility zoom-in-95 {
+  --enter-scale: 0.96;
+}
+@utility slide-in-from-bottom-4 {
+  --enter-ty: 1rem;
+}
+@utility slide-in-from-top-2 {
+  --enter-ty: -0.5rem;
+}
+
+/* Staggered page-section entrance. Set --i on each element. */
+@utility rise {
+  animation: tempo-rise 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* Tactile press feedback for buttons and cards. */
+@utility press {
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease, opacity 150ms ease;
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Now-playing equalizer: constant, meaningful motion, so linear. */
+@keyframes tempo-eq {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@utility eq-bar {
+  display: inline-block;
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: tempo-eq 900ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Scrollbars ---------- */
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-slate-700) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-slate-700);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-slate-600);
+  background-clip: padding-box;
+}
+
+/* ---------- Range inputs (player scrubber, volume) ---------- */
+
+.tempo-range {
+  --pct: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.tempo-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--color-fg) var(--pct), var(--color-slate-700) var(--pct));
+}
+.tempo-range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-slate-700);
+}
+.tempo-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-fg);
+}
+.tempo-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 9999px;
+  background: var(--color-fg);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.tempo-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--color-fg);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.tempo-range:hover::-webkit-slider-runnable-track,
+.tempo-range:focus-visible::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--color-accent) var(--pct), var(--color-slate-700) var(--pct));
+}
+.tempo-range:hover::-moz-range-progress,
+.tempo-range:focus-visible::-moz-range-progress {
+  background: var(--color-accent);
+}
+.tempo-range:hover::-webkit-slider-thumb,
+.tempo-range:focus-visible::-webkit-slider-thumb,
+.tempo-range:hover::-moz-range-thumb,
+.tempo-range:focus-visible::-moz-range-thumb {
+  opacity: 1;
+}
+.tempo-range:focus-visible {
+  outline: none;
+}
+
+/* ---------- Signal gradient ---------- */
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(90deg, var(--color-brand-a) 0%, var(--color-brand-b) 55%, var(--color-brand-c) 100%);
+}
+@utility text-brand-gradient {
+  background-image: linear-gradient(90deg, var(--color-brand-a) 0%, var(--color-brand-b) 50%, var(--color-brand-c) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Signature CTA on the signal gradient. */
+@utility btn-brand {
+  background-image: linear-gradient(100deg, var(--color-brand-a) 0%, var(--color-brand-b) 50%, var(--color-brand-c) 100%);
+  color: var(--color-on-accent);
+  transition: transform 160ms var(--ease-out), filter 150ms ease;
+  &:hover {
+    filter: brightness(1.08) saturate(1.05);
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ---------- Intro: "Press play. Level up." ---------- */
+
+@keyframes splash-logo-in {
+  from { opacity: 0; transform: scale(0.86); }
+}
+@keyframes splash-press {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(0.94); }
+}
+@keyframes splash-ripple {
+  from { opacity: 0.55; transform: scale(0.7); }
+  to { opacity: 0; transform: scale(2.1); }
+}
+@keyframes splash-word-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+}
+@keyframes splash-bar {
+  from { transform: scaleY(0.08); }
+}
+@keyframes splash-sheen {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+@keyframes splash-out {
+  to { opacity: 0; transform: scale(1.04); }
+}
+
+.splash-logo {
+  animation: splash-logo-in 650ms var(--ease-out) both, splash-press 360ms var(--ease-in-out) 760ms both;
+}
+.splash-ripple {
+  animation: splash-ripple 900ms var(--ease-out) 820ms both;
+}
+.splash-word {
+  animation: splash-word-in 520ms var(--ease-out) both;
+}
+.splash-sheen {
+  background-image: linear-gradient(90deg, var(--color-brand-a), var(--color-brand-b), var(--color-brand-c), var(--color-brand-a), var(--color-brand-b));
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: splash-word-in 520ms var(--ease-out) 980ms both, splash-sheen 1400ms var(--ease-out) 980ms both;
+}
+.splash-bar {
+  transform-origin: bottom;
+  animation: splash-bar 620ms var(--ease-out) both;
+}
+.splash-exit {
+  animation: splash-out 420ms var(--ease-out) forwards;
+}
+
+/* Hours meter: fill sweeps in from zero on mount, playhead travels with it. */
+@keyframes meter-fill-in {
+  from { transform: scaleX(0); }
+}
+@keyframes meter-head-in {
+  from { left: 0; opacity: 0; }
+}
+.meter-fill {
+  animation: meter-fill-in 1100ms var(--ease-out) 300ms both;
+}
+.meter-head {
+  animation: meter-head-in 1100ms var(--ease-out) 300ms both;
+}
+
+/* ---------- Signal: glass, labels, glow ---------- */
+
+/* Frosted panel over the ambient backdrop (sidebar, main, player, cards on the login page). */
+@utility glass {
+  background-color: var(--color-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: inset 0 1px 0 var(--color-glass-highlight), 0 0 0 1px var(--color-glass-edge);
+}
+/* Denser glass for menus, drawers and sticky bars that sit over busy content. */
+@utility glass-strong {
+  background-color: var(--color-glass-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: inset 0 1px 0 var(--color-glass-highlight), 0 0 0 1px var(--color-glass-edge);
+}
+
+/* Wide-tracked monospace label, as on the concept film's "JAZZWORLD" line. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-fg-subtle);
+}
+
+@utility text-glow {
+  text-shadow: 0 0 28px color-mix(in oklab, var(--color-accent) 38%, transparent), 0 0 2px color-mix(in oklab, var(--color-fg) 40%, transparent);
+}
+@utility glow-accent {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-accent) 50%, transparent), 0 8px 32px -6px color-mix(in oklab, var(--color-accent) 55%, transparent);
+}
+
+/* ---------- Ambient backdrop: grid, signal rings, rain ---------- */
+
+.ambient-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-white) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-white) 4%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 85%);
+}
+
+@keyframes signal-ripple {
+  from { transform: scale(0.35); opacity: 0.55; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+.signal-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: signal-ripple 7s var(--ease-out) infinite;
+}
+
+@keyframes glass-sheen {
+  0%, 70% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+/* A slow light sweep across a glass card. */
+.glass-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-fg) 7%, transparent), transparent);
+  animation: glass-sheen 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-ripple,
+  .glass-sheen::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Tempo mark drawing itself in (intro). Paths use pathLength="1". */
+@keyframes logo-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.logo-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: logo-draw 700ms var(--ease-out) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-draw { stroke-dashoffset: 0; animation: none; }
+}

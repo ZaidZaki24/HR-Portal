@@ -1,0 +1,181 @@
+name: Deploy Ascend
+
+# Deploys Ascend (Ascend/, the L&D learning platform) to OpenShift project
+# people-org: https://ascend-people-org.apps.ocpv2.jazz.com.pk
+# Called by ci.yml after a push to main that changed Ascend/ and passed its
+# checks; or run by hand from the Actions tab ("Run workflow").
+#
+# The cluster can't download npm packages or fonts, so — as Ascend's
+# deploy/Dockerfile expects — the app is built first and only the finished
+# standalone server is uploaded to the existing BuildConfig `ascend` (binary,
+# Docker strategy). Two jobs:
+#   build — on a GitHub-hosted machine: the Next.js build needs more memory than
+#           the self-hosted runner's 4 GiB (the first run starved it and the
+#           runner dropped off); the result travels as an artifact.
+#   ship  — on the self-hosted runner inside the Jazz network (the cluster API
+#           is private): upload, wait for the image-triggered rollout, smoke test.
+#
+# Runtime data lives on the `ascend-data` volume and is never touched here: the
+# catalogue in data-seed/ is only copied onto an EMPTY volume (entrypoint.sh).
+# Learner records and the people list never leave the cluster.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ascend
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Ascend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Ascend/package-lock.json
+
+      - name: Build the standalone server
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          test -f .next/standalone/server.js
+
+      # Exactly the layout deploy/Dockerfile copies from, packed as one file.
+      - name: Assemble the upload
+        run: |
+          U="$RUNNER_TEMP/ascend-upload"
+          rm -rf "$U" && mkdir -p "$U"
+          cp -a .next/standalone "$U/standalone"
+          cp -a .next/static "$U/static"
+          cp -a public "$U/public"
+          rm -rf "$U/public/scorm-packages"     # a symlink into the volume, made by the Dockerfile
+          # The catalogue shipped for an empty volume. Runtime learner state is
+          # gitignored and never in the checkout anyway; keep it out explicitly.
+          cp -a data "$U/data-seed"
+          rm -rf "$U/data-seed/learners" "$U/data-seed/state.json" "$U/data-seed/scorm.json" "$U/data-seed/tempo/media"
+          cp -a db "$U/db"
+          cp deploy/entrypoint.sh "$U/entrypoint.sh"
+          cp deploy/Dockerfile "$U/Dockerfile"
+          tar -czf "$RUNNER_TEMP/ascend-upload.tgz" -C "$U" .
+          du -sh "$U" "$RUNNER_TEMP/ascend-upload.tgz"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ascend-upload
+          path: ${{ runner.temp }}/ascend-upload.tgz
+          retention-days: 3
+          if-no-files-found: error
+
+  ship:
+    name: Deploy to OpenShift
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, nucleus-ta]
+    timeout-minutes: 30
+    # Secrets OPENSHIFT_TOKEN / OPENSHIFT_SERVER / OPENSHIFT_NAMESPACE (people-org).
+    environment:
+      name: ta-prod
+      url: https://ascend-people-org.apps.ocpv2.jazz.com.pk
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ascend-upload
+          path: ${{ runner.temp }}/ascend-artifact
+
+      - name: Unpack
+        run: |
+          U="$RUNNER_TEMP/ascend-upload"
+          rm -rf "$U" && mkdir -p "$U"
+          tar -xzf "$RUNNER_TEMP/ascend-artifact/ascend-upload.tgz" -C "$U"
+          test -f "$U/Dockerfile" && test -f "$U/standalone/server.js"
+          echo "UPLOAD=$U" >> "$GITHUB_ENV"
+
+      - name: Sign in to the cluster
+        env:
+          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
+          OPENSHIFT_SERVER: ${{ secrets.OPENSHIFT_SERVER }}
+          OPENSHIFT_NAMESPACE: ${{ secrets.OPENSHIFT_NAMESPACE }}
+        run: |
+          # This job's own sign-in file, removed with the job's temp folder.
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          oc login --token="$OPENSHIFT_TOKEN" --server="$OPENSHIFT_SERVER" \
+                   --certificate-authority=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          oc project "$OPENSHIFT_NAMESPACE"
+
+      - name: Build the image in OpenShift
+        run: |
+          echo "GEN_BEFORE=$(oc get deployment/ascend -o jsonpath='{.metadata.generation}')" >> "$GITHUB_ENV"
+          oc start-build ascend --from-dir="$UPLOAD" --follow --wait
+
+      - name: Wait for the rollout
+        run: |
+          # The image trigger updates the Deployment once the new image lands;
+          # wait for that (generation goes up), then for the new pod to be ready.
+          for _ in $(seq 1 24); do
+            gen=$(oc get deployment/ascend -o jsonpath='{.metadata.generation}')
+            [ "$gen" -gt "$GEN_BEFORE" ] && break
+            sleep 5
+          done
+          echo "deployment generation: $GEN_BEFORE -> $gen"
+          [ "$gen" -gt "$GEN_BEFORE" ] || { echo "The new image did not reach the Deployment." >&2; exit 1; }
+          oc rollout status deployment/ascend --timeout=8m
+
+      # Ascend reads the real data (HR employees, Nucleus hires, skills taxonomy)
+      # straight from the Nucleus database with Nucleus's own login: the
+      # Deployment only references secret nucleus-hrpg, values never leave it.
+      # Idempotent — a second run changes nothing and starts no rollout.
+      - name: Connect Ascend to the Nucleus database
+        run: |
+          # Questions and coaching use Nucleus's Anthropic key (nucleus-secret),
+          # referenced, never copied. Say whether it is there — never its value.
+          if [ -n "$(oc get secret nucleus-secret -o jsonpath='{.data.ANTHROPIC_API_KEY}' 2>/dev/null)" ]; then
+            echo "Anthropic key in nucleus-secret: present"
+          else
+            echo "::warning::nucleus-secret has no ANTHROPIC_API_KEY; Ascend keeps the key from its own secret"
+          fi
+          C=$(oc get deployment/ascend -o jsonpath='{.spec.template.spec.containers[0].name}')
+          GEN=$(oc get deployment/ascend -o jsonpath='{.metadata.generation}')
+          oc patch deployment/ascend --type=strategic -p "$(cat <<JSON
+          {"spec":{"template":{"spec":{"containers":[{"name":"$C","env":[
+            {"name":"NUCLEUS_LINK","value":"true"},
+            {"name":"NUCLEUS_DB_HOSTS","value":"10.205.164.229:6432,10.205.164.230:6432"},
+            {"name":"NUCLEUS_DB_USER","valueFrom":{"secretKeyRef":{"name":"nucleus-hrpg","key":"database-user"}}},
+            {"name":"NUCLEUS_DB_PASSWORD","valueFrom":{"secretKeyRef":{"name":"nucleus-hrpg","key":"database-password"}}},
+            {"name":"NUCLEUS_DB_NAME","valueFrom":{"secretKeyRef":{"name":"nucleus-hrpg","key":"database-name"}}},
+            {"name":"AI_PROVIDER","value":"anthropic"},
+            {"name":"ANTHROPIC_API_KEY","valueFrom":{"secretKeyRef":{"name":"nucleus-secret","key":"ANTHROPIC_API_KEY","optional":true}}},
+            {"name":"ANTHROPIC_MODEL","value":"claude-opus-5-5"},
+            {"name":"ANTHROPIC_LIGHT_MODEL","value":"claude-haiku-5-5"}
+          ]}]}}}}
+          JSON
+          )"
+          if [ "$(oc get deployment/ascend -o jsonpath='{.metadata.generation}')" != "$GEN" ]; then
+            oc rollout status deployment/ascend --timeout=8m
+          fi
+
+      # Hit the Service, not the route (self-signed wildcard cert); a redirect
+      # (to Nucleus) is a healthy answer, so don't follow it.
+      - name: Smoke test
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 http://ascend:8080/login)
+          echo "ascend /login answered $code"
+          case "$code" in 2??|3??) echo "ascend is answering" ;; *) exit 1 ;; esac
+
+      - name: Sign out
+        if: always()
+        run: oc logout || true

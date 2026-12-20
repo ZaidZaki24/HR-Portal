@@ -1,0 +1,94 @@
+# The identity the monorepo's deploy workflow uses for Jazzmin
+# (.github/workflows/ob-deploy.yml, which runs deploy-from-ghcr.sh).
+#
+# It can point Jazzmin's image streams at a new image, watch Jazzmin's
+# rollouts, read the route for the health check, and manage the one pull
+# secret the run creates. Nothing else in people-org: not the other apps,
+# not other secrets, not the database.
+#
+# Apply once (a namespace admin), then copy the token into GitHub:
+#   oc apply -f Offboarding_Buddy/openshift/6-deployer.yaml
+#   oc get secret jazzmin-deployer-token -o jsonpath='{.data.token}' | base64 -d
+#   -> People_Nucleus -> Settings -> Environments -> ob-prod -> secret JAZZMIN_OPENSHIFT_TOKEN
+# To rotate: delete the secret jazzmin-deployer-token, apply this file again,
+# and update the GitHub secret.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: jazzmin-deployer
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: jazzmin-deployer
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+rules:
+  # Point jazzmin-{api,web}:latest at an image, record the previous one.
+  - apiGroups: [image.openshift.io]
+    resources: [imagestreams]
+    resourceNames: [jazzmin-api, jazzmin-web]
+    verbs: [get, update, patch]
+  - apiGroups: [image.openshift.io]
+    resources: [imagestreamtags]
+    resourceNames: ["jazzmin-api:latest", "jazzmin-web:latest"]
+    verbs: [get, update, patch]
+  # `oc tag` may create the tag; create cannot be limited by name.
+  - apiGroups: [image.openshift.io]
+    resources: [imagestreamtags, imagestreamimports]
+    verbs: [create]
+  # A rollback to an image this cluster built reads it by digest.
+  - apiGroups: [image.openshift.io]
+    resources: [imagestreamimages]
+    verbs: [get]
+  # Watch the rollouts the image trigger starts.
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [jazzmin-api, jazzmin-web]
+    verbs: [get, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets]
+    verbs: [list, watch]
+  - apiGroups: [""]
+    resources: [pods, events]
+    verbs: [get, list, watch]
+  # The health check reads the public address.
+  - apiGroups: [route.openshift.io]
+    resources: [routes]
+    resourceNames: [jazzmin]
+    verbs: [get]
+  # The run's own pull secret: created, updated and deleted by name only.
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create]
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [jazzmin-ghcr-pull]
+    verbs: [get, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jazzmin-deployer
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: jazzmin-deployer
+subjects:
+  - kind: ServiceAccount
+    name: jazzmin-deployer
+---
+# A long-lived token for the GitHub secret (the cluster fills in .data.token).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: jazzmin-deployer-token
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+  annotations:
+    kubernetes.io/service-account.name: jazzmin-deployer
+type: kubernetes.io/service-account-token

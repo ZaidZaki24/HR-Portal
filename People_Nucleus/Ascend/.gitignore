@@ -1,0 +1,30 @@
+node_modules/
+.next/
+out/
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# Learner state and uploaded SCORM content are runtime data, not source.
+# Learner state moved from data/state.json to data/learners/<id>.json; the old
+# path no longer exists, so this rule was matching nothing and every learner's
+# assessment runs, plans and activity were being tracked. getState() re-seeds a
+# missing file, so a fresh clone still works with these ignored.
+data/learners/
+data/state.json
+data/scorm.json
+data/*.tmp
+public/scorm-packages/*
+!public/scorm-packages/.gitkeep
+
+# Uploaded competency frameworks are proprietary client HR data, uploaded at
+# runtime through the admin console — never source. Keep them out of the repo.
+*.xlsx
+*.xls
+
+# Per-machine tool permissions, not project configuration.
+.claude/settings.local.json
+
+# Tempo: media uploaded at runtime through Admin → Tempo
+data/tempo/media/

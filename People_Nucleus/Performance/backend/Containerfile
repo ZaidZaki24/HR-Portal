@@ -1,0 +1,38 @@
+# One image for the API, the worker, the voice brain and the deployment jobs
+# (migrations, loading the made-up organisation). Built inside OpenShift by the
+# perf-backend BuildConfig (deploy/openshift/build/). Each Deployment picks
+# what it runs with its own command; the default is the API.
+#
+# Red Hat UBI 9 (A-215): runs as any user ID, as OpenShift requires.
+FROM registry.access.redhat.com/ubi9/python-312
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    # The source folder is on the path for every command (uvicorn,
+    # procrastinate, alembic), so all of them run the same copy of the code.
+    PYTHONPATH=/opt/app-root/src
+
+WORKDIR /opt/app-root/src
+
+# Dependencies first, in their own layer: rebuilt only when pyproject.toml
+# changes. The package itself is uninstalled again; the code runs from the
+# source folder below.
+COPY --chown=1001:0 pyproject.toml ./
+RUN mkdir app && touch app/__init__.py \
+    && pip install . \
+    && pip uninstall --yes perf-backend \
+    && rm -rf app build ./*.egg-info
+
+# The code. .dockerignore keeps out settings files, tests, scripts and
+# anything with real people data (local/).
+COPY --chown=1001:0 . .
+
+# Readable by any user in group 0, which OpenShift's random user ID belongs to.
+RUN chgrp -R 0 /opt/app-root/src && chmod -R g=u /opt/app-root/src
+
+USER 1001
+EXPOSE 8000 8001
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

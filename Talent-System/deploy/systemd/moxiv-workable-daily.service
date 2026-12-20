@@ -1,0 +1,17 @@
+[Unit]
+Description=Daily Workable -> AI_Hiring incremental sync
+After=network-online.target moxiv-corp-nat.service ipsec.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ec2-user
+WorkingDirectory=/opt/moxiv/backend
+# --full-refs re-pulls the small reference sets (members, stages, custom
+# attributes); they have no date filter and change rarely, but they are only a
+# couple of thousand rows so a daily refresh is cheap and keeps them honest.
+ExecStart=/opt/moxiv/backend/.venv/bin/python -m app.modules.workable.daily --full-refs
+# The candidate window is tiny but events re-pull in full, so allow room.
+TimeoutStartSec=3600
+StandardOutput=append:/var/log/moxiv-workable-daily.log
+StandardError=append:/var/log/moxiv-workable-daily.log

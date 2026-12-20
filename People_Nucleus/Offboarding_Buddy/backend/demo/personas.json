@@ -1,0 +1,249 @@
+{
+  "_about": "Fictional demo leavers for Jazzmin's insight pages. Every name, number and quote is invented. Used by scripts/demo-seed.js (HR upload + interviews) and by the generator that ran the simulated interviews.",
+  "cycles": [
+    { "kind": "ASR outcome", "name": "ASR 2025", "date": "2025-07-15" },
+    { "kind": "ASR outcome", "name": "ASR 2026", "date": "2026-07-15" },
+    { "kind": "Bonus payout", "name": "Bonus 2026", "date": "2026-11-28" }
+  ],
+  "managers": [
+    { "employeeNo": "D9001", "name": "Kamran Ali", "email": "kamran.ali.demo@jazz.com.pk", "entity": "JazzCash", "department": "Product", "team": "ReadyCash Product" },
+    { "employeeNo": "D9002", "name": "Faraz Ahmed", "email": "faraz.ahmed.demo@jazz.com.pk", "entity": "JazzCash", "department": "Operations", "team": "Merchant Operations" },
+    { "employeeNo": "D9003", "name": "Saima Noor", "email": "saima.noor.demo@jazz.com.pk", "entity": "JazzCash", "department": "Risk", "team": "Credit Risk" },
+    { "employeeNo": "D9004", "name": "Tariq Mehmood", "email": "tariq.mehmood.demo@jazz.com.pk", "entity": "Jazz Mobile", "department": "Technology", "team": "Network Technology" },
+    { "employeeNo": "D9005", "name": "Nadia Hussain", "email": "nadia.hussain.demo@jazz.com.pk", "entity": "Jazz Mobile", "department": "Commercial", "team": "Brand Marketing" },
+    { "employeeNo": "D9006", "name": "Imran Shah", "email": "imran.shah.demo@jazz.com.pk", "entity": "Enterprise", "department": "Sales", "team": "Enterprise Sales" },
+    { "employeeNo": "D9007", "name": "Burak Demir", "email": "burak.demir.demo@jazz.com.pk", "entity": "Teknosys", "department": "Engineering", "team": "Platform Engineering" },
+    { "employeeNo": "D9008", "name": "Asad Rafiq", "email": "asad.rafiq.demo@jazz.com.pk", "entity": "JazzSure", "department": "Operations", "team": "Claims" },
+    { "employeeNo": "D9009", "name": "Lubna Aziz", "email": "lubna.aziz.demo@jazz.com.pk", "entity": "JLV", "department": "Growth", "team": "Venture Growth" }
+  ],
+  "teams": {
+    "ReadyCash Product": 11, "Merchant Operations": 14, "Credit Risk": 9, "Network Technology": 22, "Brand Marketing": 18,
+    "Enterprise Sales": 9, "Platform Engineering": 30, "Claims": 8, "Venture Growth": 6
+  },
+  "leavers": [
+    {
+      "employeeNo": "D1001", "name": "Ayesha Rahman", "language": "en", "team": "ReadyCash Product", "manager": "D9001", "managerSince": "2026-04-01",
+      "jobTitle": "Senior Manager, Credit Product", "grade": "L3", "skillFamily": "Credit product", "critical": true,
+      "hireDate": "2023-03-01", "lastPromotionDate": "2024-01-01", "ratings": [["FY25", "Exceeds"], ["FY24", "Exceeds"]],
+      "pay": { "date": "2026-07-15", "pct": 7, "type": "ASR" },
+      "resigned": "2026-10-20", "lastDay": "2026-11-19", "regrettable": true, "regrettableReason": "Two consecutive Exceeds, critical skill family",
+      "counterOffer": { "date": "2026-10-22", "pct": 12, "result": "declined" },
+      "events": [["Internal application declined", "2026-02-10", "Enterprise product role"], ["Internal application declined", "2026-08-14", "JLV growth role"], ["Manager change", "2026-04-01", "New line manager"]],
+      "interviewDate": "2026-10-31T10:00:00Z",
+      "persona": "You are Ayesha, a Senior Manager in Credit Product at ReadyCash (JazzCash), L3, 3 years 8 months at JazzWorld. When first asked why you're leaving, say only that a better opportunity came up. If they probe, it comes out: your last promotion was January 2024, you got two Exceeds ratings in a row and nothing moved; nobody could tell you what L4 needed from you. You applied internally twice: an Enterprise product role in February and a JLV growth role in August, both declined. The second decline came two weeks after the July pay review gave you +7% and no promotion; that week you started looking. You resigned on 20 October. The offer: Head of Lending Products at Bazaar Bank, a digital bank, one level up, about 40% more base plus ESOP. You weren't looking for money; the money found you after you'd decided. Plus 15% without the role wouldn't have mattered; JazzWorld offered a 12% counter-offer on 22 October and you declined: it confirmed the money was there and the role wasn't. Your new manager (since April) is not a bad person, he just never asked what you wanted; always travelling, no career conversation in 7 months, no feedback. Be guarded about the manager at first and only open up when asked a second time. The ReadyCash team is the best you've worked with, that's what made it hard. You'd come back for an L4 role (7/10). You'd recommend JazzCash as an employer 6/10. For your manager: define what L4 takes and tell people early. Nothing for leadership.",
+      "destination": "Bazaar Bank"
+    },
+    {
+      "employeeNo": "D1002", "name": "Sana Tariq", "language": "en", "team": "ReadyCash Product", "manager": "D9001", "managerSince": "2026-04-01",
+      "jobTitle": "Product Manager", "grade": "L2", "skillFamily": "Credit product", "critical": false,
+      "hireDate": "2022-06-01", "lastPromotionDate": "2023-07-01", "ratings": [["FY25", "Exceeds"], ["FY24", "Meets"]],
+      "pay": { "date": "2026-07-15", "pct": 6, "type": "ASR" },
+      "resigned": "2026-08-25", "lastDay": "2026-09-24", "regrettable": true, "regrettableReason": "Exceeds, strong product pipeline",
+      "events": [["Internal application declined", "2026-07-30", "Risk analytics product role"]],
+      "interviewDate": "2026-09-05T09:30:00Z",
+      "persona": "You are Sana, a Product Manager (L2) in ReadyCash Product at JazzCash, 4 years. You're leaving because you can't see a path up: no promotion since July 2023, and an internal move to a risk analytics product role was declined at the end of July, two weeks after a +6% pay review. You're joining Bazaar Bank as a Senior Product Manager for about 35% more. Your manager changed in April and the new one hasn't had a growth conversation with you. You liked the team and the products. Maybe 6/10 you'd come back. For your manager: give people a real growth plan, not just praise. For leadership: nothing.",
+      "destination": "Bazaar Bank"
+    },
+    {
+      "employeeNo": "D1003", "name": "Usama Qureshi", "language": "ur", "team": "ReadyCash Product", "manager": "D9001", "managerSince": "2026-04-01",
+      "jobTitle": "Product Analyst", "grade": "L2", "skillFamily": "Credit product", "critical": true,
+      "hireDate": "2021-09-01", "lastPromotionDate": "2023-01-01", "ratings": [["FY25", "Meets"], ["FY24", "Meets"]],
+      "pay": { "date": "2026-07-15", "pct": 5, "type": "ASR" },
+      "resigned": "2026-09-10", "lastDay": "2026-10-10", "regrettable": true, "regrettableReason": "Only analyst on the credit scoring models",
+      "events": [],
+      "interviewDate": "2026-09-22T11:00:00Z",
+      "persona": "You are Usama, a Product Analyst (L2) in ReadyCash Product at JazzCash, 5 years, the only analyst who knows the credit scoring models. You're leaving mainly because growth stopped: no promotion since January 2023 and the July pay review gave just 5%. When the manager changed in April the new manager didn't know your work and nobody spoke up for you. Bazaar Bank offered a senior analyst role with about 30% more, and two of your old teammates already went there. You'd come back if there were a clear promotion path. For your manager: notice the people who keep things running. Nothing for leadership.",
+      "destination": "Bazaar Bank"
+    },
+    {
+      "employeeNo": "D1004", "name": "Hira Saeed", "language": "en", "team": "ReadyCash Product", "manager": "D9001", "managerSince": "2026-04-01",
+      "jobTitle": "Associate, Product Marketing", "grade": "L1", "skillFamily": "Marketing", "critical": false,
+      "hireDate": "2025-01-15", "lastPromotionDate": null, "ratings": [["FY25", "Meets"]],
+      "pay": { "date": "2026-07-15", "pct": 4, "type": "ASR" },
+      "resigned": "2026-10-05", "lastDay": "2026-11-04", "regrettable": false,
+      "events": [],
+      "interviewDate": "2026-10-16T08:30:00Z",
+      "persona": "You are Hira, an Associate in Product Marketing at JazzCash, under 2 years. You're leaving for money: Daraz offered about 25% more for a similar marketing role and you need it for family reasons. You liked your team and your manager was fine. Workload was normal. You'd recommend JazzCash to a fresh graduate. You might come back later, 6/10. Nothing for your manager or leadership.",
+      "destination": "Daraz"
+    },
+    {
+      "employeeNo": "D1005", "name": "Rabail Hassan", "language": "ur", "team": "Merchant Operations", "manager": "D9002", "managerSince": "2025-05-01",
+      "jobTitle": "Operations Lead", "grade": "L3", "skillFamily": "Payments operations", "critical": true,
+      "hireDate": "2019-02-01", "lastPromotionDate": "2023-04-01", "ratings": [["FY25", "Exceeds"], ["FY24", "Exceeds"]],
+      "pay": { "date": "2026-07-15", "pct": 8, "type": "ASR" },
+      "resigned": "2026-08-12", "lastDay": "2026-09-11", "regrettable": true, "regrettableReason": "Runs merchant onboarding; two Exceeds",
+      "events": [["Manager change", "2025-05-01", "New line manager"]],
+      "interviewDate": "2026-08-24T10:00:00Z",
+      "persona": "You are Rabail, Operations Lead in Merchant Operations at JazzCash, 7 years. You're leaving because of your manager (since May 2025): he micromanages every decision, presents the team's results as his own in leadership reviews, and changes priorities every week; you used to love this job. The long hours got worse because of the rework. You're joining Easypaisa at the same level for about 20% more, but the money isn't the reason. If the manager had changed you would have stayed. You'd come back under a different manager, 8/10. For your manager: trust your team and give credit where it's due. For leadership: listen to the team before it's too late.",
+      "destination": "Easypaisa"
+    },
+    {
+      "employeeNo": "D1006", "name": "Bilal Akhtar", "language": "en", "team": "Merchant Operations", "manager": "D9002", "managerSince": "2025-05-01",
+      "jobTitle": "Operations Specialist", "grade": "L2", "skillFamily": "Payments operations", "critical": false,
+      "hireDate": "2022-03-01", "lastPromotionDate": "2024-03-01", "ratings": [["FY25", "Meets"], ["FY24", "Exceeds"]],
+      "pay": { "date": "2026-07-15", "pct": 5, "type": "ASR" },
+      "resigned": "2026-09-01", "lastDay": "2026-10-01", "regrettable": true, "regrettableReason": "Strong on merchant disputes",
+      "events": [],
+      "interviewDate": "2026-09-11T09:00:00Z",
+      "persona": "You are Bilal, an Operations Specialist in Merchant Operations at JazzCash, 4.5 years. You're leaving because the manager criticises people in front of everyone and never recognises good work; after the July review your rating dropped to Meets with no explanation. You're going to HBL for about 15% more. You'd stay if there was a different manager and some recognition. The team members were great to each other. For your manager: say thank you sometimes, and give feedback in private. Nothing for leadership.",
+      "destination": "HBL"
+    },
+    {
+      "employeeNo": "D1007", "name": "Zainab Malik", "language": "en", "team": "Merchant Operations", "manager": "D9002", "managerSince": "2025-05-01",
+      "jobTitle": "Operations Analyst", "grade": "L1", "skillFamily": "Payments operations", "critical": false,
+      "hireDate": "2024-02-01", "lastPromotionDate": null, "ratings": [["FY25", "Meets"]],
+      "pay": { "date": "2026-07-15", "pct": 4, "type": "ASR" },
+      "resigned": "2026-10-15", "lastDay": "2026-11-14", "regrettable": false,
+      "events": [],
+      "interviewDate": "2026-10-27T12:00:00Z",
+      "disclosure": true,
+      "persona": "You are Zainab, an Operations Analyst in Merchant Operations at JazzCash, under 3 years. You're leaving mainly because of the manager and the hours. When asked about your manager, disclose this: in a team meeting in September he shouted at you, called you useless in front of everyone and said he would make sure you lose your job if you complained to HR; it happened twice and you never reported it because you were scared. Answer follow-up questions about it honestly. Otherwise: long hours at month end, you're going to Careem for about 10% more. Nothing for your manager. Nothing for leadership.",
+      "destination": "Careem"
+    },
+    {
+      "employeeNo": "D1008", "name": "Hamid Raza", "language": "en", "team": "Credit Risk", "manager": "D9003", "managerSince": "2024-01-01",
+      "jobTitle": "Senior Risk Analyst", "grade": "L3", "skillFamily": "Risk analytics", "critical": true,
+      "hireDate": "2020-08-01", "lastPromotionDate": "2022-09-01", "ratings": [["FY25", "Exceeds"], ["FY24", "Exceeds"]],
+      "pay": { "date": "2026-07-15", "pct": 7, "type": "ASR" },
+      "resigned": "2026-07-30", "lastDay": "2026-08-29", "regrettable": true, "regrettableReason": "Built the early-default model",
+      "events": [],
+      "interviewDate": "2026-08-10T10:30:00Z",
+      "persona": "You are Hamid, Senior Risk Analyst in Credit Risk at JazzCash, 6 years. You're leaving because of the hours: every month end and every regulatory submission means late nights and weekends, for two years now, and your requests for one more analyst were turned down. The July pay review (+7%) was the last straw. Standard Chartered offered 25% more with normal hours. Your manager is supportive but couldn't get headcount. You'd come back for a role with sane hours, 7/10. For your manager: keep pushing for headcount. For leadership: fund the risk team properly.",
+      "destination": "Standard Chartered"
+    },
+    {
+      "employeeNo": "D1009", "name": "Ahmed Khan", "language": "ur", "team": "Network Technology", "manager": "D9004", "managerSince": "2023-02-01",
+      "jobTitle": "Senior Network Engineer", "grade": "L3", "skillFamily": "Core network", "critical": true,
+      "hireDate": "2020-01-15", "lastPromotionDate": "2023-03-01", "ratings": [["FY25", "Exceeds"], ["FY24", "Meets"]],
+      "pay": { "date": "2026-07-15", "pct": 6, "type": "ASR" },
+      "resigned": "2026-08-20", "lastDay": "2026-10-19", "regrettable": true, "regrettableReason": "Core network, hard to replace",
+      "counterOffer": { "date": "2026-08-25", "pct": 20, "result": "declined" },
+      "events": [["Stay conversation", "2026-08-05", "HRBP and manager"]],
+      "interviewDate": "2026-09-01T07:30:00Z",
+      "persona": "You are Ahmed, a Senior Network Engineer in Network Technology at Jazz Mobile in Lahore, 6.5 years. du in Dubai offered you a senior core network role at more than double the pay, tax free; money for your family is the main reason, plus no senior role opening here. Your manager and HRBP did have a conversation with you in early August and JazzWorld offered a 20% counter-offer, which you declined because the gap was too big. You like the team. You'd come back if a senior role opened, 8/10. For your manager: thank you for trying. Nothing for leadership.",
+      "destination": "du"
+    },
+    {
+      "employeeNo": "D1010", "name": "Omer Farooq", "language": "en", "team": "Network Technology", "manager": "D9004", "managerSince": "2023-02-01",
+      "jobTitle": "Cloud Engineer", "grade": "L2", "skillFamily": "Cloud", "critical": false,
+      "hireDate": "2022-05-01", "lastPromotionDate": null, "ratings": [["FY25", "Exceeds"], ["FY24", "Exceeds"]],
+      "pay": { "date": "2026-07-15", "pct": 6, "type": "ASR" },
+      "resigned": "2026-09-18", "lastDay": "2026-11-17", "regrettable": true, "regrettableReason": "Two Exceeds, cloud skills",
+      "events": [["Internal application declined", "2026-06-20", "Cloud architecture role"]],
+      "interviewDate": "2026-09-29T09:00:00Z",
+      "persona": "You are Omer, a Cloud Engineer (L2) in Network Technology at Jazz Mobile, 4 years, never promoted despite two Exceeds. You asked three times for AWS certification support and it was never approved, and an internal move to the cloud architecture role was declined in June. STC in Riyadh offered a cloud role at about 90% more. You'd have stayed for a promotion and real training. You'd come back, 6/10. For your manager: approve the certifications people ask for. Nothing for leadership.",
+      "destination": "STC"
+    },
+    {
+      "employeeNo": "D1011", "name": "Faizan Butt", "language": "en", "team": "Network Technology", "manager": "D9004", "managerSince": "2023-02-01",
+      "jobTitle": "NOC Engineer", "grade": "L1", "skillFamily": "Core network", "critical": false,
+      "hireDate": "2024-06-01", "lastPromotionDate": null, "ratings": [["FY25", "Meets"]],
+      "pay": { "date": "2026-07-15", "pct": 4, "type": "ASR" },
+      "resigned": "2026-10-28", "lastDay": "2026-11-27", "regrettable": false,
+      "events": [],
+      "interviewDate": "2026-11-03T08:00:00Z",
+      "persona": "You are Faizan, a NOC Engineer at Jazz Mobile, 2 years. You're leaving because of rotating night shifts; your health and family time suffered. Nayatel in Islamabad offered day shifts and about 10% more, closer to your family. No complaints about your manager. Nothing for your manager or leadership.",
+      "destination": "Nayatel"
+    },
+    {
+      "employeeNo": "D1012", "name": "Areeba Mirza", "language": "en", "team": "Brand Marketing", "manager": "D9005", "managerSince": "2024-09-01",
+      "jobTitle": "Brand Manager", "grade": "L3", "skillFamily": "Brand", "critical": false,
+      "hireDate": "2021-04-01", "lastPromotionDate": "2024-02-01", "ratings": [["FY25", "Exceeds"], ["FY24", "Meets"]],
+      "pay": { "date": "2026-07-15", "pct": 7, "type": "ASR" },
+      "resigned": "2026-09-05", "lastDay": "2026-10-05", "regrettable": true, "regrettableReason": "Led the 2026 brand refresh",
+      "events": [["Stay conversation", "2026-08-20", "HRBP"]],
+      "interviewDate": "2026-09-16T10:00:00Z",
+      "persona": "You are Areeba, a Brand Manager in Brand Marketing at Jazz Mobile, 5 years. You're leaving because of the culture after the restructuring this year: politics, decisions reversed by senior leadership without explanation, and nobody knows the direction. The HRBP did talk to you in August, which you appreciated. You're joining Unilever as a Brand Manager for about 20% more. You'd come back if the direction became clear, 5/10. For your manager: protect the team from the politics. For leadership: explain the direction, people will follow.",
+      "destination": "Unilever"
+    },
+    {
+      "employeeNo": "D1013", "name": "Kashif Javed", "language": "en", "team": "Brand Marketing", "manager": "D9005", "managerSince": "2024-09-01",
+      "jobTitle": "Trade Marketing Executive", "grade": "L2", "skillFamily": "Brand", "critical": false,
+      "hireDate": "2023-01-10", "lastPromotionDate": null, "ratings": [["FY25", "Meets"], ["FY24", "Meets"]],
+      "pay": { "date": "2026-07-15", "pct": 5, "type": "ASR" },
+      "resigned": "2026-07-25", "lastDay": "2026-08-24", "regrettable": false,
+      "events": [],
+      "interviewDate": "2026-08-04T09:00:00Z",
+      "persona": "You are Kashif, a Trade Marketing Executive at Jazz Mobile, 3.5 years. You're moving back to Karachi because your father is unwell and you'll help with the family business. Nothing JazzWorld could have done. Good team, good manager. You'd recommend JazzWorld 8/10 and would come back if you returned to Islamabad, 8/10. For your manager: thank you. Nothing for leadership.",
+      "destination": "Family business"
+    },
+    {
+      "employeeNo": "D1014", "name": "Mehreen Ali", "language": "en", "team": "Enterprise Sales", "manager": "D9006", "managerSince": "2025-01-01",
+      "jobTitle": "Key Account Manager", "grade": "L3", "skillFamily": "Enterprise sales", "critical": true,
+      "hireDate": "2019-09-01", "lastPromotionDate": "2023-08-01", "ratings": [["FY25", "Exceeds"], ["FY24", "Exceeds"]],
+      "pay": { "date": "2026-07-15", "pct": 6, "type": "ASR" },
+      "resigned": "2026-08-28", "lastDay": "2026-09-27", "regrettable": true, "regrettableReason": "Top three accounts",
+      "counterOffer": { "date": "2026-09-01", "pct": 10, "result": "declined" },
+      "events": [],
+      "interviewDate": "2026-09-08T10:00:00Z",
+      "persona": "You are Mehreen, a Key Account Manager in Enterprise Sales, 7 years, handling three of the biggest accounts. You're leaving because of the manager (since January 2025): targets were changed mid-quarter twice, he took over your best account without asking, and gives no support when deals get stuck; plus the commission plan was cut this year. Zong offered about 30% more. A 10% counter-offer came after you resigned and you said no. You'd come back under a different manager, 6/10. For your manager: set targets once and stand behind your team. For leadership: fix the commission plan.",
+      "destination": "Zong"
+    },
+    {
+      "employeeNo": "D1015", "name": "Nida Shah", "language": "en", "team": "Enterprise Sales", "manager": "D9006", "managerSince": "2025-01-01",
+      "jobTitle": "Account Manager", "grade": "L2", "skillFamily": "Enterprise sales", "critical": false,
+      "hireDate": "2022-11-01", "lastPromotionDate": null, "ratings": [["FY25", "Exceeds"], ["FY24", "Meets"]],
+      "pay": { "date": "2026-07-15", "pct": 5, "type": "ASR" },
+      "resigned": "2026-09-22", "lastDay": "2026-10-22", "regrettable": true, "regrettableReason": "Fastest-growing book",
+      "events": [],
+      "interviewDate": "2026-10-02T09:00:00Z",
+      "persona": "You are Nida, an Account Manager in Enterprise Sales, 4 years. You're leaving because your manager never recognises the team's wins and plays favourites; your big September deal was announced as his. You're joining Zong as a Senior Account Manager for about 25% more. Recognition and a fair manager would have kept you. You'd come back 5/10. For your manager: give credit to the people who closed the deal. Nothing for leadership.",
+      "destination": "Zong"
+    },
+    {
+      "employeeNo": "D1016", "name": "Danish Iqbal", "language": "en", "team": "Enterprise Sales", "manager": "D9006", "managerSince": "2025-01-01",
+      "jobTitle": "Sales Executive", "grade": "L1", "skillFamily": "Enterprise sales", "critical": false,
+      "hireDate": "2025-02-01", "lastPromotionDate": null, "ratings": [["FY25", "Meets"]],
+      "pay": { "date": "2026-07-15", "pct": 4, "type": "ASR" },
+      "resigned": "2026-10-30", "lastDay": "2026-11-29", "regrettable": false,
+      "events": [],
+      "interviewDate": "2026-11-04T10:00:00Z",
+      "persona": "You are Danish, a Sales Executive in Enterprise Sales, under 2 years. Zong offered about 15% more and a better commission. Your manager was hard to reach and you got no coaching, which made the offer easier to accept. Nothing for your manager or leadership.",
+      "destination": "Zong"
+    },
+    {
+      "employeeNo": "D1017", "name": "Zoya Imran", "language": "en", "team": "Platform Engineering", "manager": "D9007", "managerSince": "2022-06-01",
+      "jobTitle": "Senior Software Engineer", "grade": "L4", "skillFamily": "Platform engineering", "critical": true,
+      "hireDate": "2019-05-01", "lastPromotionDate": "2023-01-01", "ratings": [["FY25", "Exceeds"], ["FY24", "Exceeds"]],
+      "pay": { "date": "2026-07-15", "pct": 8, "type": "ASR" },
+      "resigned": "2026-10-08", "lastDay": "2026-12-07", "regrettable": true, "regrettableReason": "Only L4 platform engineer; architecture owner",
+      "events": [],
+      "interviewDate": "2026-10-20T09:00:00Z",
+      "persona": "You are Zoya, a Senior Software Engineer (L4) in Platform Engineering at Teknosys, 7.5 years, the architecture owner. You're leaving because there is no technical career track above L4 without becoming a people manager, which you don't want; you asked about a staff engineer role for two years. A remote role with a European company offers about 60% more. You'd have stayed for a staff engineer track with a date. Great manager and team. You'd come back for a staff role, 8/10. For your manager: push for a technical track. For leadership: create a staff engineer career path.",
+      "destination": "Remote (Europe)"
+    },
+    {
+      "employeeNo": "D1018", "name": "Emre Yilmaz", "language": "tr", "team": "Platform Engineering", "manager": "D9007", "managerSince": "2022-06-01",
+      "jobTitle": "Backend Engineer", "grade": "L2", "skillFamily": "Platform engineering", "critical": false,
+      "hireDate": "2023-09-01", "lastPromotionDate": null, "ratings": [["FY25", "Meets"]],
+      "pay": { "date": "2026-07-15", "pct": 5, "type": "ASR" },
+      "resigned": "2026-09-14", "lastDay": "2026-10-14", "regrettable": true, "regrettableReason": "Strong backend skills",
+      "events": [],
+      "interviewDate": "2026-09-25T08:00:00Z",
+      "persona": "You are Emre, a Backend Engineer at Teknosys in Istanbul, 3 years. You're leaving because the work became maintenance only and you stopped learning; no new projects, no training budget. Trendyol offered a role on a new platform with about 40% more. You'd have stayed for interesting projects and learning. Your manager is good. For your manager: give people new problems to solve. Nothing for leadership.",
+      "destination": "Trendyol"
+    },
+    {
+      "employeeNo": "D1019", "name": "Shahzaib Khalid", "language": "en", "team": "Claims", "manager": "D9008", "managerSince": "2023-03-01",
+      "jobTitle": "Claims Officer", "grade": "L2", "skillFamily": "Insurance operations", "critical": false,
+      "hireDate": "2021-07-01", "lastPromotionDate": "2024-05-01", "ratings": [["FY25", "Meets"], ["FY24", "Exceeds"]],
+      "pay": { "date": "2026-07-15", "pct": 5, "type": "ASR" },
+      "resigned": "2026-08-05", "lastDay": "2026-09-04", "regrettable": true, "regrettableReason": "Experienced claims handler",
+      "events": [],
+      "interviewDate": "2026-08-14T10:00:00Z",
+      "persona": "You are Shahzaib, a Claims Officer at JazzSure, 5 years. You're leaving because of the workload and the manual systems: claims are still processed on spreadsheets and paper, so every week ends with late nights. EFU Life offered about 15% more and a proper claims system. A new system or more people would have kept you. For your manager: thank you for trying. For leadership: invest in the claims system.",
+      "destination": "EFU Life"
+    },
+    {
+      "employeeNo": "D1020", "name": "Maryam Siddiqui", "language": "en", "team": "Venture Growth", "manager": "D9009", "managerSince": "2023-08-01",
+      "jobTitle": "Growth Associate", "grade": "L2", "skillFamily": "Growth", "critical": false,
+      "hireDate": "2023-08-01", "lastPromotionDate": null, "ratings": [["FY25", "Exceeds"]],
+      "pay": { "date": "2026-07-15", "pct": 6, "type": "ASR" },
+      "resigned": "2026-09-30", "lastDay": "2026-10-30", "regrettable": false,
+      "events": [],
+      "interviewDate": "2026-10-09T09:00:00Z",
+      "persona": "You are Maryam, a Growth Associate at JLV, 3 years. You're leaving to start your own fintech startup with a friend; JLV taught you a lot and you loved it. Nothing would have changed it. You'd recommend JazzWorld 9/10 and would love JLV to invest one day. For your manager: thank you for everything. For leadership: keep backing young people.",
+      "destination": "Own startup"
+    }
+  ]
+}

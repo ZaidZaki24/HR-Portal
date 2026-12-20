@@ -1,0 +1,101 @@
+# Local development only. Stands in for the dedicated PostgreSQL server that
+# OpenShift connects to (T-10): same setup script, same two roles, so code that
+# works here works there. Only the address, passwords and TLS differ.
+services:
+  db:
+    image: postgres:17
+    environment:
+      # Administrator account, used only by the setup script below.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      # This machine only: the administrator login above is postgres/postgres.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/setup_database.sql:/setup/setup_database.sql:ro
+      - ./backend/db/local-init.sh:/docker-entrypoint-initdb.d/local-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d perf"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+
+  # ---- The voice assistant's live demo (A-86 to A-89): `docker compose --profile voice up`.
+  # Runs the API and the voice brain from backend/ with YOUR backend/.env (keys stay
+  # in that file; nothing here holds a secret), and an ngrok tunnel (A-108) that
+  # exposes ONLY the brain (port 8001) to ElevenLabs. The main API (8000) is never
+  # tunnelled: its dev sign-in trusts a header. Made-up data only.
+  api:
+    profiles: ["voice"]
+    image: python:3.12-slim
+    depends_on:
+      db:
+        condition: service_healthy
+    working_dir: /src
+    volumes:
+      - ./backend:/src:ro
+    environment: &voice-env
+      PERF_DATABASE_URL: postgresql+psycopg://perf_app:perf_app@db:5432/perf
+      PERF_MIGRATION_DATABASE_URL: postgresql+psycopg://perf_owner:perf_owner@db:5432/perf
+      PERF_DEV_SIGN_IN: "true"
+      PERF_VOICE_PROVIDER: anthropic
+      # Real division names for the made-up units, if you made the file
+      # (scripts/org/unit_names_from_excel.py; git ignores it). Missing: made-up names.
+      PERF_ORG_UNIT_NAMES_FILE: local/org_unit_names.json
+      PYTHONDONTWRITEBYTECODE: "1"
+      PIP_ROOT_USER_ACTION: ignore
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    ports:
+      - "127.0.0.1:8000:8000"
+    command: >-
+      sh -c "python -c \"import tomllib;print(chr(10).join(tomllib.load(open('pyproject.toml','rb'))['project']['dependencies']))\" > /tmp/req.txt
+      && pip install -q -r /tmp/req.txt
+      && alembic upgrade head && python -m app.platform.stand_in load
+      && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  voice-brain:
+    profiles: ["voice"]
+    image: python:3.12-slim
+    depends_on:
+      db:
+        condition: service_healthy
+    working_dir: /src
+    volumes:
+      - ./backend:/src:ro
+    environment: *voice-env
+    ports:
+      - "127.0.0.1:8001:8001"
+    command: >-
+      sh -c "python -c \"import tomllib;print(chr(10).join(tomllib.load(open('pyproject.toml','rb'))['project']['dependencies']))\" > /tmp/req.txt
+      && pip install -q -r /tmp/req.txt
+      && exec uvicorn app.voice.llm_app:app --host 0.0.0.0 --port 8001"
+
+  # Your ngrok account's free static domain (A-108), so the address never changes and
+  # the ElevenLabs agent is set up once. NGROK_AUTHTOKEN and NGROK_URL come from the
+  # repository root's .env (git ignores it; see .env.example), which compose reads
+  # itself: the token reaches only this container, never the API or the brain.
+  # If ngrok fails (after sleep or a network drop) Docker starts it again, on the
+  # same address; missing settings stop it once, with the message in its log. The
+  # ngrok inspector (port 4040) stays unpublished: it shows request headers, the
+  # brain's Bearer secret among them.
+  tunnel:
+    profiles: ["voice"]
+    image: ngrok/ngrok:3.39.11-alpine
+    depends_on:
+      - voice-brain
+    restart: on-failure
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+      NGROK_URL: ${NGROK_URL:-}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        if [ -z "$$NGROK_AUTHTOKEN" ] || [ -z "$$NGROK_URL" ]; then
+        echo "Set NGROK_AUTHTOKEN and NGROK_URL in the repository root's .env (see .env.example)";
+        exit 0; fi;
+        exec ngrok http voice-brain:8001 --url "$$NGROK_URL" --log stdout
+
+volumes:
+  pgdata:

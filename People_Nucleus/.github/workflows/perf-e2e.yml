@@ -1,0 +1,104 @@
+name: Performance browser tests
+
+# Browser -> web app -> backend -> database, on the made-up organisation.
+# Called by perf-ci.yml (the @smoke tests on desktop) and by perf-e2e-full.yml (everything,
+# desktop and phone, nightly).
+on:
+  workflow_call:
+    inputs:
+      script:
+        description: The npm script to run (test:e2e:smoke or test:e2e)
+        type: string
+        required: true
+      timeout-minutes:
+        type: number
+        default: 30
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      PERF_DATABASE_URL: postgresql+psycopg://perf_app:perf_app@localhost:5432/perf
+      PERF_MIGRATION_DATABASE_URL: postgresql+psycopg://perf_owner:perf_owner@localhost:5432/perf
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up the database and roles
+        working-directory: Performance/backend
+        env:
+          PGPASSWORD: postgres
+        run: >-
+          psql -h localhost -U postgres -d postgres
+          -v db_name=perf -v owner_role=perf_owner -v app_role=perf_app
+          -v owner_password=perf_owner -v app_password=perf_app
+          -f db/setup_database.sql
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: Performance/backend/pyproject.toml
+      - name: Backend, migrated and loaded with the made-up organisation
+        working-directory: Performance/backend
+        run: |
+          pip install -e .
+          alembic upgrade head
+          python -m app.platform.stand_in load
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Performance/web/package-lock.json
+      - name: Web app dependencies
+        working-directory: Performance/web
+        run: npm ci
+      - name: Playwright version
+        id: playwright
+        working-directory: Performance/web
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      # The browser download is cached; the system libraries it needs are not.
+      - name: Cached browser
+        id: browser-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Browser
+        working-directory: Performance/web
+        run: |
+          if [ "${{ steps.browser-cache.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - name: Cached Next.js build
+        uses: actions/cache@v6
+        with:
+          path: Performance/web/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('Performance/web/package-lock.json') }}-${{ hashFiles('Performance/web/src/**') }}
+          restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('Performance/web/package-lock.json') }}-
+      - name: Web app build
+        working-directory: Performance/web
+        run: npm run build
+      - name: Browser tests (Playwright starts the backend and the web app)
+        working-directory: Performance/web
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: npm run "$SCRIPT"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-${{ inputs.script }}
+          path: Performance/web/playwright-report

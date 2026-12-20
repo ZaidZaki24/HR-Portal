@@ -1,0 +1,36 @@
+# The runner's own image (image/Containerfile). Binary build: build-image.sh
+# sends the folder with `oc start-build --from-dir`. The base is the project's
+# existing github-runner image, so the build downloads nothing.
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: perf-actions-runner
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: perf-actions-runner
+spec:
+  runPolicy: Serial
+  source:
+    type: Binary
+    binary: {}
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Containerfile
+      from:
+        kind: ImageStreamTag
+        name: github-runner:latest
+  output:
+    to:
+      kind: ImageStreamTag
+      name: perf-actions-runner:latest
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 3
+  failedBuildsHistoryLimit: 3

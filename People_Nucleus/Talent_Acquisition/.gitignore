@@ -1,0 +1,59 @@
+# ── secrets / env (NEVER commit) ──────────────────────────────────────────
+.env
+.env.local
+.env*.local
+*.pem
+*.key
+
+# ── real ID documents / PII ───────────────────────────────────────────────
+*cnic*.jpg
+*cnic*.jpeg
+*cnic*.png
+*cnic*.pdf
+cnic.pdf
+
+# ── python ────────────────────────────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ── node / next ───────────────────────────────────────────────────────────
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── avatar experiments (SadTalker + bitHuman: ~3GB of models, venvs, videos) ─
+# Not part of the running app — the production 3D avatar lives in
+# frontend/public/avatar/. Keep this heavy research folder out of the repo.
+backend/avatar/
+
+# ── os / editor ───────────────────────────────────────────────────────────
+.DS_Store
+*.log
+.vscode/
+.idea/
+backend/moxiv_local.db
+backend/moxiv_local.db-wal
+backend/moxiv_local.db-shm
+backend/.localblobs/
+*.db-wal
+*.db-shm
+backend/wheels/
+frontend/vendor/
+
+# Local .env backups (contain secrets)
+.env.bak*
+Nucleus_LinkedIn_Jobs_Feed.postman_collection.json
+
+# API deliverables for WAF / website team (generated, point-in-time)
+Nucleus_API.postman_collection.json
+Nucleus_API_Endpoints.md

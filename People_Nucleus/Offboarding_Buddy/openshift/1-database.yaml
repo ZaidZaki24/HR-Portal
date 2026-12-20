@@ -1,0 +1,94 @@
+# POD 3: the database (PostgreSQL 15).
+# Paste into OpenShift: top bar "+" (Import YAML) -> Create.
+# Needs the Secret "jazzmin-db" first (keys: database-user, database-password,
+# database-name). Creates:
+#   - jazzmin-db-data  a 5 GB permanent disk, so data survives pod restarts
+#   - jazzmin-db       the database pod
+#   - jazzmin-db       the Service: the internal address the backend connects to
+#                      (postgresql://...@jazzmin-db:5432/jazzmin)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jazzmin-db-data
+  labels:
+    app: jazzmin-db
+    app.kubernetes.io/part-of: jazzmin
+spec:
+  accessModes: [ReadWriteOnce]
+  # the storage class every other disk in people-org uses (the cluster has no default)
+  storageClassName: kasten-sc
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jazzmin-db
+  labels:
+    app: jazzmin-db
+    app.kubernetes.io/name: jazzmin-db
+    app.kubernetes.io/part-of: jazzmin
+    app.openshift.io/runtime: postgresql
+spec:
+  replicas: 1
+  # one database pod at a time: two can't share the same disk
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: jazzmin-db
+  template:
+    metadata:
+      labels:
+        app: jazzmin-db
+    spec:
+      containers:
+        - name: postgresql
+          image: image-registry.openshift-image-registry.svc:5000/openshift/postgresql:15-el9
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRESQL_USER
+              valueFrom: { secretKeyRef: { name: jazzmin-db, key: database-user } }
+            - name: POSTGRESQL_PASSWORD
+              valueFrom: { secretKeyRef: { name: jazzmin-db, key: database-password } }
+            - name: POSTGRESQL_DATABASE
+              valueFrom: { secretKeyRef: { name: jazzmin-db, key: database-name } }
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/pgsql/data
+          readinessProbe:
+            exec:
+              command: [/usr/libexec/check-container]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: [/usr/libexec/check-container, --live]
+            initialDelaySeconds: 120
+            periodSeconds: 20
+            timeoutSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: jazzmin-db-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jazzmin-db
+  labels:
+    app: jazzmin-db
+    app.kubernetes.io/part-of: jazzmin
+spec:
+  selector:
+    app: jazzmin-db
+  ports:
+    - name: postgresql
+      port: 5432
+      targetPort: 5432

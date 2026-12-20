@@ -1,0 +1,107 @@
+# ===========================================================================
+# Local infrastructure for Ascend.
+#
+#   docker compose up -d
+#   docker compose logs -f postgres
+#   docker compose down            # keeps volumes
+#   docker compose down -v         # destroys data
+#
+# Everything here is self-hosted and open-source, matching the architecture:
+# Postgres+pgvector for relational data AND the vector index, Redis for the
+# job queue, MinIO for object storage behind an S3-compatible API.
+#
+# The passwords are development values and appear in .env.example too. Do not
+# carry them into any deployment.
+# ===========================================================================
+
+services:
+  postgres:
+    # pgvector's image is Postgres plus the extension already built, which
+    # avoids compiling it in an init script.
+    image: pgvector/pgvector:pg17
+    container_name: ascend-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ascend
+      POSTGRES_PASSWORD: ascend_dev_password
+      POSTGRES_DB: ascend
+      # Deterministic collation, so ORDER BY does not shift between a
+      # developer's machine and the server.
+      POSTGRES_INITDB_ARGS: "--locale=C --encoding=UTF8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Anything in here runs once, on an empty data directory only.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    command:
+      # Row-level security is the tenant boundary, and RLS policies are
+      # evaluated per row — the planner needs enough working memory to keep
+      # that cheap on the wider analytics queries.
+      - "postgres"
+      - "-c"
+      - "max_connections=200"
+      - "-c"
+      - "shared_buffers=256MB"
+      - "-c"
+      - "work_mem=16MB"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ascend -d ascend"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: ascend-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    # appendonly so a queued crawler job survives a restart.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: ascend-minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ascend_minio
+      MINIO_ROOT_PASSWORD: ascend_minio_dev_password
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # web console
+    command: ["server", "/data", "--console-address", ":9001"]
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Creates the bucket once MinIO is up, then exits. Without this the first
+  # SCORM upload fails on a missing bucket.
+  minio-init:
+    image: minio/mc:latest
+    container_name: ascend-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 ascend_minio ascend_minio_dev_password &&
+      mc mb --ignore-existing local/ascend &&
+      echo 'bucket ready'
+      "
+
+volumes:
+  postgres-data:
+  redis-data:
+  minio-data:

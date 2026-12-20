@@ -1,0 +1,10 @@
+# The test environment's temporary database (A-215): one PostgreSQL pod in
+# OpenShift until Jazz's dedicated server exists (docs/database.md). Made-up
+# data only, so no backups; resetting means deleting its volume.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: perf
+resources:
+  - postgres.yaml

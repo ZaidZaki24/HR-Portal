@@ -1,0 +1,449 @@
+{
+  "_about": "Made-up pay records for the made-up JazzWorld organisation (plan R3-1B; A-175). Every person and number is fictional. Monthly base salary in minor units (paisa for PKR, cents for USD). Replaced by the real people source in plan 4A (X-05). Never used with the demo's real organisation file. P014 is a made-up leaver, last day 31 August 2026 (plan R3-3A, A-206). job_code is the made-up benchmark's job for the person's grade (plan R3-4A, A-245).",
+  "records": [
+    {
+      "person_ref": "P001",
+      "currency": "PKR",
+      "monthly_base": 480000000,
+      "fte": "1.00",
+      "job_code": "EXECUTIVE",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZWORLD",
+          "unit_ref": "FN-CEO-OFFICE",
+          "grade": "ELT"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P002",
+      "currency": "PKR",
+      "monthly_base": 340000000,
+      "fte": "1.00",
+      "job_code": "EXECUTIVE",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZWORLD",
+          "unit_ref": "FN-HR",
+          "grade": "ELT"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P003",
+      "currency": "PKR",
+      "monthly_base": 360000000,
+      "fte": "1.00",
+      "job_code": "EXECUTIVE",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZWORLD",
+          "unit_ref": "FN-FINANCE",
+          "grade": "ELT"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P004",
+      "currency": "PKR",
+      "monthly_base": 320000000,
+      "fte": "1.00",
+      "job_code": "EXECUTIVE",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZCASH",
+          "unit_ref": "SBU-JAZZCASH",
+          "grade": "ELT"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P005",
+      "currency": "PKR",
+      "monthly_base": 320000000,
+      "fte": "1.00",
+      "job_code": "EXECUTIVE",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZ-MOBILE",
+          "unit_ref": "SBU-CONSUMER",
+          "grade": "ELT"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P006",
+      "currency": "PKR",
+      "monthly_base": 62000000,
+      "fte": "1.00",
+      "job_code": "MANAGER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZWORLD",
+          "unit_ref": "FN-CEO-OFFICE",
+          "grade": "L4"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P010",
+      "currency": "PKR",
+      "monthly_base": 115000000,
+      "fte": "1.00",
+      "job_code": "SENIOR-MANAGER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZCASH",
+          "unit_ref": "SBU-JAZZCASH",
+          "grade": "L5"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P011",
+      "currency": "PKR",
+      "monthly_base": 62000000,
+      "fte": "1.00",
+      "job_code": "MANAGER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZCASH",
+          "unit_ref": "SBU-JAZZCASH",
+          "grade": "L4"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P012",
+      "currency": "PKR",
+      "monthly_base": 24000000,
+      "fte": "1.00",
+      "job_code": "OPS-OFFICER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZCASH",
+          "unit_ref": "SBU-JAZZCASH",
+          "grade": "L2"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P013",
+      "currency": "PKR",
+      "monthly_base": 24000000,
+      "fte": "0.50",
+      "job_code": "OPS-OFFICER",
+      "segments": [
+        {
+          "starts_on": "2026-07-01",
+          "ends_on": null,
+          "entity_ref": "JAZZCASH",
+          "unit_ref": "SBU-JAZZCASH",
+          "grade": "L2"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P014",
+      "currency": "PKR",
+      "monthly_base": 38000000,
+      "fte": "1.00",
+      "job_code": "SPECIALIST",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": "2026-08-31",
+          "entity_ref": "JAZZCASH",
+          "unit_ref": "SBU-JAZZCASH",
+          "grade": "L3"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P015",
+      "currency": "USD",
+      "monthly_base": 950000,
+      "fte": "1.00",
+      "job_code": "SENIOR-MANAGER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZCASH",
+          "unit_ref": "SBU-JAZZCASH",
+          "grade": "L5"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P016",
+      "currency": "PKR",
+      "monthly_base": 39500000,
+      "fte": "1.00",
+      "job_code": "SPECIALIST",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZCASH",
+          "unit_ref": "SBU-JAZZCASH",
+          "grade": "L3"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P020",
+      "currency": "PKR",
+      "monthly_base": 115000000,
+      "fte": "1.00",
+      "job_code": "SENIOR-MANAGER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZ-MOBILE",
+          "unit_ref": "SBU-CONSUMER",
+          "grade": "L5"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P021",
+      "currency": "PKR",
+      "monthly_base": 62000000,
+      "fte": "1.00",
+      "job_code": "MANAGER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": "2026-06-30",
+          "entity_ref": "JAZZ-MOBILE",
+          "unit_ref": "SBU-CONSUMER",
+          "grade": "L3"
+        },
+        {
+          "starts_on": "2026-07-01",
+          "ends_on": null,
+          "entity_ref": "JAZZ-MOBILE",
+          "unit_ref": "SBU-CONSUMER",
+          "grade": "L4"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P022",
+      "currency": "PKR",
+      "monthly_base": 25500000,
+      "fte": "1.00",
+      "job_code": "OPS-OFFICER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZ-MOBILE",
+          "unit_ref": "SBU-CONSUMER",
+          "grade": "L2"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P023",
+      "currency": "PKR",
+      "monthly_base": 16000000,
+      "fte": "1.00",
+      "job_code": "OPS-ASSOCIATE",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZ-MOBILE",
+          "unit_ref": "SBU-CONSUMER",
+          "grade": "L1"
+        }
+      ],
+      "unpaid_leave": [
+        {
+          "starts_on": "2026-02-02",
+          "ends_on": "2026-02-27"
+        }
+      ]
+    },
+    {
+      "person_ref": "P024",
+      "currency": "PKR",
+      "monthly_base": 38000000,
+      "fte": "1.00",
+      "job_code": "SPECIALIST",
+      "segments": [
+        {
+          "starts_on": "2023-03-01",
+          "ends_on": "2026-03-31",
+          "entity_ref": "JAZZCASH",
+          "unit_ref": "SBU-JAZZCASH",
+          "grade": "L3"
+        },
+        {
+          "starts_on": "2026-04-01",
+          "ends_on": null,
+          "entity_ref": "JAZZ-MOBILE",
+          "unit_ref": "SBU-CONSUMER",
+          "grade": "L3"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P030",
+      "currency": "PKR",
+      "monthly_base": 62000000,
+      "fte": "1.00",
+      "job_code": "MANAGER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZWORLD",
+          "unit_ref": "FN-HR",
+          "grade": "L4"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P031",
+      "currency": "PKR",
+      "monthly_base": 62000000,
+      "fte": "1.00",
+      "job_code": "MANAGER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZWORLD",
+          "unit_ref": "FN-HR",
+          "grade": "L4"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P032",
+      "currency": "PKR",
+      "monthly_base": 115000000,
+      "fte": "1.00",
+      "job_code": "SENIOR-MANAGER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZWORLD",
+          "unit_ref": "FN-HR",
+          "grade": "L5"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P033",
+      "currency": "PKR",
+      "monthly_base": 38000000,
+      "fte": "1.00",
+      "job_code": "SPECIALIST",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZWORLD",
+          "unit_ref": "FN-HR",
+          "grade": "L3"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P040",
+      "currency": "PKR",
+      "monthly_base": 115000000,
+      "fte": "1.00",
+      "job_code": "SENIOR-MANAGER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZWORLD",
+          "unit_ref": "FN-FINANCE",
+          "grade": "L5"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P041",
+      "currency": "PKR",
+      "monthly_base": 38000000,
+      "fte": "1.00",
+      "job_code": "SPECIALIST",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZWORLD",
+          "unit_ref": "FN-FINANCE",
+          "grade": "L3"
+        }
+      ],
+      "unpaid_leave": []
+    },
+    {
+      "person_ref": "P050",
+      "currency": "PKR",
+      "monthly_base": 62000000,
+      "fte": "1.00",
+      "job_code": "MANAGER",
+      "segments": [
+        {
+          "starts_on": "2020-01-01",
+          "ends_on": null,
+          "entity_ref": "JAZZWORLD",
+          "unit_ref": "FN-COMPLIANCE",
+          "grade": "L4"
+        }
+      ],
+      "unpaid_leave": []
+    }
+  ]
+}

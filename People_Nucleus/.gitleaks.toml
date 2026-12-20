@@ -1,0 +1,14 @@
+# Secret scanning for the whole monorepo (run by .github/workflows/security.yml).
+# Default gitleaks rules, plus allowlists for values that are public on purpose.
+# Add to this only after confirming the value is not a real secret.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Performance: development-only transcript key, documented as public (base64 of 'development-only-transcript-key!')"
+regexes = ['''ZGV2ZWxvcG1lbnQtb25seS10cmFuc2NyaXB0LWtleSE=''']
+
+[[allowlists]]
+description = "Workflow smoke tests pass short-lived tokens from shell variables, not literals"
+targetRules = ["curl-auth-header"]
+paths = ['''^\.github/workflows/''']

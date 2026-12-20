@@ -1,0 +1,1275 @@
+@import "tailwindcss";
+
+/* ================================================================== *
+ * Ascend design tokens — Phase 2
+ *
+ * Five rules govern this file.
+ *
+ * 1. Every colour a component uses comes from a token here. Nothing is
+ *    declared only inside a media query or a [data-theme] block, so the
+ *    un-stamped (system-preference) state always resolves to a complete
+ *    palette.
+ * 2. Text sits on a three-tier ladder. Every tier passes WCAG AA (4.5:1)
+ *    against all surfaces in its theme — measured, not assumed. The
+ *    ratios are recorded beside the values so a future edit can be
+ *    checked rather than guessed at.
+ * 3. Dark is a designed system, not an inversion: surfaces lift rather
+ *    than darken and the brand brightens so it stays readable.
+ * 4. The canvas is a ground, not a near-white. Content sits on it in
+ *    sheets that visibly float — depth carries the hierarchy that a grid
+ *    of hairline boxes was trying and failing to carry.
+ * 5. The Data face is for figures only: levels, scores, durations,
+ *    counts, percentages. It is never applied to a sentence. Applying it
+ *    to whole metadata lines is what made the old interface read like a
+ *    terminal rather than a place to learn.
+ * ================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* When the intro curtain begins to lift. Kept in step with COUNT + HOLD
+     in components/landing/Motion.tsx — change one and change the other. */
+  --intro-end: 3300ms;
+
+  /* ---- Surfaces ---------------------------------------------------
+     A neutral near-white ground with white sheets floating on it. The
+     ground carries no hue of its own, which is what lets blue, yellow
+     and pink stay vivid instead of fighting a tinted background.     */
+  --canvas: #f4f4f6;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --sunken: #f7f7f9;
+  /* Retained aliases — existing components reference these directly. */
+  --surface-2: #fafafb;
+  --surface-3: #eeeef1;
+  --overlay: rgb(13 13 20 / 0.5);
+
+  /* ---- Rules ------------------------------------------------------ */
+  --rule-soft: #f0f0f3;
+  --rule: #e3e3e8;
+  --rule-firm: #c9c9d2;
+  --line: var(--rule);
+  --line-strong: var(--rule-firm);
+  --line-heavy: #adadba;
+
+  /* ---- Text ladder ------------------------------------------------
+     on #ffffff / #f4f4f6 / #f7f7f9:
+       text-1  19.38 / 17.65 / 18.12
+       text-2   8.74 /  7.96 /  8.17
+       text-3   5.92 /  5.39 /  5.54                                  */
+  --text-1: #0d0d12;
+  --text-2: #4a4a55;
+  --text-3: #63636f;
+  --text: var(--text-1);
+  --text-muted: var(--text-2);
+  --text-subtle: var(--text-3);
+  --text-onbrand: #ffffff;
+
+  /* ---- Brand — the action colour ----------------------------------
+     One blue that works in both directions: 6.64:1 as text on white,
+     and 6.64:1 for white text on the fill. Every primary action, every
+     link, and the climbed rungs of the ladder.                       */
+  --brand: #1d4fd8;
+  --brand-strong: #1a45bd;
+  --brand-hover: #1743b6;
+  --brand-active: #123593;
+  --brand-soft: #e8edfd;
+  --brand-soft-hover: #d8e1fb;
+  --brand-line: #b6c8f8;
+
+  /* ---- Highlight — the marker ------------------------------------
+     A background only, never text. Near-black on it measures 15.23:1,
+     which is what makes the device work: the yellow does not carry the
+     word, it points at it. Used once or twice per screen at most.    */
+  --highlight: #ffe45c;
+  --highlight-soft: #fff6cc;
+  --highlight-ink: #0d0d12;
+
+  /* ---- Accent — the coach, and anything that is not routine -------
+     Pink is the product's "this one is special" colour. --accent is
+     safe as text (5.49:1); --accent-vivid is for shapes and fills only
+     and must never carry a word.                                     */
+  --accent: #c81e63;
+  --accent-vivid: #f0459a;
+  /* What a glyph on an accent fill is drawn in. White works on the light
+     theme's deeper pink; the dark theme's pink is bright enough that only
+     ink stays legible on it. */
+  --on-accent: #ffffff;
+  --accent-soft: #fdeaf2;
+  --accent-line: #f7c2d8;
+
+  /* The coach reads on the accent, so it is distinct from every
+     primary action without introducing a fifth hue. */
+  --ai: var(--accent);
+  --ai-soft: var(--accent-soft);
+  --ai-soft-hover: #fbdbe8;
+  --ai-line: var(--accent-line);
+
+  /* ---- Earned — achievements and awards --------------------------
+     An amber that can be read as text, paired with the bright
+     --highlight for the surface behind it. */
+  --gold: #9a5b00;
+  --gold-soft: #fff4dd;
+  --gold-line: #f3d79a;
+
+  /* ---- Intro curtain and the climb arrow -------------------------
+     The curtain is its own small palette because it is a full-bleed brand
+     moment rather than a surface: ground, dot field, and the wordmark's
+     ink. It follows the theme so the opening never contradicts the page
+     it lifts off.
+
+     The arrow is drawn twice — a casing in the section's own ground, then
+     the red on top — because no single red clears 3:1 against the cream
+     ground, the dark ground AND the blue treads it crosses. The casing
+     makes it read as cut out of the background. 4.13:1 here.          */
+  --curtain-bg: #ffffff;
+  --curtain-dot: #0d0d12;
+  --curtain-ink: #c81e63;
+  --climb-arrow: #e8202f;
+
+  /* ---- Semantic --------------------------------------------------- */
+  --success: #0f7a4a;
+  --success-soft: #e4f6ed;
+  --warning: #9a5b00;
+  --warning-soft: #fff4dd;
+  --danger: #d21f3c;
+  --danger-soft: #fdeaed;
+  --info: #1d4fd8;
+  --info-soft: #e8edfd;
+
+  /* ---- Proficiency ------------------------------------------------
+     A five-step sequential ramp cannot pass 3:1 at its light end, so
+     the ladder never carries a level by colour: it carries it by how
+     many rungs are filled, how tall they are, and the number printed
+     beside them. The ramp is reinforcement only.                     */
+  --level-1: #c3d3fb;
+  --level-2: #8fabf7;
+  --level-3: #5b83f0;
+  --level-4: #2f5fe0;
+  --level-5: #17369b;
+  /* Proficiency, as a CATEGORICAL palette — distinct from --level-*, which
+     is a sequential intensity ramp used for the activity heat and the
+     ladder. Two different jobs: one says "more", this one says "which".
+     Adjacent steps are separated by hue rather than lightness, because a
+     five-step lightness ramp cannot hold 3:1 at its light end. Every value
+     clears 3:1 against its own surface, and colour is never the only
+     carrier — the dial prints the number and fills that many bricks. */
+  --prof-1: #0e7490;
+  --prof-2: #1d4fd8;
+  --prof-3: #6d28d9;
+  --prof-4: #be185d;
+  --prof-5: #a16207;
+  --prof-6: #c2410c;
+  --prof-7: #b91c1c;
+  --rung-here: #17369b;
+  --rung-climbed: #1d4fd8;
+  /* The dashed edge of a rung the role requires but the learner has not
+     reached. 3.90:1 — clears the graphical-object threshold. */
+  --rung-todo: #4b7bf0;
+  --track-empty: #e9e9ef;
+  --track-line: #d7d7e0;
+
+  /* ---- Elevation --------------------------------------------------
+     Neutral ink rather than a hue, so a lifted surface stays white
+     against the ground instead of picking up a cast.                 */
+  --shadow-sm: 0 1px 2px rgb(13 13 20 / 0.06);
+  --shadow-card: 0 1px 2px rgb(13 13 20 / 0.04), 0 4px 12px -6px rgb(13 13 20 / 0.09);
+  --shadow-md: 0 2px 4px rgb(13 13 20 / 0.05), 0 12px 26px -12px rgb(13 13 20 / 0.14);
+  --shadow-lg: 0 4px 10px rgb(13 13 20 / 0.07), 0 28px 56px -18px rgb(13 13 20 / 0.2);
+  --shadow-panel: 0 1px 1px rgb(13 13 20 / 0.03), 0 8px 24px -12px rgb(13 13 20 / 0.1),
+    0 32px 64px -32px rgb(13 13 20 / 0.16);
+  --ring: 0 0 0 3px rgb(29 79 216 / 0.22);
+}
+
+/* Declared twice on purpose: once for the system preference (unless the
+   learner explicitly chose light) and once for an explicit dark choice, so
+   the toggle wins in both directions. Tokens only — never components. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --canvas: #060609;
+    --surface: #15151c;
+    --elevated: #1c1c25;
+    --sunken: #23232e;
+    --surface-2: #1c1c25;
+    --surface-3: #23232e;
+    --overlay: rgb(0 0 0 / 0.68);
+
+    --rule-soft: #1e1e27;
+    --rule: #2a2a35;
+    --rule-firm: #3a3a48;
+    --line-heavy: #4d4d5e;
+
+    /* on #060609 / #15151c / #1c1c25 / #23232e:
+         text-1  17.89 / 16.56 / 15.31 / 14.10
+         text-2   8.51 /  7.88 /  7.28 /  6.71
+         text-3   6.43 /  5.95 /  5.50 /  5.07                        */
+    --text-1: #f2f2f5;
+    --text-2: #a8a8b6;
+    --text-3: #91919f;
+    --text-onbrand: #06122e;
+
+    --brand: #6f9bff;
+    --brand-strong: #93b4ff;
+    --brand-hover: #93b4ff;
+    --brand-active: #b4ccff;
+    --brand-soft: #16203c;
+    --brand-soft-hover: #1e2c52;
+    --brand-line: #2f4478;
+
+    /* The marker keeps its light ground in both themes — a yellow that
+       darkened would stop being a highlighter. */
+    --highlight: #ffe45c;
+    --highlight-soft: #3a3213;
+    --highlight-ink: #0d0d12;
+
+    --accent: #ff69a8;
+    --accent-vivid: #ff85b9;
+    --on-accent: #2b0512;
+    --accent-soft: #33131f;
+    --accent-line: #5c2039;
+
+    --ai: var(--accent);
+    --ai-soft: var(--accent-soft);
+    --ai-soft-hover: #431a29;
+    --ai-line: var(--accent-line);
+
+    --gold: #e0a94f;
+    --gold-soft: #2e2412;
+    --gold-line: #513d1d;
+
+    --curtain-bg: #08080c;
+    --curtain-dot: #e8e8ef;
+    --curtain-ink: #ff69a8;
+    --climb-arrow: #ff5566;
+    --success: #34c98a;
+    --success-soft: #0d2a1f;
+    --warning: #e5b45f;
+    --warning-soft: #2e2412;
+    --danger: #ff6b7d;
+    --danger-soft: #331519;
+    --info: #6f9bff;
+    --info-soft: #16203c;
+
+    --level-1: #2b3556;
+    --level-2: #3f5896;
+    --level-3: #5478cc;
+    --level-4: #6f9bff;
+    --level-5: #a9c3ff;
+    --prof-1: #22d3ee;
+    --prof-2: #6f9bff;
+    --prof-3: #a78bfa;
+    --prof-4: #ff69a8;
+    --prof-5: #fbbf24;
+  --prof-6: #fb923c;
+  --prof-7: #f87171;
+    --prof-6: #fb923c;
+    --prof-7: #f87171;
+    --rung-here: #a9c3ff;
+    --rung-climbed: #6f9bff;
+    --rung-todo: #3f68c4;
+    --track-empty: #1e1e28;
+    --track-line: #2c2c39;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.55), 0 4px 12px -6px rgb(0 0 0 / 0.6);
+    --shadow-md: 0 2px 4px rgb(0 0 0 / 0.55), 0 12px 26px -12px rgb(0 0 0 / 0.75);
+    --shadow-lg: 0 4px 10px rgb(0 0 0 / 0.55), 0 28px 56px -18px rgb(0 0 0 / 0.85);
+    --shadow-panel: 0 1px 1px rgb(0 0 0 / 0.45), 0 8px 24px -12px rgb(0 0 0 / 0.6),
+      0 32px 64px -32px rgb(0 0 0 / 0.75);
+    --ring: 0 0 0 3px rgb(111 155 255 / 0.3);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #060609;
+  --surface: #15151c;
+  --elevated: #1c1c25;
+  --sunken: #23232e;
+  --surface-2: #1c1c25;
+  --surface-3: #23232e;
+  --overlay: rgb(0 0 0 / 0.68);
+
+  --rule-soft: #1e1e27;
+  --rule: #2a2a35;
+  --rule-firm: #3a3a48;
+  --line-heavy: #4d4d5e;
+
+  --text-1: #f2f2f5;
+  --text-2: #a8a8b6;
+  --text-3: #91919f;
+  --text-onbrand: #06122e;
+
+  --brand: #6f9bff;
+  --brand-strong: #93b4ff;
+  --brand-hover: #93b4ff;
+  --brand-active: #b4ccff;
+  --brand-soft: #16203c;
+  --brand-soft-hover: #1e2c52;
+  --brand-line: #2f4478;
+
+  --highlight: #ffe45c;
+  --highlight-soft: #3a3213;
+  --highlight-ink: #0d0d12;
+
+  --accent: #ff69a8;
+  --accent-vivid: #ff85b9;
+  --on-accent: #2b0512;
+  --accent-soft: #33131f;
+  --accent-line: #5c2039;
+
+  --ai: var(--accent);
+  --ai-soft: var(--accent-soft);
+  --ai-soft-hover: #431a29;
+  --ai-line: var(--accent-line);
+
+  --gold: #e0a94f;
+  --gold-soft: #2e2412;
+  --gold-line: #513d1d;
+
+  --curtain-bg: #08080c;
+  --curtain-dot: #e8e8ef;
+  --curtain-ink: #ff69a8;
+  --climb-arrow: #ff5566;
+
+  --success: #34c98a;
+  --success-soft: #0d2a1f;
+  --warning: #e5b45f;
+  --warning-soft: #2e2412;
+  --danger: #ff6b7d;
+  --danger-soft: #331519;
+  --info: #6f9bff;
+  --info-soft: #16203c;
+
+  --level-1: #2b3556;
+  --level-2: #3f5896;
+  --level-3: #5478cc;
+  --level-4: #6f9bff;
+  --level-5: #a9c3ff;
+  --prof-1: #22d3ee;
+  --prof-2: #6f9bff;
+  --prof-3: #a78bfa;
+  --prof-4: #ff69a8;
+  --prof-5: #fbbf24;
+  --rung-here: #a9c3ff;
+  --rung-climbed: #6f9bff;
+  --rung-todo: #3f68c4;
+  --track-empty: #1e1e28;
+  --track-line: #2c2c39;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.55), 0 4px 12px -6px rgb(0 0 0 / 0.6);
+  --shadow-md: 0 2px 4px rgb(0 0 0 / 0.55), 0 12px 26px -12px rgb(0 0 0 / 0.75);
+  --shadow-lg: 0 4px 10px rgb(0 0 0 / 0.55), 0 28px 56px -18px rgb(0 0 0 / 0.85);
+  --shadow-panel: 0 1px 1px rgb(0 0 0 / 0.45), 0 8px 24px -12px rgb(0 0 0 / 0.6),
+    0 32px 64px -32px rgb(0 0 0 / 0.75);
+  --ring: 0 0 0 3px rgb(111 155 255 / 0.3);
+}
+
+/* ------------------------- Tailwind theme -------------------------- *
+ * Three font roles and eight type steps. No half-pixel values.
+ * ------------------------------------------------------------------- */
+
+@theme inline {
+  /* Display: page subjects, section headings, competency names.
+     Bricolage Grotesque — slightly narrow, high-waisted, with enough
+     character to give the platform a voice, and compact enough that a
+     long heading like "Pick up where you left off" still sets on one
+     line. Used with restraint: headings only, never interface text. */
+  --font-display: var(--font-bricolage), "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  /* UI: all interface text, body copy, controls, navigation.
+     Hanken Grotesk — a humanist grotesque with a large x-height, so
+     13px support text stays readable in dense rows. */
+  --font-sans: var(--font-hanken), -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text",
+    "Segoe UI", system-ui, sans-serif;
+  /* Data: figures only. Levels, scores, durations, counts, percentages. */
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* ---- The eight steps ------------------------------------------- */
+  --text-hero: 44px;
+  --text-hero--line-height: 48px;
+  --text-hero--letter-spacing: -0.03em;
+  --text-hero--font-weight: 600;
+
+  --text-display: 34px;
+  --text-display--line-height: 40px;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 600;
+
+  --text-title: 23px;
+  --text-title--line-height: 29px;
+  --text-title--letter-spacing: -0.018em;
+  --text-title--font-weight: 600;
+
+  --text-heading: 18px;
+  --text-heading--line-height: 25px;
+  --text-heading--letter-spacing: -0.012em;
+  --text-heading--font-weight: 620;
+
+  --text-read: 16px;
+  --text-read--line-height: 26px;
+
+  --text-body: 15px;
+  --text-body--line-height: 24px;
+
+  --text-support: 13px;
+  --text-support--line-height: 20px;
+
+  --text-label: 12px;
+  --text-label--line-height: 16px;
+
+  /* ---- Colour ---------------------------------------------------- */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-sunken: var(--sunken);
+
+  --color-rule: var(--rule);
+  --color-rule-soft: var(--rule-soft);
+  --color-rule-firm: var(--rule-firm);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-heavy: var(--line-heavy);
+
+  --color-fg: var(--text-1);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-muted: var(--text-2);
+  --color-subtle: var(--text-3);
+  --color-onbrand: var(--text-onbrand);
+
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-active: var(--brand-active);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-hover: var(--brand-soft-hover);
+  --color-brand-line: var(--brand-line);
+
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-ai-soft-hover: var(--ai-soft-hover);
+  --color-ai-line: var(--ai-line);
+
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-highlight-ink: var(--highlight-ink);
+
+  --color-curtain-bg: var(--curtain-bg);
+  --color-curtain-dot: var(--curtain-dot);
+  --color-curtain-ink: var(--curtain-ink);
+  --color-climb-arrow: var(--climb-arrow);
+
+  --color-accent: var(--accent);
+  --color-accent-vivid: var(--accent-vivid);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-line: var(--gold-line);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --color-prof-1: var(--prof-1);
+  --color-prof-2: var(--prof-2);
+  --color-prof-3: var(--prof-3);
+  --color-prof-4: var(--prof-4);
+  --color-prof-5: var(--prof-5);
+  --color-prof-6: var(--prof-6);
+  --color-prof-7: var(--prof-7);
+  --color-level-1: var(--level-1);
+  --color-level-2: var(--level-2);
+  --color-level-3: var(--level-3);
+  --color-level-4: var(--level-4);
+  --color-level-5: var(--level-5);
+  --color-rung-here: var(--rung-here);
+  --color-rung-climbed: var(--rung-climbed);
+  --color-rung-todo: var(--rung-todo);
+  --color-track-empty: var(--track-empty);
+  --color-track-line: var(--track-line);
+
+  /* ---- Elevation ------------------------------------------------- */
+  --shadow-sm: var(--shadow-sm);
+  --shadow-card: var(--shadow-card);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-panel: var(--shadow-panel);
+  /* Retained aliases so existing components converge on the set. */
+  --shadow-xs: var(--shadow-sm);
+  --shadow-raised: var(--shadow-md);
+  --shadow-float: var(--shadow-md);
+  --shadow-modal: var(--shadow-lg);
+
+  /* ---- Radius ----------------------------------------------------
+     Stepped up from the old 4/8/12/16: the sheet and the cards on it
+     need to read as soft objects, and a 12px card inside a 12px panel
+     has no nesting order.                                            */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+  --radius-pill: 999px;
+  /* Retained alias mapped to the nearest new step. */
+  --radius-xs: 6px;
+
+  /* ---- Spacing: 4px base ----------------------------------------- */
+  --spacing: 4px;
+}
+
+/* ----------------------------- Base ------------------------------- *
+ * Inside @layer base so Tailwind utilities always win: an unlayered
+ * `button { color: inherit }` silently defeats every text-colour utility
+ * on real buttons. This bit us once already.
+ * ------------------------------------------------------------------ */
+
+@layer base {
+  * {
+    border-color: var(--rule);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--text-1);
+    font-family: var(--font-sans);
+    /* body step */
+    font-size: 15px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Display role: the page subject and section headings. h3–h5 stay on
+     the UI face, since they are interface headings rather than subjects. */
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--text-1);
+  }
+
+  h1 {
+    font-size: 34px;
+    line-height: 40px;
+    letter-spacing: -0.025em;
+  }
+
+  h2 {
+    font-size: 23px;
+    line-height: 29px;
+    letter-spacing: -0.018em;
+  }
+
+  h3, h4, h5 {
+    font-family: var(--font-sans);
+    font-weight: 620;
+    letter-spacing: -0.012em;
+    color: var(--text-1);
+  }
+
+  h3 { font-size: 18px; line-height: 25px; }
+  h4 { font-size: 15px; line-height: 24px; }
+  h5 { font-size: 13px; line-height: 20px; }
+
+  /* The display face wants a smaller size on narrow viewports. */
+  @media (max-width: 640px) {
+    h1 { font-size: 27px; line-height: 33px; }
+    h2 { font-size: 20px; line-height: 27px; }
+  }
+
+  ::selection {
+    background: var(--brand);
+    color: var(--text-onbrand);
+  }
+
+  /* Visible, consistent focus for keyboard users on every interactive
+     element — never removed, only styled. */
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  input, select, textarea, button {
+    font: inherit;
+    color: inherit;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-3);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* --------------------------- Components --------------------------- */
+
+@layer components {
+  /* Every figure that appears in a column. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* Label role. On the UI face at 600, not the Data face: an eyebrow is
+     a word, and setting words in the mono face is what made the old
+     interface read as a console. 12px floor, never smaller. */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  /* Data readout: a figure that must align and be compared. Figures
+     only — see rule 5 at the top of this file. */
+  .data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    letter-spacing: -0.02em;
+  }
+
+  /* ---- Surface levels --------------------------------------------
+     panel  the floating sheet a route's content sits on. One per view.
+     card   an object on the sheet. Soft shadow plus the soft hairline,
+            so it reads as a lifted plane rather than a drawn box.
+     flat   a well recessed into the sheet: no shadow, no lift.        */
+  .panel {
+    background: var(--surface);
+    border-radius: var(--radius-3xl);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule-soft);
+  }
+
+  .card-raised {
+    background: var(--elevated);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+  }
+
+  .card-flat {
+    background: var(--sunken);
+    border-radius: var(--radius-xl);
+  }
+
+  /* AI surfaces read as a distinct layer rather than as decoration. */
+  .ai-surface {
+    background: var(--ai-soft);
+    border-radius: var(--radius-xl);
+    box-shadow: inset 0 0 0 1px var(--ai-line);
+  }
+
+  /* Earned surfaces — achievements and awards. */
+  .gold-surface {
+    background: var(--gold-soft);
+    border-radius: var(--radius-xl);
+    box-shadow: inset 0 0 0 1px var(--gold-line);
+  }
+
+  .scroll-x {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scroll-x::-webkit-scrollbar { height: 6px; }
+  .scroll-x::-webkit-scrollbar-thumb {
+    background: var(--rule-firm);
+    border-radius: var(--radius-pill);
+  }
+
+  .scroll-y {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .scroll-y::-webkit-scrollbar { width: 6px; }
+  .scroll-y::-webkit-scrollbar-thumb {
+    background: var(--rule-firm);
+    border-radius: var(--radius-pill);
+  }
+
+  .hide-scrollbar {
+    scrollbar-width: none;
+  }
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Third-party SCORM content renders on a white stage whatever the
+     platform theme, so course CSS appears as its author intended. */
+  .scorm-stage { background: #ffffff; }
+
+  /* Reading blocks — the `read` step, capped to a comfortable measure. */
+  .prose-brief {
+    font-size: 16px;
+    line-height: 26px;
+    color: var(--text-1);
+    white-space: pre-wrap;
+  }
+  .prose-brief strong { font-weight: 600; }
+
+  .measure { max-width: 68ch; }
+}
+
+/* --------------------------- Animation ---------------------------- *
+ * 150–250ms for state changes, 250–350ms for entrances. Opacity and
+ * transform only — never a layout property.
+ * ------------------------------------------------------------------ */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+@keyframes draw {
+  from { stroke-dashoffset: var(--dash); }
+  to { stroke-dashoffset: var(--offset); }
+}
+/* The climb: rungs grow from their base, lowest first. This is the one
+   orchestrated entrance in the product, and it belongs to the one object
+   the product is about. */
+@keyframes rung-rise {
+  from { opacity: 0; transform: scaleY(0.2); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+
+.anim-rise { animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-fade { animation: fade-in 0.2s ease both; }
+.anim-drawer { animation: slide-in-right 0.25s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.anim-modal { animation: slide-up 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-pulse { animation: pulse-soft 1.8s ease-in-out infinite; }
+.spinner { animation: spin 0.7s linear infinite; }
+
+.climb > * {
+  transform-origin: bottom;
+  animation: rung-rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.climb > *:nth-child(1) { animation-delay: 40ms; }
+.climb > *:nth-child(2) { animation-delay: 100ms; }
+.climb > *:nth-child(3) { animation-delay: 160ms; }
+.climb > *:nth-child(4) { animation-delay: 220ms; }
+.climb > *:nth-child(5) { animation-delay: 280ms; }
+
+/* Staggered entrance for lists, capped so long lists do not crawl in. */
+.stagger > * { animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(n + 6) { animation-delay: 300ms; }
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--sunken) 25%,
+    var(--rule) 50%,
+    var(--sunken) 75%
+  );
+  background-size: 200% 100%;
+  border-radius: var(--radius-md);
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ==================================================================== *
+ * Landing choreography.
+ *
+ * The marketing page opens as a sequence rather than a paint: a branded
+ * curtain, then the headline rising line by line out of its own mask,
+ * then the objects, then the marker drawing itself under the phrase it
+ * points at. Everything below is transform and opacity only, so the
+ * whole sequence runs on the compositor.
+ *
+ * The reduced-motion block at the top of this file already flattens all
+ * of it; the preloader additionally removes itself outright in JS when
+ * the query matches, because a curtain that never animates is just a
+ * black screen.
+ * ==================================================================== */
+
+@keyframes curtain-lift {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(-101%); }
+}
+@keyframes curtain-mark-out {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.94); }
+}
+
+/* A line of type rising out of a clip. The mask is the parent; this is
+   the inner span. */
+@keyframes mask-rise {
+  from { transform: translateY(115%) rotate(3deg); }
+  to   { transform: translateY(0) rotate(0); }
+}
+
+/* The yellow marker drawing itself left to right under a phrase. */
+@keyframes marker-draw {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* An object arriving with depth. */
+@keyframes float-in {
+  from { opacity: 0; transform: translateY(38px) scale(0.86); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* …and then never quite settling. */
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50%      { transform: translateY(-12px) rotate(calc(var(--tilt, 0deg) * -1)); }
+}
+
+@keyframes marquee-run {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@keyframes ring-pulse {
+  0%   { opacity: 0.55; transform: scale(0.82); }
+  70%  { opacity: 0;    transform: scale(1.35); }
+  100% { opacity: 0;    transform: scale(1.35); }
+}
+
+/* Rotation about the Y axis. The 2D `spin` keyframe resolves to rotateZ
+   inside a preserve-3d container, which spins a globe like a plate. */
+@keyframes spin-y {
+  to { transform: rotateY(360deg); }
+}
+
+/* Energy running along the star's edges. */
+@keyframes dash-run {
+  to { stroke-dashoffset: -20; }
+}
+
+/* The light climbing one tread of the staircase, then handing over. */
+@keyframes tread-sweep {
+  0%, 100% { transform: translateY(100%); opacity: 0; }
+  8%       { opacity: 1; }
+  18%      { transform: translateY(-100%); opacity: 0; }
+}
+
+@keyframes glow-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33%      { transform: translate3d(4%, -6%, 0) scale(1.12); }
+  66%      { transform: translate3d(-5%, 4%, 0) scale(0.94); }
+}
+
+@layer components {
+  /* ---- Curtain ---------------------------------------------------- */
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    /* Follows the theme, and sits a step away from --canvas so the lift
+       still reads as a sheet sliding off a page rather than one flat
+       colour replacing another. */
+    background: var(--curtain-bg);
+    animation: curtain-lift 0.9s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+    animation-delay: var(--curtain-delay, 0.2s);
+  }
+  .curtain-mark {
+    animation: curtain-mark-out 0.45s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+    animation-delay: var(--curtain-delay, 0.2s);
+  }
+
+  /* ---- Type reveal ------------------------------------------------ *
+     `overflow: clip` rather than `hidden` so a descender is not shaved
+     and the clip does not create a scroll container. */
+  .line-mask {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.08em;
+  }
+  .line-mask > span {
+    display: block;
+    animation: mask-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* ---- Marker ----------------------------------------------------- */
+  .marker {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+    padding-inline: 0.14em;
+    /* The marker's ground is a light yellow in BOTH themes — a highlighter
+       that darkened would stop being one. So the phrase it covers has to
+       carry the ink colour explicitly, or dark mode inherits light text
+       onto yellow at 1.3:1. */
+    color: var(--highlight-ink);
+  }
+  .marker::before {
+    content: "";
+    position: absolute;
+    inset: 0.1em -0.04em 0.06em;
+    z-index: -1;
+    background: var(--highlight);
+    border-radius: 3px;
+    transform-origin: left center;
+    animation: marker-draw 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 900ms);
+  }
+
+  /* ---- Objects ---------------------------------------------------- */
+  .float-in {
+    animation: float-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .bob {
+    animation: bob var(--dur, 6s) ease-in-out infinite;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* ---- Marquee ----------------------------------------------------
+     The track holds the content twice; translating by half its width is
+     therefore seamless at any content length. */
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee-run var(--dur, 38s) linear infinite;
+  }
+  .marquee-hover:hover .marquee { animation-play-state: paused; }
+
+  /* ---- Scroll reveal ---------------------------------------------- *
+     Set by an IntersectionObserver. Elements start hidden only once the
+     observer has confirmed it is running, so the page is fully readable
+     if the script never loads. */
+  [data-reveal] {
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--d, 0ms);
+  }
+  .reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  .reveal-ready [data-reveal="scale"] { transform: translateY(26px) scale(0.96); }
+  .reveal-ready [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ring-pulse { animation: ring-pulse 3.4s ease-out infinite; animation-delay: var(--d, 0ms); }
+  .glow-drift { animation: glow-drift 18s ease-in-out infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* Native range input, themed to the design system in both modes. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--track-empty);
+  box-shadow: inset 0 0 0 1px var(--track-line);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -6px;
+  height: 17px;
+  width: 17px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--brand), var(--shadow-sm);
+  transition: transform 0.12s ease;
+}
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
+input[type="range"]::-moz-range-track {
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--track-empty);
+}
+input[type="range"]::-moz-range-thumb {
+  height: 17px;
+  width: 17px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--brand), var(--shadow-sm);
+}
+
+/* ==================================================================== *
+ * Assessment preparation dial.
+ *
+ * Three motions, all decorative: a sweep hand that says the job is running,
+ * a core pulse, and a ping on each competency still being written. The
+ * global reduced-motion block above collapses all three; the dial stays
+ * readable because progress is carried by fill and tick, not by movement.
+ * ==================================================================== */
+
+@keyframes prep-sweep {
+  to { transform: rotate(360deg); }
+}
+.prep-sweep {
+  animation: prep-sweep 4s linear infinite;
+}
+
+@keyframes prep-core {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50%      { transform: translate(-50%, -50%) scale(1.04); }
+}
+.prep-core {
+  animation: prep-core 2.4s ease-in-out infinite;
+}
+
+@keyframes prep-ping {
+  0%   { transform: scale(1);    opacity: 0.9; }
+  70%  { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+.prep-ping {
+  animation: prep-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* The dial's motion is atmosphere, not information — hold it still and let
+   the fill and the tick do the work. */
+@media (prefers-reduced-motion: reduce) {
+  .prep-sweep { opacity: 0; }
+  .prep-ping { display: none; }
+}
+
+/* ==================================================================== *
+ * The analytics console's idle state.
+ *
+ * The page is a chat surface, so most of the time it is empty and waiting.
+ * An empty rectangle reads as "broken" or "nothing here"; a slow, living
+ * aurora reads as "ready". Everything here is transform/opacity only, so it
+ * composites on the GPU and costs nothing while it idles.
+ * ==================================================================== */
+
+@keyframes aurora-a {
+  0%, 100% { transform: translate3d(-14%, -8%, 0) scale(1); }
+  50%      { transform: translate3d(12%, 10%, 0) scale(1.25); }
+}
+@keyframes aurora-b {
+  0%, 100% { transform: translate3d(16%, 6%, 0) scale(1.15); }
+  50%      { transform: translate3d(-10%, -12%, 0) scale(0.9); }
+}
+@keyframes aurora-c {
+  0%, 100% { transform: translate3d(0, 12%, 0) scale(0.95); }
+  50%      { transform: translate3d(-14%, -6%, 0) scale(1.2); }
+}
+@keyframes orbit-slow { to { transform: rotate(360deg); } }
+@keyframes orbit-back { to { transform: rotate(-360deg); } }
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50%      { transform: scale(1.06); opacity: 1; }
+}
+/* A one-shot entrance, not a loop: the component swaps the text and remounts
+   the node, so this must END visible. Ending on opacity 0 with fill-mode both
+   holds the line invisible forever. */
+@keyframes statement-in {
+  from { opacity: 0; transform: translateY(8px); filter: blur(3px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.aurora-a { animation: aurora-a 18s ease-in-out infinite; }
+.aurora-b { animation: aurora-b 22s ease-in-out infinite; }
+.aurora-c { animation: aurora-c 26s ease-in-out infinite; }
+.orbit-slow { animation: orbit-slow 26s linear infinite; transform-origin: 50% 50%; }
+.orbit-back { animation: orbit-back 38s linear infinite; transform-origin: 50% 50%; }
+.breathe { animation: breathe 4.5s ease-in-out infinite; }
+.statement-cycle { animation: statement-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* The aurora is decoration. Someone who has asked not to be moved gets a
+   still gradient, which carries the same colour without the motion. */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-a, .aurora-b, .aurora-c, .orbit-slow, .orbit-back, .breathe,
+  .statement-cycle {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Assessment motion
+ *
+ * The assessment is the one place the product is meant to feel like an
+ * activity rather than a form: questions pop in, answers react to the
+ * touch, and a strong answer gets a moment of celebration. Every effect is
+ * transform/opacity only and collapses to nothing under reduced motion
+ * (the global rule above).
+ * ------------------------------------------------------------------ */
+
+@keyframes q-pop {
+  0%   { opacity: 0; transform: translateY(14px) scale(0.96); }
+  60%  { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes q-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes q-glow {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 55%, transparent); }
+  100% { box-shadow: 0 0 0 14px transparent; }
+}
+@keyframes q-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-5px) rotate(2deg); }
+}
+@keyframes q-burst {
+  0%   { opacity: 1; transform: translate(0, 0) scale(0.6); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+@keyframes q-tick {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes q-slide-in {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.q-pop      { animation: q-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.q-shake    { animation: q-shake 0.4s ease both; }
+.q-glow     { animation: q-glow 0.9s ease-out 1 both; }
+.q-float    { animation: q-float 3.2s ease-in-out infinite; }
+.q-tick     { animation: q-tick 0.5s ease infinite; }
+.q-slide-in { animation: q-slide-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.q-press    { transition: transform 0.12s ease; }
+.q-press:active:not(:disabled) { transform: scale(0.975); }
+
+/* ------------------------------------------------------------------ *
+ * Tempo player
+ * ------------------------------------------------------------------ */
+
+@keyframes tempo-bars {
+  0%, 100% { height: 30%; }
+  50% { height: 100%; }
+}
+
+/* A seek bar that fills behind the thumb. --pct is set inline. */
+.tempo-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--brand) var(--pct, 0%), var(--sunken) var(--pct, 0%));
+  cursor: pointer;
+}
+.tempo-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent);
+}
+.tempo-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+}
+.tempo-range:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+
+/* The estimate slider: a fat track and a thumb big enough for a thumb. */
+.q-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+.q-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--brand);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--brand) 22%, transparent), 0 2px 6px rgb(0 0 0 / 0.25);
+  transition: transform 0.15s ease-out;
+}
+.q-range:active::-webkit-slider-thumb { transform: scale(1.12); }
+.q-range::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+}
+.q-range:disabled { cursor: default; }
+.q-range:focus-visible { outline: 2px solid var(--brand); outline-offset: 6px; }

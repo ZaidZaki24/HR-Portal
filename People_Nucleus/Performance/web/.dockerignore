@@ -1,0 +1,15 @@
+# Never in an image: settings files.
+.env
+.env.*
+
+# Rebuilt inside the image or not needed to run.
+node_modules/
+.next/
+public/voice/runtime/
+e2e/
+playwright-report/
+test-results/
+coverage/
+*.test.ts
+Containerfile
+.dockerignore

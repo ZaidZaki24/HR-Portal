@@ -1,0 +1,11 @@
+[Unit]
+Description=Moxiv corporate NAT identity (192.168.212.68)
+After=network-online.target
+Wants=network-online.target
+Before=ipsec.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/moxiv-corp-nat.sh
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "user-admin",
+    "email": "admin@jazz.com.pk",
+    "name": "Platform Administrator",
+    "role": "admin",
+    "department": "Human Resources",
+    "location": "Islamabad, Pakistan",
+    "manager": "Chief People Officer",
+    "avatarInitials": "PA",
+    "passwordHash": "scrypt$7bd0cf6d7950693b238b4fb032f17313$a8d601c07b2a6ecbcd2a637fbac187852cc1ecd0693f83e268394903199d59e151932a24a1433ba45d9f1c4213b6b4b0024a6c3b9f565e89517d92d346067eef",
+    "createdAt": "2026-08-12T18:12:17.895Z",
+    "active": true,
+    "lastSeenAt": "2026-09-03T17:07:59.486Z"
+  },
+  {
+    "id": "user-f6c85110",
+    "email": "abduhukhan6@gmail.com",
+    "name": "Abduhu Khan",
+    "role": "learner",
+    "department": "Data Science & AI",
+    "location": "",
+    "manager": "",
+    "avatarInitials": "AK",
+    "passwordHash": "scrypt$7514a8a726efdf37aec79893b766d5cf$904e65a1880e3480556a211b819b83219b6942ba707b4b2f39018c7ce31c8b2d2dc2a19651d9e30256ad73814e513e3b55d5fab99cd42839290ba2180dd99a28",
+    "createdAt": "2026-08-14T17:44:06.126Z",
+    "active": true,
+    "lastSeenAt": "2026-09-03T17:11:20.194Z"
+  }
+]

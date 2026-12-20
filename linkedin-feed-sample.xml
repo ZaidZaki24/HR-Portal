@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<source>
+  <lastBuildDate>Fri, 25 Sep 2026 04:25:35 GMT</lastBuildDate>
+  <publisher><![CDATA[Jazz]]></publisher>
+  <publisherurl><![CDATA[]]></publisherurl>
+  <job>
+    <partnerJobId><![CDATA[job_15cce76d825040f1b2227799]]></partnerJobId>
+    <company><![CDATA[Jazz]]></company>
+    <title><![CDATA[E2E Pipeline Test Role]]></title>
+    <description><![CDATA[<p>Temporary role used to verify the hiring pipeline end to end.</p><h3>Skills</h3><p>Python, SQL, Communication</p>]]></description>
+    <applyUrl><![CDATA[http://localhost:3483/apply/job_15cce76d825040f1b2227799]]></applyUrl>
+    <location><![CDATA[Karachi]]></location>
+    <city><![CDATA[Karachi]]></city>
+    <country><![CDATA[PK]]></country>
+    <expirationDate><![CDATA[2026-11-09]]></expirationDate>
+    <jobtype><![CDATA[FULL_TIME]]></jobtype>
+    <companyJobCode><![CDATA[job_15cce76d825040f1b2227799]]></companyJobCode>
+  </job>
+  <job>
+    <partnerJobId><![CDATA[job_84132fda53504de2a0fcfe1b]]></partnerJobId>
+    <company><![CDATA[Jazz]]></company>
+    <title><![CDATA[UI Build Test Role]]></title>
+    <description><![CDATA[<p>Role used to verify Nucleus to Moxiv role syncing.</p><h3>Skills</h3><p>Python, SQL, Stakeholder communication</p>]]></description>
+    <applyUrl><![CDATA[http://localhost:3483/apply/job_84132fda53504de2a0fcfe1b]]></applyUrl>
+    <location><![CDATA[Karachi]]></location>
+    <city><![CDATA[Karachi]]></city>
+    <country><![CDATA[PK]]></country>
+    <expirationDate><![CDATA[2026-11-09]]></expirationDate>
+    <jobtype><![CDATA[FULL_TIME]]></jobtype>
+    <companyJobCode><![CDATA[job_84132fda53504de2a0fcfe1b]]></companyJobCode>
+  </job>
+  <job>
+    <partnerJobId><![CDATA[job_c34dca260ee2422f86e457fd]]></partnerJobId>
+    <company><![CDATA[Jazz]]></company>
+    <title><![CDATA[Moxiv Integration Test Role]]></title>
+    <description><![CDATA[<p>Temporary role to verify the Nucleus to Moxiv scheduling path.</p><h3>Skills</h3><p>Python, SQL, Communication</p>]]></description>
+    <applyUrl><![CDATA[http://localhost:3483/apply/job_c34dca260ee2422f86e457fd]]></applyUrl>
+    <location><![CDATA[Karachi]]></location>
+    <city><![CDATA[Karachi]]></city>
+    <country><![CDATA[PK]]></country>
+    <expirationDate><![CDATA[2026-11-09]]></expirationDate>
+    <jobtype><![CDATA[FULL_TIME]]></jobtype>
+    <companyJobCode><![CDATA[job_c34dca260ee2422f86e457fd]]></companyJobCode>
+  </job>
+  <job>
+    <partnerJobId><![CDATA[job_e4f5621b396e4a1e8c0d0cd5]]></partnerJobId>
+    <company><![CDATA[Jazz]]></company>
+    <title><![CDATA[Integration Test Role]]></title>
+    <description><![CDATA[<p>Temporary role for the Culture Quotient integration test.</p>]]></description>
+    <applyUrl><![CDATA[http://localhost:3483/apply/job_e4f5621b396e4a1e8c0d0cd5]]></applyUrl>
+    <location><![CDATA[Karachi]]></location>
+    <city><![CDATA[Karachi]]></city>
+    <country><![CDATA[PK]]></country>
+    <expirationDate><![CDATA[2026-11-09]]></expirationDate>
+    <jobtype><![CDATA[FULL_TIME]]></jobtype>
+    <companyJobCode><![CDATA[job_e4f5621b396e4a1e8c0d0cd5]]></companyJobCode>
+  </job>
+  <job>
+    <partnerJobId><![CDATA[job_e65002ac390048a1aebeff95]]></partnerJobId>
+    <company><![CDATA[Jazz]]></company>
+    <title><![CDATA[E2E Pipeline Test Role]]></title>
+    <description><![CDATA[<p>Temporary role used to verify the hiring pipeline end to end.</p><h3>Skills</h3><p>Python, SQL, Communication</p>]]></description>
+    <applyUrl><![CDATA[http://localhost:3483/apply/job_e65002ac390048a1aebeff95]]></applyUrl>
+    <location><![CDATA[Karachi]]></location>
+    <city><![CDATA[Karachi]]></city>
+    <country><![CDATA[PK]]></country>
+    <expirationDate><![CDATA[2026-11-09]]></expirationDate>
+    <jobtype><![CDATA[FULL_TIME]]></jobtype>
+    <companyJobCode><![CDATA[job_e65002ac390048a1aebeff95]]></companyJobCode>
+  </job>
+</source>

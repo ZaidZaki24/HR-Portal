@@ -1,0 +1,67 @@
+# One deploy's migrations (docs/database.md: a separate step, as the owner
+# login, never when the backend starts), then the made-up organisation loaded
+# into the access map as the app login (safe to repeat). If it fails, deploy.sh
+# stops and the running version stays as it was.
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: perf-migrate
+parameters:
+  - name: RUN
+    description: Unique suffix for this run (commit and time)
+    required: true
+  - name: BACKEND_IMAGE
+    description: The backend image, pinned by digest
+    required: true
+objects:
+  - apiVersion: batch/v1
+    kind: Job
+    metadata:
+      name: perf-migrate-${RUN}
+      labels:
+        app.kubernetes.io/name: perf-migrate
+        app.kubernetes.io/part-of: perf
+    spec:
+      backoffLimit: 0
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: perf-migrate
+            app.kubernetes.io/part-of: perf
+            perf.jazz/db-client: "true"
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: migrate
+              image: ${BACKEND_IMAGE}
+              command: ["bash", "-ec"]
+              args:
+                - alembic upgrade head && python -m app.platform.stand_in load
+              env:
+                - name: PERF_ENVIRONMENT
+                  value: test
+                - name: DB_OWNER_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: perf-db
+                      key: owner-password
+                - name: DB_APP_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: perf-db
+                      key: app-password
+                - name: PERF_MIGRATION_DATABASE_URL
+                  value: postgresql+psycopg://perf_owner:$(DB_OWNER_PASSWORD)@perf-db:5432/perf
+                - name: PERF_DATABASE_URL
+                  value: postgresql+psycopg://perf_app:$(DB_APP_PASSWORD)@perf-db:5432/perf
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 768Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]

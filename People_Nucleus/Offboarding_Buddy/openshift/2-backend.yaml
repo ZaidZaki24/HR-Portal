@@ -1,0 +1,220 @@
+# POD 2: the backend API (Node 22).
+# Apply: top bar "+" (Import YAML) -> paste -> Create, or `oc apply -f`.
+# Needs first: Secret "jazzmin-api" (API keys, ADMIN_TOKEN_SECRET, DATABASE_URL) and
+# the database from 1-database.yaml. Creates:
+#   - jazzmin-api-config  ordinary settings
+#   - jazzmin-trusted-ca  the cluster's trusted certificates (incl. the Jazz CA), filled in by OpenShift
+#   - jazzmin-api         ImageStream: where finished images are kept (new image = automatic rollout)
+#   - jazzmin-api         BuildConfig: builds an image from an upload (openshift/deploy-from-laptop.sh)
+#   - jazzmin-api         Deployment: the pod (sets up the database tables, then starts)
+#   - jazzmin-api         Service: internal address http://jazzmin-api:8080 (no public URL)
+#
+# Network: pods reach the internet directly through the firewall, which allows
+# api.groq.com but (as of Oct 2026) not api.anam.ai. No proxy is needed.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jazzmin-api-config
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+data:
+  PORT: "8080"
+  SKIP_SENTIMENT_MODEL: "true"
+  # Employees sign in with Microsoft (Entra app "Jazzmin – Exit Interviews"). Not secret.
+  # Needs outbound HTTPS to login.microsoftonline.com for Microsoft's signing keys.
+  ENTRA_TENANT_ID: "5764b349-a60c-4df1-8cf5-62d06dd5b2c3"
+  ENTRA_CLIENT_ID: "326356d3-09a4-41f5-bafe-fa5839337930"
+  # Built-in Group P&O (only IT changes these). Others are given access (Group P&O,
+  # HRBP, Employee Relations) in the console's Access tab, limited to ADMIN_EMAIL_DOMAINS.
+  ADMIN_EMAILS: "abduhu.khan@jazz.com.pk,alyan.naqvi@jazz.com.pk,zaid.zaki@jazz.com.pk,waleed.khawar@jazz.com.pk"
+  ADMIN_EMAIL_DOMAINS: "jazz.com.pk"
+  # Employee Relations, emailed the same day a disclosure is made (console users
+  # with the ER role are emailed too). Not set yet: no ER contact as of Nov 2026.
+  # ER_EMAILS: "er.team@jazz.com.pk"
+  # Who may read disclosures (harassment / misconduct). SECURE DEFAULT: "er" —
+  # Employee Relations only (Tazeen's design). "console" was an interim setting
+  # that also let Group P&O and HRBPs read disclosures while ER accounts were being
+  # set up; it was flagged in the security assessment (Group P&O could read another
+  # employee's harassment report) and must stay "er" for go-live.
+  DISCLOSURE_ACCESS: "er"
+  # Named allowlist: specific Group P&O people cleared to read disclosures WITHOUT
+  # opening them console-wide (DISCLOSURE_ACCESS=console, which the security assessment
+  # flagged) and without the ER role (which would hide their HR dashboard). Each address
+  # here gets a Disclosures tab and can read Incident content; this is a deliberate,
+  # audited grant to named individuals — keep it to the few who genuinely need it.
+  DISCLOSURE_EMAILS: "zaid.zaki@jazz.com.pk,abduhu.khan@jazz.com.pk,alyan.naqvi@jazz.com.pk"
+  # The console's address, for links in emails sent by the nightly alert run
+  CONSOLE_URL: "https://jazzmin-people-org.apps.ocpv2.jazz.com.pk"
+  # Admin sign-in codes go out through Jazz's internal mail relay: Postfix on port 25,
+  # no login, no TLS, accepts mail by source IP. The workers need TCP 25 to it
+  # (10.50.81.143). If it can't be reached the console says the email failed;
+  # interviews are unaffected. A relay that needs a login: SMTP_USER here,
+  # SMTP_PASS in the jazzmin-api Secret.
+  SMTP_HOST: "smtp.jazz.com.pk"
+  SMTP_PORT: "25"
+  SMTP_SECURE: "false"
+  MAIL_FROM: "Jazzmin <jazzmin-noreply@jazz.com.pk>"
+  # Interview languages employees can pick (src/languages.js). Urdu and Turkish
+  # switched on 3 Nov 2026. The avatar needs api.anam.ai, allowed from worker1/11/16/17
+  # only (see the affinity on the Deployment below).
+  INTERVIEW_LANGUAGES: "en,ur,tr"
+  # Personalised exit interview: Jazzmin asks Nucleus (Talent Acquisition) for the
+  # employee's HR context (division, region, grade, tenure, line manager) over a
+  # signed request. This is the IN-CLUSTER Nucleus backend Service (nucleus-api:8000),
+  # not the public route — a pod can't reliably hairpin to its own public URL, and the
+  # backend serves these paths directly (no /api prefix). The shared signing secret
+  # SSO_SHARED_SECRET lives in the jazzmin-api Secret (same value Nucleus uses).
+  # Without both, the interview still runs — just without personalisation.
+  NUCLEUS_API_BASE: "http://nucleus-api:8000"
+  # How long Jazzmin waits for Nucleus before proceeding without personalisation.
+  # Nucleus warms a full-table HR cache on the first call, so a cold request can take
+  # several seconds; 20s covers it. (Lower this once the Nucleus endpoint is made to
+  # look up a single employee instead of scanning the whole table.)
+  NUCLEUS_CONTEXT_TIMEOUT_MS: "20000"
+  # If the cluster ever requires an outbound proxy, set HTTPS_PROXY / HTTP_PROXY /
+  # NO_PROXY here; the backend picks them up for every outbound call.
+---
+# OpenShift fills this in with the cluster's trusted certificates.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jazzmin-trusted-ca
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+    config.openshift.io/inject-trusted-cabundle: "true"
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: jazzmin-api
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+---
+# The cluster can't reach npm, so code and its prepared node_modules are uploaded
+# (Binary source) and only assembled into an image here.
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: jazzmin-api
+  labels:
+    app.kubernetes.io/part-of: jazzmin
+spec:
+  runPolicy: Serial
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile
+  output:
+    to:
+      kind: ImageStreamTag
+      name: jazzmin-api:latest
+  resources:
+    limits:
+      memory: 2Gi
+  successfulBuildsHistoryLimit: 5
+  failedBuildsHistoryLimit: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jazzmin-api
+  labels:
+    app: jazzmin-api
+    app.kubernetes.io/name: jazzmin-api
+    app.kubernetes.io/part-of: jazzmin
+    app.openshift.io/runtime: nodejs
+  annotations:
+    # draws the arrow to the database in Topology
+    app.openshift.io/connects-to: '[{"apiVersion":"apps/v1","kind":"Deployment","name":"jazzmin-db"}]'
+    # every new image rolls out by itself (pod + its database-setup step)
+    image.openshift.io/triggers: >-
+      [{"from":{"kind":"ImageStreamTag","name":"jazzmin-api:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"api\")].image"},
+      {"from":{"kind":"ImageStreamTag","name":"jazzmin-api:latest"},"fieldPath":"spec.template.spec.initContainers[?(@.name==\"migrate\")].image"}]
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jazzmin-api
+  template:
+    metadata:
+      labels:
+        app: jazzmin-api
+    spec:
+      # api.anam.ai (the avatar) is allowed by the Jazz firewall only from these
+      # workers (tested on all workers 6 Nov 2026; evidence in
+      # network-requests/Jazzmin_Anam_Test_Evidence_6Nov.xlsx). Remove this block
+      # once the network team allows every worker.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - worker1.ocpv2.jazz.com.pk
+                      - worker11.ocpv2.jazz.com.pk
+                      - worker16.ocpv2.jazz.com.pk
+                      - worker17.ocpv2.jazz.com.pk
+      # Runs before the API starts on every rollout: creates or updates the
+      # database tables (prisma/migrations). Safe to repeat.
+      initContainers:
+        - name: migrate
+          # replaced automatically once the first image exists
+          image: image-registry.openshift-image-registry.svc:5000/people-org/jazzmin-api:latest
+          command: [node, node_modules/prisma/build/index.js, migrate, deploy]
+          envFrom:
+            - configMapRef: { name: jazzmin-api-config }
+            - secretRef: { name: jazzmin-api }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+      containers:
+        - name: api
+          image: image-registry.openshift-image-registry.svc:5000/people-org/jazzmin-api:latest
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef: { name: jazzmin-api-config }
+            - secretRef: { name: jazzmin-api }
+          env:
+            - name: NODE_EXTRA_CA_CERTS
+              value: /etc/jazzmin-ca/ca-bundle.crt
+          volumeMounts:
+            - name: trusted-ca
+              mountPath: /etc/jazzmin-ca
+              readOnly: true
+          readinessProbe:
+            httpGet: { path: /api/health, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /api/health, port: 8080 }
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 768Mi }
+      volumes:
+        - name: trusted-ca
+          configMap:
+            name: jazzmin-trusted-ca
+            optional: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jazzmin-api
+  labels:
+    app: jazzmin-api
+    app.kubernetes.io/part-of: jazzmin
+spec:
+  selector:
+    app: jazzmin-api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

@@ -1,0 +1,87 @@
+# Red Hat's PostgreSQL 16 image (runs as any user ID). Only the admin login
+# is created here; the database and its two logins (perf_owner, perf_app) come
+# from backend/db/setup_database.sql, run by the perf-db-setup job.
+#
+# The Service is "perf-db", never "db" or "localhost": those names mean "a
+# database on this machine" to the backend (config._LOCAL_DB_HOSTS).
+apiVersion: v1
+kind: Service
+metadata:
+  name: perf-db
+  labels:
+    app.kubernetes.io/name: perf-db
+spec:
+  selector:
+    app.kubernetes.io/name: perf-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: perf-db
+  labels:
+    app.kubernetes.io/name: perf-db
+spec:
+  serviceName: perf-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: perf-db
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: perf-db
+    spec:
+      containers:
+        - name: postgresql
+          image: registry.redhat.io/rhel9/postgresql-16:latest
+          env:
+            - name: POSTGRESQL_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: perf-db
+                  key: admin-password
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["/usr/libexec/check-container"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["/usr/libexec/check-container", "--live"]
+            initialDelaySeconds: 120
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/pgsql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        # Jazz's cluster: the default class (huawei-csi) sets no filesystem
+        # type, so OpenShift does not give the random user ID write access to
+        # the disk and PostgreSQL stops with "Permission denied". kasten-sc is
+        # the same driver with fsType ext4, which does. Its volumes are also
+        # deleted with their claim (the default class keeps them). Another
+        # cluster: use its default class, or one that sets a filesystem type.
+        storageClassName: kasten-sc
+        resources:
+          requests:
+            storage: 10Gi

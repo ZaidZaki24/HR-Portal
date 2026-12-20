@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Browse the AI_Hiring database on the EC2 box from your laptop.
+#
+#   ./deploy/db tables                  every table + row count
+#   ./deploy/db cols wk_candidates      columns and types
+#   ./deploy/db head wk_candidates 20   first 20 rows
+#   ./deploy/db count wk_candidates
+#   ./deploy/db sql "SELECT TOP 5 name, email FROM dbo.wk_candidates"
+#   ./deploy/db scrape                  Workable scrape: module progress
+#
+# The database is only reachable through the corporate VPN that terminates on
+# the EC2 instance, so every query is run over there rather than locally.
+set -euo pipefail
+
+KEY="${MOXIV_KEY:-$HOME/.ssh/moxiv_deploy_key}"
+HOST="${MOXIV_HOST:-ec2-user@52.63.65.140}"
+APP="/opt/moxiv/backend"
+
+[ -f "$KEY" ] || { echo "ssh key not found: $KEY (set MOXIV_KEY)"; exit 1; }
+
+run() { ssh -i "$KEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no \
+            -o LogLevel=ERROR "$HOST" "$@"; }
+
+case "${1:-}" in
+  scrape)  run "cd $APP && ./.venv/bin/python workable_scrape.py --list" ;;
+  vpn)     run "sudo ipsec status | grep -E 'STATE_V2_ESTABLISHED|erouted' | tail -3" ;;
+  "")      sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *)
+    # Quote each argument so SQL text with spaces survives the remote shell.
+    args=""
+    for a in "$@"; do args="$args $(printf '%q' "$a")"; done
+    run "cd $APP && ./.venv/bin/python sqlcli.py$args"
+    ;;
+esac

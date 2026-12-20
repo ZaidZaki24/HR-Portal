@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nucleus-api
+  namespace: people-org
+  labels: { app: nucleus, component: api }
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"nucleus-api:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"api\")].image"}]'
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: nucleus, component: api } }
+  template:
+    metadata: { labels: { app: nucleus, component: api } }
+    spec:
+      # Only some nodes have outbound internet; on the rest the TLS handshake
+      # to api.groq.com and Culture Quotient is reset, which was silently
+      # breaking résumé screening on whichever replicas landed there. Scheduled
+      # onto the four that do have egress — a set, not a single node, so a
+      # drain of any one of them does not take the service down. Drop this
+      # block once egress is opened cluster-wide.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - worker1.ocpv2.jazz.com.pk
+                      - worker11.ocpv2.jazz.com.pk
+                      - worker16.ocpv2.jazz.com.pk
+                      - worker17.ocpv2.jazz.com.pk
+      containers:
+        - name: api
+          image: image-registry.openshift-image-registry.svc:5000/people-org/nucleus-api:latest
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: nucleus-config }
+            - secretRef: { name: nucleus-secret }
+          env:
+            - { name: POSTGRES_USER,     valueFrom: { secretKeyRef: { name: nucleus-db, key: database-user } } }
+            - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: nucleus-db, key: database-password } } }
+            - { name: POSTGRES_DB,       valueFrom: { secretKeyRef: { name: nucleus-db, key: database-name } } }
+            - { name: PG_DSN, value: "postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@nucleus-db:5432/$(POSTGRES_DB)?sslmode=disable" }
+            - name: MOXIV_API_KEY
+              valueFrom:
+                secretKeyRef: { name: moxiv-api-key-nucleus, key: MOXIV_API_KEY, optional: true }
+          readinessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 10, periodSeconds: 10, timeoutSeconds: 5 }
+          livenessProbe:  { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 40, periodSeconds: 20, timeoutSeconds: 10 }
+          resources: { requests: { cpu: 100m, memory: 384Mi }, limits: { cpu: "1", memory: 768Mi } }
+          # Least privilege (works under OpenShift's restricted-v2 SCC): no root,
+          # no privilege escalation, no Linux capabilities, default seccomp.
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+            seccompProfile: { type: RuntimeDefault }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: nucleus-api, namespace: people-org, labels: { app: nucleus, component: api } }
+spec:
+  selector: { app: nucleus, component: api }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: nucleus-api, namespace: people-org }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: nucleus-api }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }

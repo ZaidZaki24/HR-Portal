@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.ruff_cache/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+
+# Real company data and what is made from it: never committed
+*.xlsx
+*.xls
+*.csv
+backend/local/
+# ENABLE's reports (I-12, A-218): real people, the demo machine only
+historical_goals/
+# One machine's demo set-up, e.g. the real P&O organisation (A-103)
+compose.override.yaml
+compose.override.yml
+# Written by deploy/openshift/deploy.sh on each deploy
+deploy/openshift/.deploy/
+# Playwright's run record when it is started from the repository root
+/test-results/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+ActiveEmployeesDetail-001_People_and_Organization.xlsx
+# The demo video (A-238): real names beside made-up pay; stays on this machine.
+/video/

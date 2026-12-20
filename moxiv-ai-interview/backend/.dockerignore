@@ -1,0 +1,8 @@
+.venv
+data
+.env
+__pycache__
+*.pyc
+tests
+# Local env files can hold real keys (even .env.example, while being edited).
+.env*

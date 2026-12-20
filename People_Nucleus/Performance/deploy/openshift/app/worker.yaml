@@ -1,0 +1,48 @@
+# Background jobs and the daily schedules (app/jobs.py). One copy, so each
+# scheduled job runs once.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perf-worker
+  labels:
+    app.kubernetes.io/name: perf-worker
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: perf-worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: perf-worker
+        perf.jazz/db-client: "true"
+    spec:
+      containers:
+        - name: worker
+          image: perf-backend
+          command: ["procrastinate", "--app=app.jobs.app", "worker"]
+          envFrom:
+            - configMapRef:
+                name: perf-config
+            - secretRef:
+                name: perf-app
+          env:
+            - name: DB_APP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: perf-db
+                  key: app-password
+            - name: PERF_DATABASE_URL
+              value: postgresql+psycopg://perf_app:$(DB_APP_PASSWORD)@perf-db:5432/perf
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

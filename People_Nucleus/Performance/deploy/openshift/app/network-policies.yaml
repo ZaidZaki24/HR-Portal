@@ -1,0 +1,57 @@
+# Who may reach this system's pods. Each policy selects only perf-* pods, so
+# the other applications in a shared project are untouched. A pod that a
+# policy selects accepts only the traffic it lists; the worker listens on
+# nothing, so it needs none.
+#
+# The OpenShift router reaches only the web app and the voice brain.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: perf-router-to-web-and-brain
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: ["perf-web", "perf-voice-brain"]
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              policy-group.network.openshift.io/ingress: ""
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: perf-web-to-api
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: perf-api
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: perf-web
+      ports:
+        - port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: perf-clients-to-db
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: perf-db
+  policyTypes: ["Ingress"]
+  ingress:
+    # API, worker, voice brain and the deployment jobs.
+    - from:
+        - podSelector:
+            matchLabels:
+              perf.jazz/db-client: "true"
+      ports:
+        - port: 5432

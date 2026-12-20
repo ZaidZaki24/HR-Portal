@@ -1,0 +1,97 @@
+# Frontend service — hardened.
+#
+# The breach was not just "Next.js had an RCE". It escalated because the Node
+# process ran as ec2-user, which could read backend/.env and reach the instance
+# metadata service. One framework bug therefore became: database credentials,
+# AWS credentials, and 26 mining instances.
+#
+# This unit assumes the RCE will happen again and makes it worth nothing:
+#
+#   - runs as its own account (moxiv-web) that owns no secrets
+#   - cannot read the backend directory or any .env
+#   - cannot reach 169.254.169.254, so there are no cloud credentials to steal
+#   - cannot write anywhere except a private /tmp
+#   - cannot gain privileges, load modules, or see other processes
+#
+# Nothing here depends on the framework being bug-free.
+
+[Unit]
+Description=Moxiv frontend (Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+# ── Identity ───────────────────────────────────────────────────────────────
+# A dedicated account. Create with:
+#   sudo useradd --system --no-create-home --shell /usr/sbin/nologin moxiv-web
+User=moxiv-web
+Group=moxiv-web
+
+WorkingDirectory=/opt/moxiv/frontend
+Environment=NODE_ENV=production
+Environment=PORT=3001
+# Bind to loopback only: nginx is the only thing that should reach it, and this
+# survives a security-group mistake.
+Environment=HOSTNAME=127.0.0.1
+EnvironmentFile=-/opt/moxiv/frontend/.env.production
+
+ExecStart=/usr/bin/node /opt/moxiv/frontend/node_modules/.bin/next start -p 3001 -H 127.0.0.1
+Restart=always
+RestartSec=5
+
+# ── Filesystem containment ────────────────────────────────────────────────
+# The frontend needs to READ its own build output and nothing else. It must not
+# be able to read the backend's .env, which is how one RCE became a database
+# compromise.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/moxiv/frontend/.next/cache
+ReadOnlyPaths=/opt/moxiv/frontend
+InaccessiblePaths=/opt/moxiv/backend
+InaccessiblePaths=/root
+InaccessiblePaths=/home
+
+# ── Privilege containment ─────────────────────────────────────────────────
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=no          # a JIT needs W+X; Node will not start without it
+RestrictRealtime=yes
+RestrictNamespaces=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible              # cannot enumerate other processes
+ProcSubset=pid
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @obsolete @mount @debug @reboot @swap @module
+SystemCallArchitectures=native
+
+# ── Network containment ───────────────────────────────────────────────────
+# THE credential-theft fix. The frontend serves pages; it never calls AWS, the
+# database, or anything on the corporate network. Denying link-local removes
+# access to instance metadata, so a future RCE finds no credentials to exfiltrate.
+IPAddressDeny=169.254.0.0/16
+IPAddressDeny=10.0.0.0/8
+IPAddressDeny=172.16.0.0/12
+IPAddressDeny=192.168.0.0/16
+IPAddressAllow=127.0.0.0/8
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+# ── Resource ceilings ─────────────────────────────────────────────────────
+# A crypto-miner dropped into this process cannot consume the box.
+MemoryMax=1G
+CPUQuota=150%
+TasksMax=256
+LimitNOFILE=8192
+
+[Install]
+WantedBy=multi-user.target

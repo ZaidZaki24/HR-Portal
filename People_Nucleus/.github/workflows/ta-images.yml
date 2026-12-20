@@ -1,0 +1,105 @@
+name: Talent Acquisition images (GitHub build, trial)
+
+# Builds Talent Acquisition's two images on GitHub and pushes them to ghcr.io,
+# the way Offboarding Buddy and Performance already work:
+#   ghcr.io/ai-hr-jazzworld/nucleus-api:sha-<7>   (API and worker)
+#   ghcr.io/ai-hr-jazzworld/nucleus-web:sha-<7>
+#
+# Run by hand only, for now. Deploys still build inside the cluster
+# (ta-deploy.yml, oc start-build) until one of these images has been imported
+# and rolled out under supervision; after that, ta-deploy.yml can import from
+# ghcr.io like ob-deploy.yml does and the in-cluster builds can go. Same
+# Dockerfiles, same vendoring as the in-cluster path, so the images match;
+# only the backend's base comes from Red Hat's public registry instead of
+# the cluster's copy of the same image.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ta-images
+  cancel-in-progress: false
+
+jobs:
+  images:
+    name: Build, smoke test and publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      REGISTRY: ghcr.io/ai-hr-jazzworld
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Talent_Acquisition/frontend/package-lock.json
+
+      # ── the same vendoring ta-deploy.yml does before oc start-build ──────
+      - name: Vendor backend wheels
+        working-directory: Talent_Acquisition/backend
+        run: |
+          rm -rf wheels && mkdir -p wheels
+          python -m pip download -r requirements.txt -d wheels \
+            --only-binary=:all: \
+            --platform manylinux2014_x86_64 \
+            --python-version 3.12
+      - name: Vendor frontend node_modules
+        working-directory: Talent_Acquisition/frontend
+        run: |
+          rm -rf vendor node_modules
+          npm ci --no-audit --no-fund
+          mkdir -p vendor && mv node_modules vendor/node_modules
+
+      - name: Build
+        run: |
+          tag="sha-${GITHUB_SHA::7}"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          docker build -f Talent_Acquisition/backend/Dockerfile.offline \
+            --build-arg BASE=registry.access.redhat.com/ubi9/python-312:1 \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            -t "$REGISTRY/nucleus-api:$tag" Talent_Acquisition/backend
+          docker build -f Talent_Acquisition/frontend/Dockerfile.offline \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            -t "$REGISTRY/nucleus-web:$tag" Talent_Acquisition/frontend
+
+      # Start both the way OpenShift does (arbitrary UID in group 0), on a
+      # throwaway SQLite store, and check they answer.
+      - name: Smoke test
+        run: |
+          docker network create nt
+          docker run -d --name nucleus-api --network nt --user 1000680000:0 -p 8000:8000 \
+            -e APP_ENV=development -e DB_BACKEND=sqlite -e SQLITE_PATH=/tmp/smoke.db \
+            -e JWT_SECRET_KEY=ci-only-secret-value-not-used-anywhere-32chars \
+            "$REGISTRY/nucleus-api:$TAG"
+          docker run -d --name nucleus-web --network nt --user 1000680000:0 -p 3000:3000 \
+            "$REGISTRY/nucleus-web:$TAG"
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 5 -o /dev/null http://localhost:8000/health \
+               && curl -fsS --max-time 5 -o /dev/null http://localhost:3000/; then
+              echo "API and web answer"; exit 0
+            fi
+            sleep 3
+          done
+          docker logs nucleus-api | tail -40; docker logs nucleus-web | tail -40
+          exit 1
+
+      - name: Publish to ghcr.io
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$REGISTRY/nucleus-api:$TAG"
+          docker push "$REGISTRY/nucleus-web:$TAG"
+          {
+            echo "### Published"
+            echo "- \`$REGISTRY/nucleus-api:$TAG\`"
+            echo "- \`$REGISTRY/nucleus-web:$TAG\`"
+          } >> "$GITHUB_STEP_SUMMARY"

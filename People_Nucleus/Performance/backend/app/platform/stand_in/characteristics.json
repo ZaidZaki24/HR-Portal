@@ -1,0 +1,187 @@
+{
+  "_about": "Made-up for development (plan R3-2C; A-252): each made-up person's hire date, for the length-of-service flag, and their gender, birth date and location, for the fairness test only. Gender, age and location are never an agent's input (AGT-13 *); they are read only through app.fairness. The real fields wait for Oracle HCM (X-05).",
+  "people": [
+    {
+      "person_ref": "P001",
+      "hire_date": "2009-03-01",
+      "gender": "female",
+      "birth_date": "1972-05-14",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P002",
+      "hire_date": "2012-07-15",
+      "gender": "male",
+      "birth_date": "1975-09-02",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P003",
+      "hire_date": "2015-01-05",
+      "gender": "female",
+      "birth_date": "1978-11-21",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P004",
+      "hire_date": "2016-04-11",
+      "gender": "male",
+      "birth_date": "1979-02-08",
+      "location": "Karachi"
+    },
+    {
+      "person_ref": "P005",
+      "hire_date": "2011-09-19",
+      "gender": "female",
+      "birth_date": "1974-06-30",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P006",
+      "hire_date": "2019-02-04",
+      "gender": "male",
+      "birth_date": "1986-12-12",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P010",
+      "hire_date": "2014-06-02",
+      "gender": "male",
+      "birth_date": "1982-03-17",
+      "location": "Karachi"
+    },
+    {
+      "person_ref": "P011",
+      "hire_date": "2018-10-01",
+      "gender": "female",
+      "birth_date": "1988-08-25",
+      "location": "Karachi"
+    },
+    {
+      "person_ref": "P012",
+      "hire_date": "2022-03-14",
+      "gender": "male",
+      "birth_date": "1996-01-09",
+      "location": "Karachi"
+    },
+    {
+      "person_ref": "P013",
+      "hire_date": "2024-08-05",
+      "gender": "female",
+      "birth_date": "1999-04-22",
+      "location": "Lahore"
+    },
+    {
+      "person_ref": "P014",
+      "hire_date": "2020-11-23",
+      "gender": "male",
+      "birth_date": "1993-07-03",
+      "location": "Karachi"
+    },
+    {
+      "person_ref": "P015",
+      "hire_date": "2013-05-20",
+      "gender": "female",
+      "birth_date": "1981-10-15",
+      "location": "Lahore"
+    },
+    {
+      "person_ref": "P016",
+      "hire_date": "2021-01-18",
+      "gender": "male",
+      "birth_date": "1994-05-28",
+      "location": "Lahore"
+    },
+    {
+      "person_ref": "P020",
+      "hire_date": "2010-08-09",
+      "gender": "male",
+      "birth_date": "1977-04-04",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P021",
+      "hire_date": "2017-03-27",
+      "gender": "female",
+      "birth_date": "1987-02-19",
+      "location": "Lahore"
+    },
+    {
+      "person_ref": "P022",
+      "hire_date": "2023-06-12",
+      "gender": "male",
+      "birth_date": "1998-09-11",
+      "location": "Lahore"
+    },
+    {
+      "person_ref": "P023",
+      "hire_date": "2025-09-01",
+      "gender": "female",
+      "birth_date": "2001-12-01",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P024",
+      "hire_date": "2021-07-05",
+      "gender": "male",
+      "birth_date": "1995-06-16",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P030",
+      "hire_date": "2016-12-05",
+      "gender": "female",
+      "birth_date": "1984-01-27",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P031",
+      "hire_date": "2019-09-16",
+      "gender": "male",
+      "birth_date": "1990-11-05",
+      "location": "Lahore"
+    },
+    {
+      "person_ref": "P032",
+      "hire_date": "2014-02-24",
+      "gender": "female",
+      "birth_date": "1983-08-08",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P033",
+      "hire_date": "2022-10-10",
+      "gender": "male",
+      "birth_date": "1997-03-30",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P040",
+      "hire_date": "2012-04-30",
+      "gender": "male",
+      "birth_date": "1980-07-19",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P041",
+      "hire_date": "2020-05-25",
+      "gender": "female",
+      "birth_date": "1992-10-23",
+      "location": "Karachi"
+    },
+    {
+      "person_ref": "P050",
+      "hire_date": "2018-01-08",
+      "gender": "male",
+      "birth_date": "1985-05-05",
+      "location": "Islamabad"
+    },
+    {
+      "person_ref": "P060",
+      "hire_date": "2021-02-01",
+      "gender": "female",
+      "birth_date": "1968-09-09",
+      "location": "Islamabad"
+    }
+  ]
+}

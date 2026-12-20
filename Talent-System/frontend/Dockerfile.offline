@@ -1,0 +1,25 @@
+# Nucleus frontend — air-gapped build. node_modules is vendored (linux/amd64) in
+# vendor/ and moved into place; next/font is local; output is standalone.
+FROM registry.access.redhat.com/ubi9/nodejs-20:1 AS build
+USER 0
+WORKDIR /app
+COPY . .
+# .dockerignore keeps the host's node_modules out; the vendored copy lands here.
+RUN mv vendor/node_modules ./node_modules && rm -rf vendor
+ARG NEXT_PUBLIC_API_BASE=http://localhost:8000
+ENV NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+FROM registry.access.redhat.com/ubi9/nodejs-20:1
+USER 0
+WORKDIR /app
+ENV NODE_ENV=production HOME=/tmp PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
+# Standalone output: server.js + only the modules it imports.
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/public ./public
+RUN chgrp -R 0 /app && chmod -R g=u /app
+USER 1001
+EXPOSE 3000
+CMD ["node","server.js"]

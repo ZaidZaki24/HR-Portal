@@ -1,0 +1,32 @@
+# Per-location rate limits. Paste into the TLS server block, after the
+# moxiv-security.conf include.
+
+# Authentication: brute-force resistant. burst=3 nodelay lets a human who
+# fat-fingers their password twice through, and stops a script dead.
+location ~ ^/api/auth/ {
+    limit_req  zone=moxiv_login burst=3 nodelay;
+    limit_conn moxiv_conn 10;
+    proxy_pass http://127.0.0.1:8001;
+    include /etc/nginx/moxiv-proxy-params.conf;
+}
+
+# The frontend root. This is the exact path that was exploited by repeated
+# unauthenticated POSTs, so it gets its own write limit.
+location = / {
+    limit_req  zone=moxiv_write burst=20 nodelay;
+    proxy_pass http://127.0.0.1:3001;
+    include /etc/nginx/moxiv-proxy-params.conf;
+}
+
+location /api/ {
+    limit_req  zone=moxiv_general burst=100 nodelay;
+    limit_conn moxiv_conn 40;
+    proxy_pass http://127.0.0.1:8001/;
+    include /etc/nginx/moxiv-proxy-params.conf;
+}
+
+location / {
+    limit_req  zone=moxiv_general burst=100 nodelay;
+    proxy_pass http://127.0.0.1:3001;
+    include /etc/nginx/moxiv-proxy-params.conf;
+}

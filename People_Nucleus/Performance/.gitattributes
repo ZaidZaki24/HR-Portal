@@ -1,0 +1,6 @@
+# Keep LF in the repository whatever the developer's OS (several developers use Windows).
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.docx binary
+*.woff2 binary

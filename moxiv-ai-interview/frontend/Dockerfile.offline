@@ -1,0 +1,35 @@
+# The web image for a build host with no internet — an OpenShift cluster whose
+# nodes can't reach the npm registry, for instance.
+#
+# Identical to Dockerfile except that node_modules arrives in the build context
+# instead of being installed by `npm ci`. deploy/openshift/deploy.sh puts a
+# linux-x64 install in vendor/node_modules beforehand, on a machine that does
+# have internet. Keep the two files in step.
+FROM registry.access.redhat.com/ubi9/nodejs-22:1 AS build
+USER 0
+WORKDIR /app
+# .dockerignore keeps the host's own node_modules out, so the only one that
+# lands here is the vendored copy.
+COPY . .
+RUN mv vendor/node_modules ./node_modules && rm -rf vendor
+
+# Baked into the bundle at build time: the address browsers use to reach the API.
+ARG NEXT_PUBLIC_API_BASE=http://localhost:8000
+ENV NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+FROM registry.access.redhat.com/ubi9/nodejs-22:1
+USER 0
+WORKDIR /app
+ENV NODE_ENV=production HOME=/tmp PORT=3000 HOSTNAME=0.0.0.0
+# The standalone bundle: server.js plus only the modules it imports.
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/public ./public
+# Group 0 and group-writable so the image also runs under an arbitrary user id
+# (OpenShift restricted SCC); Next writes its cache under .next at runtime.
+RUN chgrp -R 0 /app && chmod -R g=u /app
+USER 1001
+EXPOSE 3000
+CMD ["node", "server.js"]

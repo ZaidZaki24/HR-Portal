@@ -1,0 +1,13 @@
+# Core — everything the default (fully local) setup needs.
+fastapi>=0.118
+uvicorn[standard]>=0.34
+python-dotenv>=1.0.1
+PyJWT>=2.8
+python-multipart>=0.0.12
+requests>=2.32
+pypdf>=6.0
+pillow>=11      # shrinks room photos before the AI reviews them
+av>=14,<20      # decodes the interview video on the server (integrity checks)
+
+# Optional — only for LLM_PROVIDER=bedrock or TTS_PROVIDER=polly:
+#   pip install boto3

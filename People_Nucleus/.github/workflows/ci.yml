@@ -1,0 +1,200 @@
+name: CI
+
+# One entry point for the whole monorepo. It works out which modules a change
+# touches, runs only those modules' checks, and on a push to main deploys only
+# the modules that changed and passed. `CI passed` is the single status check
+# to require on main: it passes when the modules that ran passed and the rest
+# were skipped.
+#
+#   Talent_Acquisition/  -> ta-ci.yml   -> ta-deploy.yml   (in-cluster build, runner `nucleus-ta`)
+#   Offboarding_Buddy/   -> ob-ci.yml   -> ob-deploy.yml   (ghcr image, runner `nucleus-ta`, own SA token)
+#   Performance/         -> perf-ci.yml -> perf-deploy.yml (ghcr image, runner `jazz-openshift`)
+
+on:
+  push:
+    # feat/** also publishes Offboarding Buddy images (sha-<commit> tags only).
+    branches: [main, "feat/**"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      modules:
+        description: Modules to check (comma-separated ta,ob,perf,ascend, or all)
+        type: string
+        default: all
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces its running checks. Runs on main
+# always finish, so a deploy is never cut off halfway.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Which modules changed
+    runs-on: ubuntu-latest
+    # paths-filter lists a pull request's files through the API.
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ta: ${{ steps.pick.outputs.ta }}
+      ob: ${{ steps.pick.outputs.ob }}
+      perf: ${{ steps.pick.outputs.perf }}
+      ascend: ${{ steps.pick.outputs.ascend }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          # A file counts only if it matches every pattern of the module: inside
+          # the module (or its workflows) and not docs / Markdown / Word files,
+          # as each repo's paths-ignore did before.
+          predicate-quantifier: every
+          filters: |
+            ta:
+              - '{Talent_Acquisition/**,.github/workflows/ta-*}'
+              - '!Talent_Acquisition/docs/**'
+              - '!**/*.md'
+              - '!**/*.docx'
+            ob:
+              - '{Offboarding_Buddy/**,.github/workflows/ob-*}'
+              - '!Offboarding_Buddy/docs/**'
+              - '!**/*.md'
+              - '!**/*.docx'
+            perf:
+              - '{Performance/**,.github/workflows/perf-*}'
+              - '!Performance/docs/**'
+              - '!**/*.md'
+              - '!**/*.docx'
+            ascend:
+              - '{Ascend/**,.github/workflows/ascend-*}'
+              - '!Ascend/docs/**'
+              - '!**/*.md'
+              - '!**/*.docx'
+      - name: Decide
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT: ${{ inputs.modules }}
+          TA: ${{ steps.filter.outputs.ta }}
+          OB: ${{ steps.filter.outputs.ob }}
+          PERF: ${{ steps.filter.outputs.perf }}
+          ASCEND: ${{ steps.filter.outputs.ascend }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            for m in ta ob perf ascend; do
+              case ",${INPUT// /}," in *",all,"*|*",$m,"*) v=true ;; *) v=false ;; esac
+              echo "$m=$v" >> "$GITHUB_OUTPUT"
+            done
+          else
+            echo "ta=${TA:-false}"     >> "$GITHUB_OUTPUT"
+            echo "ob=${OB:-false}"     >> "$GITHUB_OUTPUT"
+            echo "perf=${PERF:-false}" >> "$GITHUB_OUTPUT"
+            echo "ascend=${ASCEND:-false}" >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
+
+  secret-scan:
+    name: Secret scan
+    uses: ./.github/workflows/security-secrets.yml
+
+  lint-workflows:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # Settings (runner labels, ignored notes): .github/actionlint.yaml
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -no-color
+
+  # ── checks ──────────────────────────────────────────────────────────────
+  ta-ci:
+    name: Talent Acquisition
+    needs: changes
+    if: needs.changes.outputs.ta == 'true'
+    uses: ./.github/workflows/ta-ci.yml
+
+  ob-ci:
+    name: Offboarding Buddy
+    needs: changes
+    if: needs.changes.outputs.ob == 'true'
+    # The image job publishes to ghcr.io on pushes.
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/ob-ci.yml
+
+  perf-ci:
+    name: Performance
+    needs: changes
+    if: needs.changes.outputs.perf == 'true'
+    uses: ./.github/workflows/perf-ci.yml
+
+  ascend-ci:
+    name: Ascend
+    needs: changes
+    if: needs.changes.outputs.ascend == 'true'
+    uses: ./.github/workflows/ascend-ci.yml
+
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [changes, secret-scan, lint-workflows, ta-ci, ob-ci, perf-ci, ascend-ci]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every module that ran passed
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          if echo "$RESULTS" | grep -qE '"(failure|cancelled)"'; then
+            echo "A required job failed or was cancelled." >&2
+            exit 1
+          fi
+
+  # ── deploys: push to main, only modules that changed and passed ─────────
+  ta-deploy:
+    name: Deploy Talent Acquisition
+    needs: [changes, ta-ci]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.ta == 'true'
+    uses: ./.github/workflows/ta-deploy.yml
+    secrets: inherit
+
+  ob-deploy:
+    name: Deploy Offboarding Buddy
+    needs: [changes, ob-ci]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.ob == 'true'
+    # The deploy job reads the images from ghcr.io with its own token.
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/ob-deploy.yml
+    with:
+      target: ${{ github.sha }}
+    secrets: inherit
+
+  perf-deploy:
+    name: Deploy Performance
+    needs: [changes, perf-ci]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.perf == 'true'
+    # The images job pushes to ghcr.io; a called workflow cannot hold more
+    # permissions than its caller gives it.
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/perf-deploy.yml
+    with:
+      sha: ${{ github.sha }}
+    secrets: inherit
+
+  ascend-deploy:
+    name: Deploy Ascend
+    needs: [changes, ascend-ci]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.ascend == 'true'
+    uses: ./.github/workflows/ascend-deploy.yml
+    secrets: inherit

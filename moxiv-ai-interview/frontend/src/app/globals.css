@@ -1,0 +1,566 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /*
+   * Quiet interface, loud data.
+   *
+   * The chrome is deliberately neutral so that colour means something: a score,
+   * a risk flag, a stage. When the sidebar, cards and buttons were all blue,
+   * nothing on the page could stand out — which is the whole problem with a
+   * recruiter screen carrying 1.58M records.
+   *
+   * Neutrals are WARM (stone, not slate). Blue-grey reads cold and clinical;
+   * warm grey is easier to sit in front of for a full shift.
+   *
+   * ── Premium layer ──────────────────────────────────────────────────────
+   * On top of that base sits an ELEVATION LADDER (--surface-1..3) and a GLASS
+   * TIER SYSTEM. The old design had one card colour on one background, so every
+   * panel carried identical visual weight and the eye had nowhere to land. Depth
+   * is now a real, ranked signal: the further up the ladder, the more important
+   * the information.
+   */
+  :root {
+    --background: 60 9% 98%;           /* #FAFAF9 canvas */
+    --foreground: 20 14% 10%;          /* #1C1917 ink   */
+
+    --card: 0 0% 100%;
+    --card-foreground: 20 14% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 20 14% 10%;
+
+    /* Primary = ink. Buttons are near-black so they never compete with the
+       semantic colours that carry meaning. */
+    --primary: 20 14% 10%;
+    --primary-foreground: 60 9% 98%;
+
+    /* Brand = Jazz red, used ONLY for identity: logo, active nav rail, section
+       accents. Never a button fill — a red button on every screen is
+       exhausting, and it would collide with risk. */
+    --brand: 349 100% 45%;             /* #E4002B */
+    --brand-foreground: 0 0% 100%;
+
+    --secondary: 20 6% 96%;
+    --secondary-foreground: 20 14% 10%;
+
+    /* Semantic — reserved exclusively for DATA, never for chrome. */
+    --success: 160 84% 32%;            /* #059669 hired / pass  */
+    --success-foreground: 0 0% 100%;
+    --warning: 32 95% 44%;             /* #D97706 review        */
+    --warning-foreground: 0 0% 100%;
+    --danger: 347 89% 47%;             /* #E11D48 rejected/risk */
+    --danger-foreground: 0 0% 100%;
+    --info: 221 83% 53%;               /* #2563EB in progress   */
+    --info-foreground: 0 0% 100%;
+    --ai: 262 83% 58%;                 /* #7C3AED Moxiv/agent   */
+    --ai-foreground: 0 0% 100%;
+
+    --muted: 60 5% 96%;
+    --muted-foreground: 25 5% 45%;     /* #78716C */
+
+    --accent: 60 5% 96%;
+    --accent-foreground: 20 14% 10%;
+
+    --border: 20 6% 90%;               /* #E7E5E4 */
+    --input: 20 6% 90%;
+    --ring: 20 14% 10%;
+
+    --sidebar: 60 9% 98%;
+    --sidebar-foreground: 25 5% 40%;
+    --sidebar-accent: 20 6% 94%;
+    --sidebar-border: 20 6% 90%;
+
+    /* Chart palette — distinguishable without relying on hue alone. */
+    --chart-1: 221 83% 53%;
+    --chart-2: 262 83% 58%;
+    --chart-3: 160 84% 32%;
+    --chart-4: 32 95% 44%;
+    --chart-5: 347 89% 47%;
+    --chart-6: 199 89% 42%;
+    --chart-7: 43 74% 42%;
+    --chart-8: 280 65% 50%;
+
+    /* 8px. The old 1rem read bubbly and dated the whole product. */
+    --radius: 0.5rem;
+    /* Larger radius reserved for bento tiles and the hero, so big surfaces read
+       as deliberate slabs rather than scaled-up small cards. */
+    --radius-lg: 0.875rem;
+    --radius-xl: 1.25rem;
+
+    /* Row height. Density matters at this scale — 36px shows ~25 rows where
+       44px showed 12. */
+    --row-h: 2.25rem;
+
+    /* ── Elevation ladder ───────────────────────────────────────────────
+       surface-1 recedes (supporting), surface-2 is the default panel,
+       surface-3 lifts (primary). Hierarchy without changing hue. */
+    --surface-1: 60 6% 97%;
+    --surface-2: 0 0% 100%;
+    --surface-3: 0 0% 100%;
+    --hairline: 20 6% 90%;
+    --hairline-strong: 20 6% 84%;
+
+    /* Glass. Tuned for a LIGHT canvas — high opacity so text stays legible;
+       the blur is what sells the depth, not the transparency. */
+    --glass-bg: 0 0% 100%;
+    --glass-opacity: 0.72;
+    --glass-border: 0 0% 100%;
+    --glass-blur: 20px;
+
+    /* Soft, layered shadows. Two stacked shadows (tight contact + wide
+       ambient) is what separates "premium" from a single hard drop shadow. */
+    --shadow-xs: 0 1px 2px 0 hsl(20 14% 10% / 0.04);
+    --shadow-sm: 0 1px 2px hsl(20 14% 10% / 0.04), 0 2px 6px -1px hsl(20 14% 10% / 0.05);
+    --shadow-md: 0 1px 3px hsl(20 14% 10% / 0.05), 0 6px 16px -3px hsl(20 14% 10% / 0.08);
+    --shadow-lg: 0 2px 4px hsl(20 14% 10% / 0.04), 0 12px 32px -6px hsl(20 14% 10% / 0.10);
+    --shadow-xl: 0 4px 8px hsl(20 14% 10% / 0.04), 0 24px 56px -12px hsl(20 14% 10% / 0.14);
+    --shadow-glow: 0 0 0 1px hsl(var(--brand) / 0.12), 0 8px 32px -8px hsl(var(--brand) / 0.18);
+
+    /* Motion. One easing curve used everywhere is what makes an interface feel
+       like a single product rather than assorted components. */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --dur-fast: 140ms;
+    --dur-base: 240ms;
+    --dur-slow: 420ms;
+  }
+
+  .dark {
+    --background: 20 14% 4%;           /* #0C0A09 */
+    --foreground: 60 9% 98%;
+
+    --card: 20 14% 10%;                /* #1C1917 */
+    --card-foreground: 60 9% 98%;
+
+    --popover: 20 14% 8%;
+    --popover-foreground: 60 9% 98%;
+
+    /* Inverted: on a near-black canvas the primary action must be light. */
+    --primary: 60 9% 98%;
+    --primary-foreground: 20 14% 10%;
+
+    --brand: 349 100% 58%;
+    --brand-foreground: 0 0% 100%;
+
+    --secondary: 12 6% 15%;
+    --secondary-foreground: 60 9% 98%;
+
+    --success: 158 64% 45%;
+    --success-foreground: 20 14% 6%;
+    --warning: 38 92% 55%;
+    --warning-foreground: 20 14% 6%;
+    --danger: 350 89% 62%;
+    --danger-foreground: 20 14% 6%;
+    --info: 217 91% 65%;
+    --info-foreground: 20 14% 6%;
+    --ai: 258 90% 70%;
+    --ai-foreground: 20 14% 6%;
+
+    --muted: 12 6% 15%;
+    --muted-foreground: 24 5% 64%;     /* #A8A29E */
+
+    --accent: 12 6% 15%;
+    --accent-foreground: 60 9% 98%;
+
+    --border: 12 6% 16%;               /* #292524 */
+    --input: 12 6% 20%;
+    --ring: 60 9% 90%;
+
+    --sidebar: 20 14% 6%;
+    --sidebar-foreground: 24 5% 60%;
+    --sidebar-accent: 12 6% 14%;
+    --sidebar-border: 12 6% 14%;
+
+    --chart-1: 217 91% 65%;
+    --chart-2: 258 90% 70%;
+    --chart-3: 158 64% 45%;
+    --chart-4: 38 92% 55%;
+    --chart-5: 350 89% 62%;
+    --chart-6: 199 89% 55%;
+    --chart-7: 43 84% 58%;
+    --chart-8: 280 70% 66%;
+
+    /*
+     * Dark mode is not an inversion. Panels get LIGHTER as they rise (the
+     * opposite direction to light mode), because on a dark canvas elevation
+     * reads as emitted light. Inverting the light-mode ladder would make
+     * important panels darker than the page, which looks like a hole.
+     */
+    --surface-1: 20 14% 7%;
+    --surface-2: 20 12% 10%;
+    --surface-3: 20 10% 13%;
+    --hairline: 12 6% 18%;
+    --hairline-strong: 12 6% 26%;
+
+    --glass-bg: 20 12% 10%;
+    --glass-opacity: 0.66;
+    --glass-border: 60 9% 98%;
+    --glass-blur: 22px;
+
+    /* Shadows barely register on near-black. Depth in dark mode comes from the
+       surface ladder and a top border highlight instead. */
+    --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
+    --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.4), 0 2px 6px -1px hsl(0 0% 0% / 0.3);
+    --shadow-md: 0 2px 4px hsl(0 0% 0% / 0.4), 0 8px 20px -4px hsl(0 0% 0% / 0.45);
+    --shadow-lg: 0 4px 8px hsl(0 0% 0% / 0.4), 0 16px 40px -8px hsl(0 0% 0% / 0.55);
+    --shadow-xl: 0 8px 16px hsl(0 0% 0% / 0.45), 0 32px 64px -16px hsl(0 0% 0% / 0.6);
+    --shadow-glow: 0 0 0 1px hsl(var(--brand) / 0.25), 0 8px 40px -8px hsl(var(--brand) / 0.3);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+    font-variation-settings: normal;
+  }
+
+  ::selection {
+    @apply bg-primary/20;
+  }
+
+  /* Tabular numerals for data-dense surfaces */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * Every number in this product is scanned down a column — scores, counts,
+   * dates. Proportional digits make those columns ragged and slow to read, so
+   * tabular figures are the default rather than an opt-in class.
+   */
+  table, .tabular-auto, [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Type scale. Page titles were text-3xl, which read like a landing page
+     rather than a tool someone works in all day. */
+  h1 { @apply text-2xl font-semibold tracking-tight; }
+  h2 { @apply text-base font-semibold tracking-tight; }
+  h3 { @apply text-sm font-semibold; }
+
+  /* Focus is never removed, only restyled — keyboard users navigate 40 screens
+     of tables here. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.6);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Status pill. Colour NEVER carries meaning alone here — every use pairs it
+     with an icon and a word, which is what makes it readable for colour-blind
+     users and what lets brand red and risk red coexist. */
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium;
+  }
+  .pill-success { @apply bg-success/10 text-success; }
+  .pill-warning { @apply bg-warning/10 text-warning; }
+  .pill-danger  { @apply bg-danger/10 text-danger; }
+  .pill-info    { @apply bg-info/10 text-info; }
+  .pill-ai      { @apply bg-ai/10 text-ai; }
+  .pill-muted   { @apply bg-muted text-muted-foreground; }
+
+  /* Dense table rows — see --row-h. */
+  .row-dense td, .row-dense th { @apply px-3 py-2; }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .grid-bg {
+    background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* ══ SURFACES ══════════════════════════════════════════════════════════
+     Three ranks. Pick by IMPORTANCE, not by taste: sunken for supporting
+     detail, default for the normal case, raised for the thing you want read
+     first. Using all three on one screen is what creates hierarchy. */
+  .surface-sunken {
+    background: hsl(var(--surface-1));
+    border: 1px solid hsl(var(--hairline));
+    border-radius: var(--radius-lg);
+  }
+  .surface {
+    background: hsl(var(--surface-2));
+    border: 1px solid hsl(var(--hairline));
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .surface-raised {
+    background: hsl(var(--surface-3));
+    border: 1px solid hsl(var(--hairline));
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* ══ GLASS ═════════════════════════════════════════════════════════════
+     Real glass: blur + saturation + a light top border that mimics a lit
+     edge. The top-edge highlight is the detail that stops it looking like a
+     cheap semi-transparent div. */
+  .glass {
+    background: hsl(var(--glass-bg) / var(--glass-opacity));
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    border: 1px solid hsl(var(--glass-border) / 0.14);
+  }
+  .glass-card {
+    background: hsl(var(--glass-bg) / var(--glass-opacity));
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    border: 1px solid hsl(var(--hairline));
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+  .glass-panel {
+    /* NOTE: deliberately sets no `position`. A utility class here shares the
+       @layer and specificity of Tailwind's .absolute/.relative and would
+       override them, which is what broke the nav flyout. The lit top edge is a
+       layered background-image instead of a ::before, so this class works in
+       any positioning context — static, relative or absolute. */
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        hsl(var(--glass-border) / 0.5) 20%,
+        hsl(var(--glass-border) / 0.5) 80%,
+        transparent
+      ) top left / 100% 1px no-repeat,
+      hsl(var(--glass-bg) / var(--glass-opacity));
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    border: 1px solid hsl(var(--hairline));
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* ══ AMBIENT LIGHT ════════════════════════════════════════════════════
+     A wide, very low-opacity brand wash behind the hero. This is the only
+     place brand red appears as a large field — it tints the composition
+     without ever colouring a control. */
+  .ambient-brand {
+    position: relative;
+    isolation: isolate;
+  }
+  .ambient-brand::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -40% -10% auto -10%;
+    height: 340px;
+    background:
+      radial-gradient(60% 100% at 20% 0%, hsl(var(--brand) / 0.10), transparent 70%),
+      radial-gradient(50% 100% at 85% 10%, hsl(var(--ai) / 0.09), transparent 70%);
+    filter: blur(10px);
+    pointer-events: none;
+  }
+
+  /* ══ INTERACTION ══════════════════════════════════════════════════════
+     Lift + border brighten. Deliberately NO scale on cards: scaling a card
+     full of text resamples the glyphs and looks cheap. */
+  .hover-lift {
+    transition:
+      transform var(--dur-base) var(--ease-out-expo),
+      box-shadow var(--dur-base) var(--ease-out-expo),
+      border-color var(--dur-base) var(--ease-out-expo);
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-xl);
+    border-color: hsl(var(--hairline-strong));
+  }
+  .hover-brand:hover {
+    border-color: hsl(var(--brand) / 0.35);
+    box-shadow: var(--shadow-glow);
+  }
+  .press {
+    transition: transform var(--dur-fast) var(--ease-out-expo);
+  }
+  .press:active { transform: scale(0.985); }
+
+  /* ══ TYPOGRAPHY — display metrics ═════════════════════════════════════
+     Big numbers are the product's voice. Tight tracking + tabular figures +
+     a stepped scale so a KPI dominates its own label rather than sitting at
+     the same weight as everything else. */
+  .metric-xl {
+    @apply font-semibold tracking-tighter;
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+  .metric-lg {
+    @apply font-semibold tracking-tight;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .metric-md {
+    @apply text-2xl font-semibold tracking-tight;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Small all-caps label. The counterweight that makes big numbers read as
+     data rather than decoration. */
+  .label-eyebrow {
+    @apply text-[10px] font-semibold uppercase text-muted-foreground;
+    letter-spacing: 0.09em;
+  }
+
+  /* ══ BENTO ════════════════════════════════════════════════════════════
+     12-column bed at desktop so tiles can be 3/4/6/8/12 wide and still line
+     up. Collapses to 6 then 1 — reorganised, not merely shrunk. */
+  .bento {
+    display: grid;
+    gap: 0.875rem;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  @media (min-width: 768px) {
+    .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+  }
+  @media (min-width: 1280px) {
+    .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  }
+
+  /* ══ MOTION ═══════════════════════════════════════════════════════════
+     Entry only. Nothing loops, because a dashboard that never settles is
+     unusable for an 8-hour shift. */
+  .animate-rise {
+    animation: rise var(--dur-slow) var(--ease-out-expo) both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade {
+    animation: fade var(--dur-base) var(--ease-out-expo) both;
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  /* Staggered reveal — reads as one composition assembling, not 12 unrelated
+     things popping. */
+  .stagger > * { animation: rise var(--dur-slow) var(--ease-out-expo) both; }
+  .stagger > *:nth-child(1)  { animation-delay: 0ms; }
+  .stagger > *:nth-child(2)  { animation-delay: 40ms; }
+  .stagger > *:nth-child(3)  { animation-delay: 80ms; }
+  .stagger > *:nth-child(4)  { animation-delay: 120ms; }
+  .stagger > *:nth-child(5)  { animation-delay: 160ms; }
+  .stagger > *:nth-child(6)  { animation-delay: 200ms; }
+  .stagger > *:nth-child(7)  { animation-delay: 240ms; }
+  .stagger > *:nth-child(8)  { animation-delay: 280ms; }
+  .stagger > *:nth-child(9)  { animation-delay: 320ms; }
+  .stagger > *:nth-child(10) { animation-delay: 360ms; }
+  .stagger > *:nth-child(n+11) { animation-delay: 400ms; }
+
+  /* Live indicator — the one intentional loop, reserved for genuinely live
+     state (an interview in progress) where movement IS the information. */
+  /* Paired with `absolute` by callers — see the note on .glass-panel for why
+     this must not declare its own `position`. */
+  .pulse-live::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    animation: pulse-ring 2s var(--ease-out-expo) infinite;
+  }
+  @keyframes pulse-ring {
+    0%   { opacity: 0.5; transform: scale(1); }
+    70%  { opacity: 0;   transform: scale(2.4); }
+    100% { opacity: 0;   transform: scale(2.4); }
+  }
+
+  /* Skeleton shimmer for loading states. */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--muted-foreground) / 0.09) 50%,
+      hsl(var(--muted)) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+  }
+
+  /* Inline bar used inside dense table cells — a micro-visualisation so a
+     column of numbers also reads as a shape. */
+  .microbar {
+    height: 3px;
+    border-radius: 9999px;
+    background: hsl(var(--muted));
+    overflow: hidden;
+  }
+  .microbar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    transition: width var(--dur-slow) var(--ease-out-expo);
+  }
+}
+
+/* Thin, refined scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.4);
+  background-clip: content-box;
+}
+
+/* ── Aurora animated background ─────────────────────────────────────────── */
+.aurora-orb { filter: blur(90px); will-change: transform; }
+.aurora-drift-1 { animation: aurora-drift-1 24s ease-in-out infinite; }
+.aurora-drift-2 { animation: aurora-drift-2 28s ease-in-out infinite; }
+.aurora-drift-3 { animation: aurora-drift-3 32s ease-in-out infinite; }
+@keyframes aurora-drift-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(90px, 70px) scale(1.12); }
+}
+@keyframes aurora-drift-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(-80px, 60px) scale(1.15); }
+}
+@keyframes aurora-drift-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(-60px, -70px) scale(1.1); }
+}
+.aurora-grain {
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/*
+ * Accessibility: honour the OS setting. Everything above is entry animation or
+ * hover polish, so removing it costs nothing functionally — which is exactly
+ * why motion was kept to those two categories.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-drift-1, .aurora-drift-2, .aurora-drift-3,
+  .animate-rise, .animate-fade, .stagger > *,
+  .pulse-live::after, .shimmer {
+    animation: none !important;
+  }
+  .hover-lift, .press, .microbar > span { transition: none !important; }
+  .hover-lift:hover { transform: none; }
+}

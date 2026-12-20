@@ -1,0 +1,255 @@
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: ai-interview
+  annotations:
+    description: >-
+      AI Interview — the candidate interview page and its API. Hiring
+      (scheduling and results) runs in Nucleus through the API.
+      One hostname serves both: / goes to the web pod, /api to the API pod,
+      so the browser never makes a cross-origin request and camera and
+      microphone work over the route's HTTPS.
+labels:
+  app.kubernetes.io/part-of: ai-interview
+
+parameters:
+  - name: HOST
+    description: The hostname for the app, e.g. ai-interview.apps.ocpv2.jazz.com.pk
+    required: true
+  - name: NAMESPACE
+    description: Project the images were built in
+    required: true
+  - name: LLM_PROVIDER
+    description: >-
+      "anthropic" (Claude through the Anthropic API) or "groq". The model that
+      asks the questions, scores the interview and reviews the room photos.
+    value: anthropic
+  - name: ANTHROPIC_API_KEY
+    description: Anthropic API key (console.anthropic.com), for LLM_PROVIDER=anthropic
+    value: ""
+  - name: GROQ_API_KEY
+    description: Groq API key, for LLM_PROVIDER=groq
+    value: ""
+  - name: JWT_SECRET_KEY
+    description: Signs candidate sessions, invitation links and media links
+    generate: expression
+    from: "[a-zA-Z0-9]{48}"
+  - name: FSGROUP
+    description: >-
+      Group id the storage is handed to the pod as. A fresh volume arrives owned
+      by root, so without this the app can't write to it. Must be inside the
+      project's allowed range (deploy.sh reads it from the project).
+    value: "0"
+  - name: COMPANY_NAME
+    value: Jazz
+  - name: PUBLIC_REGISTRATION
+    description: >-
+      "true" lets anyone start an interview by uploading a CV. "false" means
+      interviews are only booked by the hiring team or Nucleus, and candidates
+      enter with their invitation link plus CNIC.
+    value: "true"
+  - name: STORAGE_SIZE
+    description: Volume for the database, CVs, recordings and room photos
+    value: 10Gi
+  - name: STORAGE_CLASS
+    description: >-
+      Which storage to ask for. It has to be a class that formats a filesystem
+      (one that declares an fsType), because only then does the platform hand
+      the volume to the pod as its own group — otherwise it arrives owned by
+      root and the app can't write to it. Empty means the cluster default.
+    value: ""
+
+objects:
+  # ── secrets and storage ────────────────────────────────────────────────
+  - apiVersion: v1
+    kind: Secret
+    metadata:
+      name: ai-interview
+    stringData:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: ai-interview-data
+    spec:
+      accessModes: [ReadWriteOnce]
+      storageClassName: ${STORAGE_CLASS}
+      resources:
+        requests:
+          storage: ${STORAGE_SIZE}
+
+  # ── API ────────────────────────────────────────────────────────────────
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: ai-interview-api
+      labels: { app: ai-interview-api }
+      annotations:
+        image.openshift.io/triggers: >-
+          [{"from":{"kind":"ImageStreamTag","name":"ai-interview-api:latest","namespace":"${NAMESPACE}"},
+            "fieldPath":"spec.template.spec.containers[?(@.name==\"api\")].image"}]
+    spec:
+      replicas: 1
+      # One pod, replaced not duplicated: the database is a file on the volume
+      # and the rate limiter, interview locks and evaluation queue live in that
+      # process's memory. Two replicas would disagree with each other.
+      strategy: { type: Recreate }
+      selector:
+        matchLabels: { app: ai-interview-api }
+      template:
+        metadata:
+          labels: { app: ai-interview-api }
+        spec:
+          # Hands the volume to the pod as this group, so the app — running as
+          # whatever user id the platform assigns — can write to it.
+          securityContext:
+            fsGroup: ${{FSGROUP}}
+          containers:
+            - name: api
+              image: image-registry.openshift-image-registry.svc:5000/${NAMESPACE}/ai-interview-api:latest
+              ports:
+                - containerPort: 8000
+              env:
+                - name: DATA_DIR
+                  value: /data
+                - name: COMPANY_NAME
+                  value: ${COMPANY_NAME}
+                # Same host for both, so this is belt and braces.
+                - name: CORS_ORIGINS
+                  value: https://${HOST}
+                - name: LLM_PROVIDER
+                  value: ${LLM_PROVIDER}
+                - name: ANTHROPIC_API_KEY
+                  valueFrom: { secretKeyRef: { name: ai-interview, key: ANTHROPIC_API_KEY, optional: true } }
+                - name: GROQ_API_KEY
+                  valueFrom: { secretKeyRef: { name: ai-interview, key: GROQ_API_KEY, optional: true } }
+                - name: JWT_SECRET_KEY
+                  valueFrom: { secretKeyRef: { name: ai-interview, key: JWT_SECRET_KEY } }
+                - name: PUBLIC_REGISTRATION
+                  value: "${PUBLIC_REGISTRATION}"
+                - name: PUBLIC_APP_URL
+                  value: https://${HOST}
+                # Keys for other systems (Nucleus) and the results webhook. Kept
+                # in their own Secret, created by hand and never touched by a
+                # deploy, so redeploying can't wipe or reset them. Optional:
+                # without it the app runs with no API keys and no webhook.
+                - name: API_KEYS
+                  valueFrom: { secretKeyRef: { name: ai-interview-integrations, key: API_KEYS, optional: true } }
+                - name: WEBHOOK_URL
+                  valueFrom: { secretKeyRef: { name: ai-interview-integrations, key: WEBHOOK_URL, optional: true } }
+                - name: WEBHOOK_SECRET
+                  valueFrom: { secretKeyRef: { name: ai-interview-integrations, key: WEBHOOK_SECRET, optional: true } }
+                # The mail server that sends candidates their sign-in code. Without
+                # SMTP_HOST and SMTP_FROM, CNIC entry answers "use your invitation link".
+                - name: SMTP_HOST
+                  valueFrom: { secretKeyRef: { name: ai-interview-integrations, key: SMTP_HOST, optional: true } }
+                - name: SMTP_PORT
+                  valueFrom: { secretKeyRef: { name: ai-interview-integrations, key: SMTP_PORT, optional: true } }
+                - name: SMTP_SECURITY
+                  valueFrom: { secretKeyRef: { name: ai-interview-integrations, key: SMTP_SECURITY, optional: true } }
+                - name: SMTP_USERNAME
+                  valueFrom: { secretKeyRef: { name: ai-interview-integrations, key: SMTP_USERNAME, optional: true } }
+                - name: SMTP_PASSWORD
+                  valueFrom: { secretKeyRef: { name: ai-interview-integrations, key: SMTP_PASSWORD, optional: true } }
+                - name: SMTP_FROM
+                  valueFrom: { secretKeyRef: { name: ai-interview-integrations, key: SMTP_FROM, optional: true } }
+              volumeMounts:
+                - { name: data, mountPath: /data }
+              readinessProbe:
+                httpGet: { path: /api/health, port: 8000 }
+                initialDelaySeconds: 5
+                periodSeconds: 10
+              livenessProbe:
+                httpGet: { path: /api/health, port: 8000 }
+                initialDelaySeconds: 20
+                periodSeconds: 30
+              resources:
+                requests: { cpu: 100m, memory: 256Mi }
+                limits: { cpu: "1", memory: 1Gi }
+          volumes:
+            - name: data
+              persistentVolumeClaim: { claimName: ai-interview-data }
+
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: ai-interview-api
+    spec:
+      selector: { app: ai-interview-api }
+      ports:
+        - { name: http, port: 8000, targetPort: 8000 }
+
+  # ── web ────────────────────────────────────────────────────────────────
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: ai-interview-web
+      labels: { app: ai-interview-web }
+      annotations:
+        image.openshift.io/triggers: >-
+          [{"from":{"kind":"ImageStreamTag","name":"ai-interview-web:latest","namespace":"${NAMESPACE}"},
+            "fieldPath":"spec.template.spec.containers[?(@.name==\"web\")].image"}]
+    spec:
+      replicas: 1
+      selector:
+        matchLabels: { app: ai-interview-web }
+      template:
+        metadata:
+          labels: { app: ai-interview-web }
+        spec:
+          containers:
+            - name: web
+              image: image-registry.openshift-image-registry.svc:5000/${NAMESPACE}/ai-interview-web:latest
+              ports:
+                - containerPort: 3000
+              readinessProbe:
+                httpGet: { path: /, port: 3000 }
+                initialDelaySeconds: 5
+                periodSeconds: 10
+              resources:
+                requests: { cpu: 50m, memory: 192Mi }
+                limits: { cpu: 500m, memory: 512Mi }
+
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: ai-interview-web
+    spec:
+      selector: { app: ai-interview-web }
+      ports:
+        - { name: http, port: 3000, targetPort: 3000 }
+
+  # ── one hostname, two paths ────────────────────────────────────────────
+  # /api first: OpenShift matches the most specific path, so the API route
+  # wins for /api/* and everything else falls through to the web pod.
+  - apiVersion: route.openshift.io/v1
+    kind: Route
+    metadata:
+      name: ai-interview-api
+      annotations:
+        # The router REPLACES any X-Forwarded-For the caller sent with the
+        # address it actually saw, so a spoofed header never reaches the API
+        # (VAPT VULN-005). The API also reads only the router's own hop.
+        haproxy.router.openshift.io/set-forwarded-headers: replace
+    spec:
+      host: ${HOST}
+      path: /api
+      to: { kind: Service, name: ai-interview-api }
+      port: { targetPort: http }
+      tls: { termination: edge, insecureEdgeTerminationPolicy: Redirect }
+
+  - apiVersion: route.openshift.io/v1
+    kind: Route
+    metadata:
+      name: ai-interview-web
+      annotations:
+        haproxy.router.openshift.io/set-forwarded-headers: replace
+    spec:
+      host: ${HOST}
+      path: /
+      to: { kind: Service, name: ai-interview-web }
+      port: { targetPort: http }
+      tls: { termination: edge, insecureEdgeTerminationPolicy: Redirect }

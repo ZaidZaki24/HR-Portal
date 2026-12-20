@@ -1,0 +1,256 @@
+[
+  {
+    "id": "demo-customer-communication",
+    "name": "Customer Communication",
+    "domain": "Customer Experience",
+    "summary": "Communicating with customers clearly and empathetically across chat, phone and email, especially when they are frustrated.",
+    "levelDescriptors": {
+      "1": "Follows scripts to greet, verify and close a contact politely.",
+      "2": "Adapts tone to the customer and explains standard policies in plain language.",
+      "3": "De-escalates upset customers and sets accurate expectations without over-promising.",
+      "4": "Handles complex, emotional or high-value contacts and recovers trust after failures.",
+      "5": "Sets communication standards, coaches others and shapes how the organisation speaks to customers."
+    },
+    "subSkills": [
+      "De-escalation",
+      "Setting expectations",
+      "Plain-language explanation",
+      "Empathy and ownership"
+    ],
+    "criticalFor": [
+      "demo-support-specialist"
+    ],
+    "hoursPerLevel": 14
+  },
+  {
+    "id": "demo-problem-resolution",
+    "name": "Problem Resolution",
+    "domain": "Customer Experience",
+    "summary": "Diagnosing customer problems \u2014 billing, network, account and fraud \u2014 and resolving or routing them correctly the first time.",
+    "levelDescriptors": {
+      "1": "Resolves simple, well-documented issues using the knowledge base.",
+      "2": "Diagnoses common billing and service issues and knows when to escalate.",
+      "3": "Resolves multi-cause problems and spots fraud and safety signals.",
+      "4": "Handles edge cases in policy and coordinates across teams to resolve them.",
+      "5": "Finds root causes across many cases and changes processes to prevent them."
+    },
+    "subSkills": [
+      "Diagnosis",
+      "Escalation judgement",
+      "Fraud awareness",
+      "Policy application"
+    ],
+    "criticalFor": [
+      "demo-support-specialist"
+    ],
+    "hoursPerLevel": 16
+  },
+  {
+    "id": "demo-prioritisation",
+    "name": "Prioritisation Under Pressure",
+    "domain": "Ways of Working",
+    "summary": "Deciding what to do first when demands exceed time \u2014 weighing urgency, impact, SLAs and risk \u2014 and acting quickly.",
+    "levelDescriptors": {
+      "1": "Works through tasks in the order given and flags when overloaded.",
+      "2": "Orders own work by urgency and SLA.",
+      "3": "Weighs impact against urgency and rebalances when new demands arrive.",
+      "4": "Prioritises across a team under pressure and makes trade-offs explicit.",
+      "5": "Designs triage systems and decides priorities for the organisation in a crisis."
+    },
+    "subSkills": [
+      "Urgency versus impact",
+      "SLA management",
+      "Acting under time pressure",
+      "Trade-off communication"
+    ],
+    "criticalFor": [
+      "demo-support-specialist",
+      "demo-sales-executive"
+    ],
+    "hoursPerLevel": 12
+  },
+  {
+    "id": "demo-debugging",
+    "name": "Debugging & Troubleshooting",
+    "domain": "Software Engineering",
+    "summary": "Finding and fixing defects in code and running systems from symptoms, logs and metrics.",
+    "levelDescriptors": {
+      "1": "Reproduces a bug from clear steps and reads a stack trace.",
+      "2": "Isolates simple defects and writes a correct fix with a test.",
+      "3": "Debugs across modules and data, distinguishing cause from symptom.",
+      "4": "Diagnoses production incidents from metrics and logs under pressure.",
+      "5": "Builds observability and practices that make whole classes of bugs easy to find."
+    },
+    "subSkills": [
+      "Reading errors and logs",
+      "Isolating root cause",
+      "Choosing a correct fix",
+      "Production diagnosis"
+    ],
+    "criticalFor": [
+      "demo-software-engineer"
+    ],
+    "hoursPerLevel": 20
+  },
+  {
+    "id": "demo-secure-coding",
+    "name": "Secure Coding",
+    "domain": "Software Engineering",
+    "summary": "Writing and reviewing code that protects customer data and money: injection, access control, secrets and input handling.",
+    "levelDescriptors": {
+      "1": "Knows the common vulnerability classes by name.",
+      "2": "Avoids injection and handles input safely in own code.",
+      "3": "Spots access-control and data-exposure flaws in code review.",
+      "4": "Threat-models features and designs secure-by-default APIs.",
+      "5": "Sets secure-development standards and leads security reviews across teams."
+    },
+    "subSkills": [
+      "Injection prevention",
+      "Access control",
+      "Secrets handling",
+      "Secure code review"
+    ],
+    "criticalFor": [
+      "demo-software-engineer"
+    ],
+    "hoursPerLevel": 18
+  },
+  {
+    "id": "demo-production-ops",
+    "name": "Production Operations",
+    "domain": "Software Engineering",
+    "summary": "Running services reliably: deploys, rollbacks, scaling, monitoring and incident response.",
+    "levelDescriptors": {
+      "1": "Follows the deploy runbook and knows how to raise an incident.",
+      "2": "Reads dashboards and recognises an abnormal service.",
+      "3": "Chooses between rollback, scaling and hotfix for a degraded service.",
+      "4": "Leads incident response and coordinates teams during outages.",
+      "5": "Designs reliability targets, capacity plans and incident processes."
+    },
+    "subSkills": [
+      "Monitoring and alerts",
+      "Rollback and release safety",
+      "Capacity and scaling",
+      "Incident leadership"
+    ],
+    "criticalFor": [
+      "demo-software-engineer"
+    ],
+    "hoursPerLevel": 18
+  },
+  {
+    "id": "demo-consultative-selling",
+    "name": "Consultative Selling",
+    "domain": "Commercial",
+    "summary": "Uncovering what a business customer actually needs and positioning the right solution on value rather than price.",
+    "levelDescriptors": {
+      "1": "Presents standard packages accurately.",
+      "2": "Asks discovery questions and matches packages to stated needs.",
+      "3": "Uncovers unstated needs and frames the offer around the customer's outcomes.",
+      "4": "Shapes complex multi-product deals around the customer's business case.",
+      "5": "Builds the organisation's value propositions and coaches the sales team."
+    },
+    "subSkills": [
+      "Discovery questioning",
+      "Value framing",
+      "Handling objections",
+      "Solution design"
+    ],
+    "criticalFor": [
+      "demo-sales-executive"
+    ],
+    "hoursPerLevel": 15
+  },
+  {
+    "id": "demo-negotiation",
+    "name": "Negotiation",
+    "domain": "Commercial",
+    "summary": "Reaching agreements that keep the customer and protect margin: concessions, terms and walk-away points.",
+    "levelDescriptors": {
+      "1": "Knows the price list and approval limits.",
+      "2": "Trades concessions rather than giving them away.",
+      "3": "Negotiates within margin limits using the customer's priorities.",
+      "4": "Structures multi-year, multi-product deals and handles hard procurement.",
+      "5": "Sets commercial policy and negotiates the organisation's largest deals."
+    },
+    "subSkills": [
+      "Concession trading",
+      "Margin protection",
+      "Contract terms",
+      "Reading the other side"
+    ],
+    "criticalFor": [
+      "demo-sales-executive"
+    ],
+    "hoursPerLevel": 15
+  },
+  {
+    "id": "ai-machine-learning",
+    "name": "Machine Learning",
+    "domain": "Data & AI",
+    "summary": "Building, evaluating and running machine-learning models that hold up on real telecom data: churn, fraud, network and customer models.",
+    "levelDescriptors": {
+      "1": "Knows the main model types and what training, validation and test data are for.",
+      "2": "Trains a baseline model, picks a sensible metric and spots obvious overfitting.",
+      "3": "Chooses features and models for the problem, handles imbalance and leakage, and validates honestly.",
+      "4": "Deploys and monitors models in production, catching drift and degraded performance early.",
+      "5": "Sets ML standards, reviews others' models and decides where ML is worth building at all."
+    },
+    "subSkills": [
+      "Model evaluation & metrics",
+      "Feature engineering & leakage",
+      "Overfitting & validation",
+      "Deployment & monitoring"
+    ],
+    "criticalFor": [
+      "ai-data-scientist"
+    ],
+    "hoursPerLevel": 30
+  },
+  {
+    "id": "ai-generative-llm",
+    "name": "Generative AI & LLMs",
+    "domain": "Data & AI",
+    "summary": "Building useful, safe applications with large language models: prompting, retrieval (RAG), evaluation, guardrails and agents.",
+    "levelDescriptors": {
+      "1": "Uses LLM tools for simple tasks and knows they can be confidently wrong.",
+      "2": "Writes structured prompts with examples and checks outputs against sources.",
+      "3": "Builds retrieval-augmented features, evaluates them on test sets and limits hallucination.",
+      "4": "Designs LLM systems with guardrails, cost control, privacy and monitoring in production.",
+      "5": "Sets the organisation's approach to GenAI: where to use it, how to evaluate it, and its risks."
+    },
+    "subSkills": [
+      "Prompt design",
+      "Retrieval-augmented generation",
+      "LLM evaluation",
+      "Guardrails, privacy & safety"
+    ],
+    "criticalFor": [
+      "ai-data-scientist"
+    ],
+    "hoursPerLevel": 25
+  },
+  {
+    "id": "ai-data-analysis",
+    "name": "Data Analysis & Python",
+    "domain": "Data & AI",
+    "summary": "Getting trustworthy answers from data with Python (pandas) and SQL: cleaning, analysis, statistics and experiments.",
+    "levelDescriptors": {
+      "1": "Reads data in pandas or SQL and produces simple summaries.",
+      "2": "Cleans messy data, joins tables correctly and avoids common aggregation mistakes.",
+      "3": "Designs analyses and A/B tests, uses statistics correctly and separates correlation from cause.",
+      "4": "Builds reliable data pipelines and analyses that others depend on.",
+      "5": "Sets analytical standards and decides which questions data can and cannot answer."
+    },
+    "subSkills": [
+      "pandas & SQL",
+      "Data cleaning & quality",
+      "Statistics & experiments",
+      "Correlation vs causation"
+    ],
+    "criticalFor": [
+      "ai-data-scientist"
+    ],
+    "hoursPerLevel": 20
+  }
+]

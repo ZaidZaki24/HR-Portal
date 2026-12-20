@@ -1,0 +1,22 @@
+# The runner's image (A-215). It starts from the project's existing runner image
+# (oc, git, curl, jq, Node.js) and replaces the runner program in it: that
+# image's copy (2.328.0) is too old to register, because GitHub requires 2.329.0
+# or newer. build-image.sh puts a current runner next to this file; the cluster
+# cannot download it itself (GitHub's release storage is blocked from it).
+#
+# The FROM below is replaced by the build config's own base image
+# (BuildConfig perf-actions-runner, `from`), so it names no project.
+FROM github-runner:latest
+
+USER 0
+RUN rm -rf /opt/actions-runner && mkdir -p /opt/actions-runner
+ADD actions-runner.tar.gz /opt/actions-runner/
+# Which runner version this image holds; entrypoint.sh compares it with the
+# volume's. It sits outside /opt/actions-runner so it is never copied before the
+# program is.
+COPY runner-version /opt/runner-image-version
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+# OpenShift runs the pod as a random user ID in group 0.
+RUN chmod 755 /usr/local/bin/entrypoint.sh \
+ && chmod -R a+rX,g=u /opt/actions-runner
+USER 1001

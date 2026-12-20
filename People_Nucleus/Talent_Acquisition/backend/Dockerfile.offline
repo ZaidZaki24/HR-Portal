@@ -1,0 +1,19 @@
+# Nucleus backend — air-gapped build (deps ship as vendored wheels in the context).
+# API and worker share this image; the Deployment command differs.
+# BASE: the cluster's own copy of UBI 9 Python 3.12 by default (in-cluster
+# builds pull nothing from outside). GitHub builds (ta-images.yml) pass the
+# same image from Red Hat's public registry.
+ARG BASE=image-registry.openshift-image-registry.svc:5000/openshift/python:3.12-ubi9
+FROM ${BASE}
+USER 0
+WORKDIR /app
+ENV PYTHONPATH=/app HOME=/tmp PYTHONUNBUFFERED=1
+COPY requirements.txt .
+COPY wheels ./wheels
+RUN pip install --no-cache-dir --no-index --find-links=wheels -r requirements.txt && rm -rf wheels
+COPY app ./app
+# Group 0 + group-writable: OpenShift runs the pod as an arbitrary UID in group 0.
+RUN chgrp -R 0 /app && chmod -R g=u /app
+USER 1001
+EXPOSE 8000
+CMD ["uvicorn","app.main:app","--host","0.0.0.0","--port","8000","--proxy-headers","--no-server-header"]

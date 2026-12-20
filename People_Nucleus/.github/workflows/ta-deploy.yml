@@ -1,0 +1,111 @@
+name: Deploy Talent Acquisition
+
+# Deploys Talent_Acquisition (Nucleus) to OpenShift project people-org.
+# Called by ci.yml after a push to main that changed Talent_Acquisition/ and
+# passed its checks; or run by hand from the Actions tab ("Run workflow").
+#
+# Runs on the self-hosted runner inside the Jazz network
+# (Talent_Acquisition/deploy/openshift/09-actions-runner.yaml, label nucleus-ta):
+# the cluster API is on a private address GitHub-hosted runners cannot reach.
+#
+# The images are built by OpenShift itself from a binary build context, so the
+# runner never needs registry push credentials. The Dockerfiles are the
+# air-gapped ones: dependencies must already be vendored into the context,
+# which is what the two vendor steps below produce.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ta
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to OpenShift
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, nucleus-ta]
+    timeout-minutes: 40
+    # Secrets OPENSHIFT_TOKEN / OPENSHIFT_SERVER / OPENSHIFT_NAMESPACE live here.
+    environment:
+      name: ta-prod
+      url: https://people-nucleus.jazz.com.pk
+    defaults:
+      run:
+        working-directory: Talent_Acquisition
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sign in to the cluster
+        env:
+          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
+          OPENSHIFT_SERVER: ${{ secrets.OPENSHIFT_SERVER }}
+          OPENSHIFT_NAMESPACE: ${{ secrets.OPENSHIFT_NAMESPACE }}
+        run: |
+          # This job's own sign-in file, removed with the job's temp folder, so
+          # other modules' jobs on this runner never see this login.
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          oc login --token="$OPENSHIFT_TOKEN" --server="$OPENSHIFT_SERVER" \
+                   --certificate-authority=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          oc project "$OPENSHIFT_NAMESPACE"
+
+      # Keep the route headers (CSP) in sync with the repo.
+      - name: Apply route config
+        run: oc apply -f deploy/openshift/08-routes.yaml
+
+      # ── vendor the dependencies the offline Dockerfiles expect ───────────
+      - name: Vendor backend wheels
+        working-directory: Talent_Acquisition/backend
+        run: |
+          rm -rf wheels && mkdir -p wheels
+          python3.12 -m pip download -r requirements.txt -d wheels \
+            --only-binary=:all: \
+            --platform manylinux2014_x86_64 \
+            --python-version 3.12
+
+      - name: Vendor frontend node_modules
+        working-directory: Talent_Acquisition/frontend
+        run: |
+          rm -rf vendor node_modules
+          npm ci --no-audit --no-fund
+          mkdir -p vendor && mv node_modules vendor/node_modules
+
+      # ── build in-cluster, then roll ──────────────────────────────────────
+      # The worker shares the API image, so only two builds are needed.
+      - name: Build API image
+        run: oc start-build nucleus-api --from-dir=backend --follow --wait
+
+      - name: Build web image
+        run: oc start-build nucleus-web --from-dir=frontend --follow --wait
+
+      # api and web roll themselves on the new image tag; the worker points at
+      # the api image and needs telling.
+      - name: Restart worker
+        run: oc rollout restart deployment/nucleus-worker
+
+      - name: Wait for rollouts
+        run: |
+          for d in nucleus-api nucleus-web nucleus-worker; do
+            oc rollout status "deployment/$d" --timeout=6m
+          done
+
+      # No demo data is seeded: the live system holds real data only (the
+      # sample pipeline used to be re-added on every deploy).
+
+      # Hit the Services, not the public routes: the routes terminate on the
+      # cluster's own self-signed wildcard cert, which curl rightly refuses —
+      # and this checks the pods rather than the ingress in front of them.
+      - name: Smoke test
+        run: |
+          curl -fsS --max-time 20 http://nucleus-api:8000/health >/dev/null
+          curl -fsS --max-time 20 -o /dev/null http://nucleus-web:3000/
+          echo "api and web are answering"
+
+      - name: Sign out
+        if: always()
+        run: oc logout || true

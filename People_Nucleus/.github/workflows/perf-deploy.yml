@@ -1,0 +1,112 @@
+name: Deploy Performance
+
+# Deploys a commit of main to the OpenShift test environment (A-213, A-215).
+# Called by ci.yml after a push to main that changes Performance/ passes, or run by hand from the Actions
+# tab ("Run workflow" on main) to redeploy or roll back to an earlier commit.
+#
+# Two jobs, because the cluster cannot be reached from GitHub's machines and
+# cannot download packages (PyPI, npm and GitHub's artifact storage are
+# blocked from it; GitHub's container registry is open):
+#   images  on GitHub's machines: builds both images and pushes them to
+#           ghcr.io, tagged with the commit.
+#   deploy  on the runner inside the project (label jazz-openshift): signs in
+#           as the runner's own service account, imports the images with this
+#           job's own short-lived token, and runs Performance/deploy/openshift/deploy.sh.
+# Set up once: Performance/deploy/openshift/README.md.
+on:
+  workflow_call:
+    inputs:
+      sha:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full commit SHA to deploy (empty = the latest commit on main)
+        type: string
+        required: false
+
+# One deploy at a time, and never cut off halfway.
+concurrency:
+  group: deploy-perf
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SHA: ${{ inputs.sha || github.sha }}
+
+jobs:
+  images:
+    name: Build the images
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+      - name: Build and push perf-backend and perf-web to ghcr.io
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="${SHA:0:12}"
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for name in backend web; do
+            image="ghcr.io/$owner/perf-$name:$tag"
+            if docker manifest inspect "$image" >/dev/null 2>&1; then
+              echo "$image already exists; not rebuilding."
+              continue
+            fi
+            # One plain manifest (no attestations), linked to this repository so
+            # its own workflows may read the package.
+            docker build --provenance=false --sbom=false \
+              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+              -f "Performance/$name/Containerfile" -t "$image" "Performance/$name"
+            docker push "$image"
+          done
+
+  deploy:
+    name: Deploy to the test environment
+    needs: images
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, jazz-openshift]
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read
+    environment:
+      name: perf-test
+      url: https://${{ vars.WEB_HOST || 'perf-web-people-org.apps.ocpv2.jazz.com.pk' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+      - name: Sign in to the cluster as the runner's own service account
+        run: |
+          set -euo pipefail
+          sa=/var/run/secrets/kubernetes.io/serviceaccount
+          # This job's own sign-in file, removed with the job's temp folder.
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          oc login --token="$(cat "$sa/token")" --server=https://kubernetes.default.svc:443 \
+            --certificate-authority="$sa/ca.crt"
+          # Not `oc project`: it asks the cluster for the project object, which
+          # the runner's narrow role may not read.
+          oc config set-context --current --namespace="$(cat "$sa/namespace")"
+      - name: Deploy
+        env:
+          IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
+          IMAGE_REGISTRY_USER: ${{ github.actor }}
+          IMAGE_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WEB_HOST: ${{ vars.WEB_HOST }}
+          BRAIN_HOST: ${{ vars.BRAIN_HOST }}
+        run: |
+          # ghcr.io names are lower case.
+          IMAGE_REGISTRY="${IMAGE_REGISTRY,,}" bash Performance/deploy/openshift/deploy.sh "$SHA"

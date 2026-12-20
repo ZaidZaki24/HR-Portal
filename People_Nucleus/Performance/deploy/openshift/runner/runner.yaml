@@ -1,0 +1,78 @@
+# The GitHub Actions runner for Performance in the People_Nucleus monorepo, inside the project (the
+# cluster is not reachable from GitHub's machines). Its image is built by
+# build-image.sh from the project's existing runner image (oc, git, curl, jq)
+# with a current runner program; its start-up script registers once, keeps its
+# login on the volume, and re-attaches after a restart with no new token. Label
+# jazz-openshift is what .github/workflows/perf-deploy.yml asks for (the old
+# ocpv2 label is dropped so Talent Acquisition jobs never land here). Build the image, then install
+# with install.sh.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: perf-runner-data
+  labels:
+    app.kubernetes.io/name: perf-github-runner
+spec:
+  accessModes: ["ReadWriteOnce"]
+  # kasten-sc: the default class does not give a random user ID write access
+  # to the disk (see db/postgres.yaml).
+  storageClassName: kasten-sc
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perf-github-runner
+  labels:
+    app.kubernetes.io/name: perf-github-runner
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: perf-github-runner
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: perf-github-runner
+    spec:
+      serviceAccountName: perf-runner
+      containers:
+        - name: runner
+          image: image-registry.openshift-image-registry.svc:5000/people-org/perf-actions-runner:latest
+          env:
+            - name: GITHUB_URL
+              value: https://github.com/AI-HR-JAZZWORLD/People_Nucleus
+            - name: RUNNER_NAME
+              value: ocpv2-people-org-perf
+            - name: RUNNER_LABELS
+              value: jazz-openshift,linux,x64
+            # Only for the first start (a registration token lasts an hour).
+            # install.sh removes the secret once the runner is registered.
+            - name: RUNNER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: perf-runner
+                  key: token
+                  optional: true
+          volumeMounts:
+            - name: data
+              mountPath: /runner
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: perf-runner-data
