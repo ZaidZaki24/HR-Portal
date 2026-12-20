@@ -6,7 +6,7 @@
 
 ### *An AI-native, end-to-end People Operations platform*
 
-> **Hire. Grow. Measure. Exit.** &nbsp;·&nbsp; One platform, four portals, one assistant.
+> **Hire. Grow. Measure. Exit.** &nbsp;·&nbsp; One platform, five portals, one assistant.
 
 <p align="center">
   <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white"/>
@@ -33,14 +33,14 @@
 ## 📖 Table of Contents
 
 1. [What is HR-Portal?](#-what-is-hr-portal)
-2. [The Four Portals at a Glance](#-the-four-portals-at-a-glance)
+2. [The Five Portals at a Glance](#-the-five-portals-at-a-glance)
 3. [Platform Architecture](#%EF%B8%8F-platform-architecture)
 4. [Employee Lifecycle Flow](#-end-to-end-employee-lifecycle-flow)
-5. [Portal 1 — Talent Acquisition](#-portal-1--talent-acquisition)
-6. [Portal 2 — Moxiv (AI Interview)](#-portal-2--moxiv-ai-interview-engine)
-7. [Portal 3 — Offboarding Buddy](#-portal-3--offboarding-buddy-exit-interviews)
-8. [Portal 4 — Performance & Reward](#-portal-4--performance--reward)
-9. [Portal 5 — Ascend (Learning)](#-portal-5--ascend-learning-experience)
+5. [Portal 1 — TalentFlow](#-portal-1--talentflow-hiring-pipeline)
+6. [Portal 2 — InterviewAI](#-portal-2--interviewai-spoken-ai-interviewer)
+7. [Portal 3 — ExitVoice](#-portal-3--exitvoice-voice-first-exit-interviews)
+8. [Portal 4 — PerformanceLens](#-portal-4--performancelens-goals-reviews--reward)
+9. [Portal 5 — LearnPath](#-portal-5--learnpath-personalised-learning)
 10. [Repository Layout](#-repository-layout)
 11. [Local Development — Quick Start](#-local-development--quick-start)
 12. [CI/CD and Deployment](#-cicd-and-deployment)
@@ -57,7 +57,7 @@ Where most HR systems are **forms wrapped around databases**, HR-Portal is built
 
 - 🎙️ **Voice-first interactions** — Candidates and leaving employees *talk* to AI avatars instead of filling forms
 - 🤖 **Autonomous agents** — Screen, rank, invite, evaluate, nudge, and escalate without human babysitting
-- 🧭 **One assistant, four portals** — A shared conversational layer unifies every sub-module
+- 🧭 **One assistant, five portals** — A shared conversational layer unifies every sub-module
 - 📈 **Evidence-backed decisions** — Every score, recommendation, and flag is traceable to a specific candidate utterance or data point
 - 🔐 **Enterprise-grade** — Microsoft Entra SSO, OpenShift hosting, PgBouncer-fronted Patroni Postgres, secret-scanned CI
 
@@ -65,17 +65,17 @@ Think of it as **the operating system for an HR org**, not a tool bolted onto on
 
 ---
 
-## 🧩 The Four Portals at a Glance
+## 🧩 The Five Portals at a Glance
 
 <div align="center">
 
 | 🎯 Portal | What it does | Stack | Who uses it |
 |:---:|:---|:---|:---|
-| **🎯 Talent Acquisition** | Sourcing, parsing, ranking, scheduling, hiring pipeline | FastAPI + Next.js | Recruiters, HRBPs, hiring managers |
-| **🎥 Moxiv AI Interview** | Spoken AI interviews with cheating detection + scored reports | FastAPI + Next.js (+ AWS Bedrock) | Candidates, TA team |
-| **📊 Performance & Reward** | Goals, 1:1s, reviews, calibration, reward recommendations | FastAPI + Next.js | Managers, employees, HRBPs |
-| **👋 Offboarding Buddy** | Voice-avatar exit interviews + HR insights dashboard | Node/Express + Prisma + React | Leaving employees, HR |
-| **🎓 Ascend (LXP)** | Personalised, AI-authored learning journeys | Next.js + Postgres + pgvector | Employees, L&D admins |
+| **🎯 TalentFlow** | Sourcing, parsing, ranking, scheduling, hiring pipeline | FastAPI + Next.js | Recruiters, HRBPs, hiring managers |
+| **🎥 InterviewAI** | Spoken AI interviews with cheating detection + scored reports | FastAPI + Next.js (+ AWS Bedrock) | Candidates, TA team |
+| **📊 PerformanceLens** | Goals, 1:1s, reviews, calibration, reward recommendations | FastAPI + Next.js | Managers, employees, HRBPs |
+| **👋 ExitVoice** | Voice-avatar exit interviews + HR insights dashboard | Node/Express + Prisma + React | Leaving employees, HR |
+| **🎓 LearnPath** | Personalised, AI-authored learning journeys | Next.js + Postgres + pgvector | Employees, L&D admins |
 
 </div>
 
@@ -93,19 +93,19 @@ flowchart TB
     end
 
     subgraph Portals["🌐 HR-Portal Portals (Next.js / React)"]
-        TAUI["🎯 Talent<br/>Acquisition"]
-        MoxivUI["🎥 Moxiv<br/>Interview"]
-        PerfUI["📊 Performance<br/>& Reward"]
-        OBUI["👋 Offboarding<br/>Buddy"]
-        AscendUI["🎓 Ascend<br/>LXP"]
+        TFUI["🎯 TalentFlow"]
+        IAIUI["🎥 InterviewAI"]
+        PLUI["📊 PerformanceLens"]
+        EVUI["👋 ExitVoice"]
+        LPUI["🎓 LearnPath"]
     end
 
     subgraph APIs["⚙️ APIs (FastAPI / Express)"]
-        TAAPI["talent-api"]
-        MoxivAPI["moxiv-api<br/>+ worker<br/>+ agents"]
-        PerfAPI["perf-api"]
-        OBAPI["jazzmin-api"]
-        AscendAPI["ascend-api"]
+        TFAPI["talentflow-api"]
+        IAIAPI["interviewai-api<br/>+ worker<br/>+ agents"]
+        PLAPI["performancelens-api"]
+        EVAPI["exitvoice-api"]
+        LPAPI["learnpath-api"]
     end
 
     subgraph AI["🧠 AI / External Services"]
@@ -117,34 +117,34 @@ flowchart TB
     end
 
     subgraph Data["🗄️ Data Layer (PgBouncer → Patroni)"]
-        PG[("PostgreSQL<br/>people_nucleus")]
-        PGVector[("pgvector<br/>Ascend")]
+        PG[("PostgreSQL<br/>hr_portal")]
+        PGVector[("pgvector<br/>LearnPath")]
         S3[("S3 / MinIO<br/>recordings, CVs")]
-        DDB[("DynamoDB<br/>Moxiv runtime")]
+        DDB[("DynamoDB<br/>InterviewAI runtime")]
         Redis[("Redis<br/>sessions")]
     end
 
-    Candidate --> TAUI & MoxivUI
-    Employee --> PerfUI & OBUI & AscendUI
-    HR --> TAUI & PerfUI & OBUI
-    Manager --> PerfUI & AscendUI
+    Candidate --> TFUI & IAIUI
+    Employee --> PLUI & EVUI & LPUI
+    HR --> TFUI & PLUI & EVUI
+    Manager --> PLUI & LPUI
 
-    TAUI --> TAAPI
-    MoxivUI --> MoxivAPI
-    PerfUI --> PerfAPI
-    OBUI --> OBAPI
-    AscendUI --> AscendAPI
+    TFUI --> TFAPI
+    IAIUI --> IAIAPI
+    PLUI --> PLAPI
+    EVUI --> EVAPI
+    LPUI --> LPAPI
 
-    TAAPI --> Claude & Bedrock
-    MoxivAPI --> Bedrock & Groq
-    OBAPI --> Claude & Groq & Anam
-    AscendAPI --> Bedrock & PGVector
-    PerfAPI --> Claude
+    TFAPI --> Claude & Bedrock
+    IAIAPI --> Bedrock & Groq
+    EVAPI --> Claude & Groq & Anam
+    LPAPI --> Bedrock & PGVector
+    PLAPI --> Claude
 
-    TAAPI & PerfAPI & OBAPI --> PG
-    MoxivAPI --> DDB & S3
-    AscendAPI --> PGVector & Redis
-    OBAPI --> S3
+    TFAPI & PLAPI & EVAPI --> PG
+    IAIAPI --> DDB & S3
+    LPAPI --> PGVector & Redis
+    EVAPI --> S3
     Portals --> Entra
 
     style Portals fill:#1e293b,stroke:#6366f1,color:#f1f5f9
@@ -155,7 +155,7 @@ flowchart TB
 
 **Design principles**
 
-- **Modules are independent products.** Each portal has its own backend, database schema, deploy pipeline, and OpenShift namespace — but they share one user identity and one assistant layer.
+- **Portals are independent products.** Each has its own backend, database schema, deploy pipeline, and OpenShift namespace — but they share one user identity and one assistant layer.
 - **Databases are external and managed.** Production runs on a 3-node Patroni Postgres cluster (`10.205.164.229-231`) fronted by **PgBouncer on :6432** — no in-cluster database pods.
 - **AI is pluggable.** Anthropic Claude is the default LLM, with AWS Bedrock (Haiku for cheap steps, Sonnet for evaluation) and Groq (Whisper + vision) layered in per workload.
 - **Deploys are gated.** Every PR is secret-scanned (gitleaks), module-aware (only changed modules deploy), and verified against a required `CI passed` check before merging to `main`.
@@ -168,43 +168,43 @@ flowchart TB
 sequenceDiagram
     autonumber
     participant C as 🧑‍💼 Candidate
-    participant TA as 🎯 Talent Acquisition
-    participant M as 🎥 Moxiv Interview
+    participant TF as 🎯 TalentFlow
+    participant IAI as 🎥 InterviewAI
     participant HR as 🧑‍🏫 HR
     participant Emp as 👩‍💻 New Hire
-    participant L as 🎓 Ascend LXP
-    participant P as 📊 Performance
-    participant OB as 👋 Offboarding Buddy
+    participant LP as 🎓 LearnPath
+    participant PL as 📊 PerformanceLens
+    participant EV as 👋 ExitVoice
 
-    C->>TA: Apply (or get sourced)
-    TA->>TA: Parse CV + rank automatically
-    TA->>M: Create interview link
-    M->>C: Spoken AI interview + cheating check
-    M->>TA: Scored report + recommendation
-    TA->>HR: Human review + offer
+    C->>TF: Apply (or get sourced)
+    TF->>TF: Parse CV + rank automatically
+    TF->>IAI: Create interview link
+    IAI->>C: Spoken AI interview + cheating check
+    IAI->>TF: Scored report + recommendation
+    TF->>HR: Human review + offer
     HR->>Emp: Hire 🎉
-    Emp->>L: Onboarding journey (AI-authored)
-    L-->>Emp: Weekly learning cadence
-    Emp->>P: Goals, 1:1s, reviews
-    P-->>Emp: Feedback + reward
+    Emp->>LP: Onboarding journey (AI-authored)
+    LP-->>Emp: Weekly learning cadence
+    Emp->>PL: Goals, 1:1s, reviews
+    PL-->>Emp: Feedback + reward
     Note over Emp: ... years of growth ...
-    Emp->>OB: Resign (last working day)
-    OB->>Emp: 10-min voice exit interview
-    OB->>HR: Structured insights + alerts
+    Emp->>EV: Resign (last working day)
+    EV->>Emp: 10-min voice exit interview
+    EV->>HR: Structured insights + alerts
 ```
 
 > **Every stage is instrumented.** Every candidate flagged, every interview recording, every goal missed, every exit theme — flows into the HR data lake for pattern mining and executive dashboards.
 
 ---
 
-## 🎯 Portal 1 — Talent Acquisition
+## 🎯 Portal 1 — TalentFlow (Hiring Pipeline)
 
 > **Folder:** [`People_Nucleus/Talent_Acquisition/`](./People_Nucleus/Talent_Acquisition/)
 
 <div align="center">
 
 <img src="https://img.shields.io/badge/stack-FastAPI%20%2B%20Next.js%2015-informational?style=flat-square"/>
-<img src="https://img.shields.io/badge/db-Postgres%20(people__nucleus)-blue?style=flat-square"/>
+<img src="https://img.shields.io/badge/db-Postgres%20(hr__portal)-blue?style=flat-square"/>
 <img src="https://img.shields.io/badge/auth-Microsoft%20Entra-5E5E5E?style=flat-square"/>
 <img src="https://img.shields.io/badge/deploys-OpenShift%20in--cluster%20build-red?style=flat-square"/>
 
@@ -217,7 +217,7 @@ The **sourcing → hire** pipeline for the organisation. It:
 - **Pulls candidates** from Workable, LinkedIn feeds, email inbox, and manual uploads
 - **Parses every CV** with LLM-backed extraction into a canonical `candidate` schema (skills, experience, education, salary signals)
 - **Ranks candidates per role** using a hybrid scorer (semantic match + rule weights the HRBP tunes)
-- **Schedules Moxiv interviews** automatically for strong fits; drops the rest into a "manual review" bucket
+- **Schedules InterviewAI sessions** automatically for strong fits; drops the rest into a "manual review" bucket
 - **Tracks the hiring funnel** stage-by-stage with configurable SLAs and nudges
 - **Owns the employee master record** post-hire (feeds every other portal)
 
@@ -228,7 +228,7 @@ The **sourcing → hire** pipeline for the organisation. It:
 | `candidates/` | Backend router | CV parsing, dedup, enrichment |
 | `roles/` | Backend router | Role lifecycle, JD templates, approvals |
 | `pipeline/` | Backend router | Funnel stages, SLA tracking, bulk actions |
-| `moxiv-bridge/` | Backend service | Calls Moxiv admin API, stores results |
+| `interview-bridge/` | Backend service | Calls InterviewAI admin API, stores results |
 | `offer/` | Backend router | Offer letters, approvals, acceptance |
 | `app/(dashboard)/` | Frontend | Recruiter dashboard, kanban pipeline, candidate drawers |
 
@@ -261,7 +261,7 @@ docker compose --profile ta up
 
 ---
 
-## 🎥 Portal 2 — Moxiv (AI Interview Engine)
+## 🎥 Portal 2 — InterviewAI (Spoken AI Interviewer)
 
 > **Folder:** [`moxiv-ai-interview/`](./moxiv-ai-interview/) &nbsp;·&nbsp; design doc: [`Talent-System/MOXIV_ENTERPRISE_TECHNICAL_DESIGN.md`](./Talent-System/MOXIV_ENTERPRISE_TECHNICAL_DESIGN.md)
 
@@ -276,23 +276,23 @@ docker compose --profile ta up
 
 ### What it does
 
-**Moxiv** is the AI interviewer. A candidate opens a private link, uploads their CV, does a camera/mic/environment check, then speaks with an AI interviewer for 20–30 minutes. Behind the scenes:
+**InterviewAI** is the AI interviewer. A candidate opens a private link, uploads their CV, does a camera/mic/environment check, then speaks with an AI interviewer for 20–30 minutes. Behind the scenes:
 
 1. **Device check** — camera, microphone, speech-to-text sanity, voice sample
 2. **Environment verification** — four camera-move challenges (right / left / up / down) measured in degrees, with photos sent to a vision model to detect phones, extra monitors, written notes, or extra people
 3. **Full-screen recorded interview** — one question at a time, aloud; tab-switches and copy/paste are logged as integrity flags
 4. **Adaptive questioning** — questions adapt to role + CV + previous answers; practical exercises (debugging, system design, ranking) woven in where the role fits
 5. **Evaluation** — the recording + transcript go to Sonnet for scoring: 6 dimensions, per-skill scores, answer-level analysis, strengths/weaknesses backed by candidate quotes
-6. **Delivery** — results appear in the Talent Acquisition portal via `GET /api/admin/interviews/*`
+6. **Delivery** — results appear in **TalentFlow** via `GET /api/admin/interviews/*`
 
 ### The autonomous agents
 
-Moxiv runs two long-lived agents via `agent_runtime.py`:
+InterviewAI runs two long-lived agents via `agent_runtime.py`:
 
 - 🧐 **Screening & Ranking Agent** — watches new applicants, scores them, advances strong fits to AI interview + invite
 - 🎙️ **Interview Agent** — owns the candidate verification → stored report pipeline, claim-guarded so no interview is evaluated twice
 
-Both agents log to `MoxivAgentActivity` in DynamoDB; watch them live in the **Agent Monitoring** tab of the admin console.
+Both agents log to `AgentActivity` in DynamoDB; watch them live in the **Agent Monitoring** tab of the admin console.
 
 ### Architecture
 
@@ -304,11 +304,11 @@ flowchart LR
   SQS --> W[worker.py]
   W --> Bedrock[AWS Bedrock<br/>Sonnet]
   BE --> Groq[Groq Whisper<br/>+ Vision]
-  BE --> DDB[(DynamoDB<br/>MoxivAgents)]
+  BE --> DDB[(DynamoDB<br/>Agents)]
   BE --> S3[(S3<br/>recordings)]
   BE --> Agents[agent_runtime.py<br/>Screening + Interview]
   Agents --> Bedrock
-  TA[🎯 Talent Acquisition] -->|API key| BE
+  TF[🎯 TalentFlow] -->|API key| BE
 ```
 
 ### ▶️ How to run locally
@@ -340,11 +340,11 @@ cd moxiv-ai-interview/backend
 ACCOUNT_ID=<id> REGION=ap-southeast-2 ./deploy.sh
 ```
 
-Builds `moxiv-app` and `moxiv-worker-repo` ECR images, rolls ECS services.
+Builds `interviewai-app` and `interviewai-worker` ECR images, rolls ECS services.
 
 ---
 
-## 👋 Portal 3 — Offboarding Buddy (Exit Interviews)
+## 👋 Portal 3 — ExitVoice (Voice-first Exit Interviews)
 
 > **Folder:** [`People_Nucleus/Offboarding_Buddy/`](./People_Nucleus/Offboarding_Buddy/)
 
@@ -358,7 +358,7 @@ Builds `moxiv-app` and `moxiv-worker-repo` ECR images, rolls ECS services.
 
 ### What it does
 
-Instead of asking a leaving employee to fill a long static exit form, **Offboarding Buddy** has them *talk* to a video avatar named Jazzmin for about ten minutes. She asks combined, follow-up-driven questions covering every section of the original exit form. At the end, the conversation is mapped back onto the form's structured fields — and HR reviews the results in a live admin console.
+Instead of asking a leaving employee to fill a long static exit form, **ExitVoice** has them *talk* to a video avatar for about ten minutes. The avatar asks combined, follow-up-driven questions covering every section of the original exit form. At the end, the conversation is mapped back onto the form's structured fields — and HR reviews the results in a live admin console.
 
 ### Key features
 
@@ -373,14 +373,14 @@ Instead of asking a leaving employee to fill a long static exit form, **Offboard
 ### Architecture
 
 ```
-JazzWorld OpenShift (people-org)                                 Outside services
-Route ─▶ jazzmin-web (nginx) ──/api──▶ jazzmin-api (Express) ──▶ Anthropic Claude   (interview logic, coding, assistant)
-         React + Vite + Tailwind        · state machine           Groq Whisper      (speech-to-text fallback)
-          · Anam avatar (WebRTC)        · all AI calls            Anam              (avatar session tokens)
-          · speech transcription        · console + insights      Microsoft Entra   (employee sign-in)
-                                              │
-                                              ▼
-                                       jazzmin-db (PostgreSQL)
+OpenShift (people-org)                                           Outside services
+Route ─▶ exitvoice-web (nginx) ──/api──▶ exitvoice-api (Express) ──▶ Anthropic Claude   (interview logic, assistant)
+         React + Vite + Tailwind          · state machine           Groq Whisper      (speech-to-text fallback)
+          · Anam avatar (WebRTC)          · all AI calls            Anam              (avatar session tokens)
+          · speech transcription          · console + insights      Microsoft Entra   (employee sign-in)
+                                                 │
+                                                 ▼
+                                           exitvoice-db (PostgreSQL)
 ```
 
 ### ▶️ How to run locally
@@ -414,7 +414,7 @@ docker compose --profile ob up
 
 ---
 
-## 📊 Portal 4 — Performance & Reward
+## 📊 Portal 4 — PerformanceLens (Goals, Reviews & Reward)
 
 > **Folder:** [`People_Nucleus/Performance/`](./People_Nucleus/Performance/) &nbsp;·&nbsp; contributing: [`Performance/CONTRIBUTING.md`](./People_Nucleus/Performance/CONTRIBUTING.md)
 
@@ -462,7 +462,7 @@ Open `/status` to verify everything is up. Press `Ctrl+K` and pick **Act as** to
 
 ---
 
-## 🎓 Portal 5 — Ascend (Learning Experience)
+## 🎓 Portal 5 — LearnPath (Personalised Learning)
 
 > **Folder:** [`People_Nucleus/Ascend/`](./People_Nucleus/Ascend/) &nbsp;·&nbsp; ops guide: [`Ascend/SETUP.md`](./People_Nucleus/Ascend/SETUP.md)
 
@@ -477,7 +477,7 @@ Open `/status` to verify everything is up. Press `Ctrl+K` and pick **Act as** to
 
 ### What it does
 
-A multi-tenant **enterprise Learning Experience Platform** (LXP). For each employee, Ascend:
+A multi-tenant **enterprise Learning Experience Platform** (LXP). For each employee, LearnPath:
 
 1. **Measures capability** against the org's functional competency framework
 2. **Authors a learning journey** — an AI coach builds a personalised week-by-week plan from the measurement
@@ -509,37 +509,39 @@ Then sign in at `/login` with a seeded account (see `SETUP.md`).
 
 ## 📁 Repository Layout
 
+> Folder paths keep their original names (so existing links, scripts, and deploy manifests still work). The display names in this README are the product names the portals go by.
+
 ```
 HR-Portal/
-├── People_Nucleus/                      🏛️  Main unified mono-repo
-│   ├── Talent_Acquisition/              🎯  Sourcing → hire pipeline (FastAPI + Next.js)
+├── People_Nucleus/                      🏛️  Unified portal mono-repo
+│   ├── Talent_Acquisition/              🎯  TalentFlow         (FastAPI + Next.js)
 │   │   ├── backend/                     ·  FastAPI, Alembic, Postgres schema
 │   │   ├── frontend/                    ·  Next.js 15 app router
 │   │   ├── deploy/                      ·  OpenShift manifests
 │   │   └── docs/
-│   ├── Offboarding_Buddy/               👋  Voice exit interviews (Express + Prisma + React)
+│   ├── Offboarding_Buddy/               👋  ExitVoice          (Express + Prisma + React)
 │   │   ├── backend/                     ·  Express, Prisma, topics engine
 │   │   ├── frontend/                    ·  Vite + React + Tailwind + Anam avatar
 │   │   └── openshift/                   ·  Deploy manifests
-│   ├── Performance/                     📊  Performance & reward (FastAPI + Next.js)
+│   ├── Performance/                     📊  PerformanceLens    (FastAPI + Next.js)
 │   │   ├── backend/                     ·  FastAPI, Alembic
 │   │   ├── web/                         ·  Next.js app
 │   │   ├── deploy/                      ·  OpenShift manifests
 │   │   └── docs/
-│   ├── Ascend/                          🎓  Multi-tenant LXP (Next.js + pgvector)
+│   ├── Ascend/                          🎓  LearnPath          (Next.js + pgvector)
 │   │   ├── src/                         ·  App router + API routes
 │   │   ├── db/                          ·  Drizzle migrations
 │   │   └── public/
-│   ├── docs/                            📚  Nucleus architecture, decisions, Alex assistant
-│   ├── compose.yaml                     🐳  Docker Compose: databases + per-module profiles
-│   └── deploy/                          🛠️  Shared OpenShift tooling (sonar runner, etc.)
+│   ├── docs/                            📚  Platform architecture, decisions, assistant
+│   ├── compose.yaml                     🐳  Docker Compose: databases + per-portal profiles
+│   └── deploy/                          🛠️  Shared OpenShift tooling
 │
-├── Talent-System/                       📦  Earlier standalone TA (kept for reference)
+├── Talent-System/                       📦  Earlier standalone TalentFlow (kept for reference)
 │   ├── backend/                         ·  FastAPI (pre-merge version)
 │   ├── frontend/                        ·  Next.js (pre-merge version)
 │   └── MOXIV_ENTERPRISE_TECHNICAL_DESIGN.md
 │
-├── moxiv-ai-interview/                  🎥  Standalone AI interview product
+├── moxiv-ai-interview/                  🎥  InterviewAI (standalone product)
 │   ├── backend/                         ·  FastAPI + worker + agent_runtime
 │   ├── frontend/                        ·  Next.js candidate flow
 │   ├── deploy/                          ·  ECS task defs + deploy.sh
@@ -548,7 +550,7 @@ HR-Portal/
 ├── NUCLEUS_OPS_NOTES.md                 📝  Running ops log (every change, decision, credential)
 ├── Nucleus_Database_Schema.pdf          📄  Full ERD
 ├── Nucleus_ISG_System_Overview.pdf      📄  Security review deck
-├── Nucleus_Moxiv_CQ_Schema.pdf          📄  Moxiv + Culture Quotient data model
+├── Nucleus_Moxiv_CQ_Schema.pdf          📄  InterviewAI + Culture Quotient data model
 ├── ALEX_BUILD_PROMPT.md                 🤖  Assistant layer spec
 └── README.md                            👋  You are here
 ```
@@ -568,18 +570,18 @@ cd HR-Portal/People_Nucleus
 docker compose up -d
 
 # 3. Start the modules you care about (pick any combination)
-docker compose --profile ta up       # Talent Acquisition    → :3100 web, :8100 api
-docker compose --profile ob up       # Offboarding Buddy     → :5173 web, :4000 api
-docker compose --profile voice up    # Performance voice demo
+docker compose --profile ta up       # TalentFlow         → :3100 web, :8100 api
+docker compose --profile ob up       # ExitVoice          → :5173 web, :4000 api
+docker compose --profile voice up    # PerformanceLens voice demo
 ```
 
-| Database | Address | User / password |
+| Portal database | Address | User / password |
 |---|---|---|
-| Performance | `127.0.0.1:5432` | from `Performance/backend/db/` |
-| Talent Acquisition | `127.0.0.1:5433`, db `nucleus` | `nucleus` / `nucleus-local` |
-| Offboarding Buddy | `127.0.0.1:5434`, db `jazzmin` | `jazzmin` / `jazzmin-local` |
+| PerformanceLens | `127.0.0.1:5432` | from `Performance/backend/db/` |
+| TalentFlow | `127.0.0.1:5433`, db `nucleus` | `nucleus` / `nucleus-local` |
+| ExitVoice | `127.0.0.1:5434`, db `jazzmin` | `jazzmin` / `jazzmin-local` |
 
-Secrets for outside services (Anthropic, Anam, Groq, AWS) belong in each module's `backend/.env` (git-ignored). The API containers mount them when present.
+Secrets for outside services (Anthropic, Anam, Groq, AWS) belong in each portal's `backend/.env` (git-ignored). The API containers mount them when present.
 
 ---
 
@@ -589,14 +591,14 @@ All workflows live in [`People_Nucleus/.github/workflows/`](./People_Nucleus/.gi
 
 ```
 PR / push ──► ci.yml
-               ├─ changes        which modules the commit touches
+               ├─ changes        which portals the commit touches
                ├─ secret-scan    gitleaks over the new commits
                ├─ lint-workflows actionlint
-               ├─ ta-ci    ─┐
-               ├─ ob-ci    ─┤  only for the modules that changed
-               ├─ perf-ci  ─┘
+               ├─ ta-ci    ─┐  (TalentFlow)
+               ├─ ob-ci    ─┤  (ExitVoice)       only for the portals that changed
+               ├─ perf-ci  ─┘  (PerformanceLens)
                ├─ CI passed      ◄── the one required check on main
-               └─ on main push → per changed module whose checks pass:
+               └─ on main push → per changed portal whose checks pass:
                    ta-deploy    in-cluster OpenShift build
                    ob-deploy    ghcr.io image → deploy-from-ghcr.sh
                    perf-deploy  ghcr.io image → deploy.sh
@@ -604,10 +606,10 @@ PR / push ──► ci.yml
 
 **Key principles**
 
-- 🔀 **Modules deploy independently** — each has its own concurrency group and GitHub Environment (`ta-prod`, `ob-prod`, `perf-test`)
+- 🔀 **Portals deploy independently** — each has its own concurrency group and GitHub Environment (`ta-prod`, `ob-prod`, `perf-test`)
 - 🏃 **Self-hosted runners** — the cluster API is private, so deploy jobs run on runners inside `people-org`; PR jobs never do
 - 🔒 **Secret scanning** — gitleaks on every push; reviewed false positives go into `.gitleaks.toml` / `.gitleaksignore`
-- 📦 **Dependabot** — covers every module (`.github/dependabot.yml`)
+- 📦 **Dependabot** — covers every portal (`.github/dependabot.yml`)
 - 📊 **SonarQube** — full-repo scan on every push to main, via a scan-only self-hosted runner
 
 ---
@@ -637,13 +639,13 @@ If you find something that looks like a leaked secret in this repo, **do not ope
 
 - 📄 [`Nucleus_Database_Schema.pdf`](./Nucleus_Database_Schema.pdf) — full ERD across every portal
 - 🛡️ [`Nucleus_ISG_System_Overview.pdf`](./Nucleus_ISG_System_Overview.pdf) — security & ISG review deck
-- 🎯 [`Nucleus_Moxiv_CQ_Schema.pdf`](./Nucleus_Moxiv_CQ_Schema.pdf) — Moxiv + Culture Quotient data model
+- 🎯 [`Nucleus_Moxiv_CQ_Schema.pdf`](./Nucleus_Moxiv_CQ_Schema.pdf) — InterviewAI + Culture Quotient data model
 - ✅ [`Nucleus_Requirements_Implementation_Status.pdf`](./Nucleus_Requirements_Implementation_Status.pdf) — delivery scorecard
 - 🤖 [`ALEX_BUILD_PROMPT.md`](./ALEX_BUILD_PROMPT.md) — unified assistant layer spec
 - 📝 [`NUCLEUS_OPS_NOTES.md`](./NUCLEUS_OPS_NOTES.md) — running ops log of every change, decision & credential rotation
-- 🧭 [`People_Nucleus/docs/nucleus-architecture.md`](./People_Nucleus/docs/nucleus-architecture.md) — how the hub and modules fit together
+- 🧭 [`People_Nucleus/docs/nucleus-architecture.md`](./People_Nucleus/docs/nucleus-architecture.md) — how the hub and portals fit together
 - 🪩 [`People_Nucleus/docs/alex.md`](./People_Nucleus/docs/alex.md) — the assistant's name, voice, and rules
-- 📐 [`Talent-System/MOXIV_ENTERPRISE_TECHNICAL_DESIGN.md`](./Talent-System/MOXIV_ENTERPRISE_TECHNICAL_DESIGN.md) — Moxiv enterprise design
+- 📐 [`Talent-System/MOXIV_ENTERPRISE_TECHNICAL_DESIGN.md`](./Talent-System/MOXIV_ENTERPRISE_TECHNICAL_DESIGN.md) — InterviewAI enterprise design
 
 ---
 
@@ -653,7 +655,7 @@ If you find something that looks like a leaked secret in this repo, **do not ope
 
 ### Built with ❤️ for People Operations
 
-<sub>HR-Portal unifies five AI-native portals into one platform — because hiring, learning, performance and offboarding shouldn't live in four disconnected tools.</sub>
+<sub>HR-Portal unifies TalentFlow, InterviewAI, PerformanceLens, ExitVoice and LearnPath into one platform — because hiring, learning, performance and offboarding shouldn't live in five disconnected tools.</sub>
 
 <br/>
 
